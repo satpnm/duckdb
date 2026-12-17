@@ -1,0 +1,46 @@
+{
+  "name": "duckdb-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build-editor.js && tailwindcss -i public/css/utilities.css -o public/generated/utilities.css --minify",
+    "predev": "npm run build",
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test tests/unit/*.test.js tests/integration/*.test.js tests/reliability/*.test.js",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:integration": "node --test tests/integration/*.test.js",
+    "test:e2e": "playwright test",
+    "pretest:e2e": "npm run build",
+    "test:reliability": "node --test tests/reliability/*.test.js",
+    "test:performance": "node scripts/benchmark.js",
+    "lint": "prettier --check --single-quote --print-width 110 \"src/**/*.js\" \"public/js/**/*.js\" \"public/css/*.css\" public/index.html \"scripts/*.js\" \"tests/**/*.js\" playwright.config.js ecosystem.config.cjs package.json",
+    "generate-password-hash": "node scripts/password-hash.js"
+  },
+  "dependencies": {
+    "@duckdb/node-api": "2.0.1-r.1",
+    "@fortawesome/fontawesome-free": "7.3.1",
+    "dotenv": "17.4.2",
+    "express": "5.3.0",
+    "helmet": "8.3.1",
+    "kysely": "0.29.10",
+    "monaco-editor": "0.58.0",
+    "pino": "10.4.0",
+    "sql-formatter": "15.10.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/cli": "4.3.5",
+    "esbuild": "0.28.2",
+    "prettier": "3.9.2",
+    "tailwindcss": "4.3.5"
+  },
+  "overrides": {
+    "dompurify": "3.5.1"
+  }
+}

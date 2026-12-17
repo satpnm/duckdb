@@ -1,0 +1,135 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { sql } from 'kysely';
+import { readConfig } from '../../src/config/env.js';
+import { startServer } from '../../src/server.js';
+
+test(
+  'authenticated HTTP and event streams own their sessions and expire unfinished writes',
+  { timeout: 15000 },
+  async (t) => {
+    const directory = await mkdtemp(join(tmpdir(), 'duckdb-studio-http-'));
+    t.after(() => rm(directory, { recursive: true, force: true }));
+    const config = readConfig({
+      AUTH_PASSWORD: 'disposable HTTP fixture password',
+      SESSION_SECRET: 'disposable HTTP fixture session secret',
+      SESSION_SECURE_COOKIE: 'false',
+      DUCKDB_PATH: join(directory, 'integration.duckdb'),
+      DUCKDB_TEMP_DIRECTORY: join(directory, 'temp'),
+      DUCKDB_CREATE_IF_MISSING: 'true',
+      APP_METADATA_DIRECTORY: join(directory, 'storage'),
+      IMPORT_DIRECTORY: join(directory, 'imports'),
+      EXPORT_DIRECTORY: join(directory, 'exports'),
+      BACKUP_DIRECTORY: join(directory, 'backups'),
+      LOGIN_MAX_ATTEMPTS: '3',
+      LOG_LEVEL: 'silent',
+      AUTO_CHECKPOINT_ENABLED: 'false',
+    });
+    const runtime = await startServer({ ...config, PORT: 0 });
+    t.after(() => runtime.stop());
+    const base = `http://127.0.0.1:${runtime.server.address().port}/api/v1`;
+    const send = (path, method = 'GET', body, auth) =>
+      fetch(base + path, {
+        method,
+        headers: {
+          ...(body ? { 'Content-Type': 'application/json' } : {}),
+          ...(auth ? { Cookie: auth.cookie, 'X-CSRF-Token': auth.csrf } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    const login = async () => {
+      const response = await send('/auth/login', 'POST', {
+        username: 'admin',
+        password: config.AUTH_PASSWORD,
+      });
+      assert.equal(response.status, 200);
+      const cookie = response.headers.getSetCookie().at(-1);
+      assert.match(cookie, /HttpOnly/);
+      assert.match(cookie, /SameSite=Strict/);
+      return { cookie: cookie.split(';')[0], csrf: (await response.json()).data.csrf };
+    };
+
+    try {
+      assert.equal((await send('/database/status')).status, 401);
+      assert.equal((await send('/events')).status, 401);
+      const first = await login();
+      const second = await login();
+      assert.notEqual(first.cookie, second.cookie);
+      assert.equal((await send('/query-sessions', 'POST', {}, { ...first, csrf: 'wrong' })).status, 403);
+      const opened = await send('/query-sessions', 'POST', {}, first);
+      assert.equal(opened.status, 201);
+      const id = (await opened.json()).data.id;
+      const syntax = await send('/query/execute', 'POST', { sessionId: id, sql: 'SELCT 1' }, first);
+      assert.equal(syntax.status, 400);
+      assert.match((await syntax.json()).error.message, /syntax|parser/i);
+      assert.equal((await send(`/query-sessions/${id}`, 'GET', undefined, second)).status, 404);
+      assert.equal(
+        (await send('/query/execute', 'POST', { sessionId: id, sql: 'SELECT 1' }, second)).status,
+        404,
+      );
+
+      const stream = await send('/events', 'GET', undefined, first);
+      assert.match(stream.headers.get('content-type'), /text\/event-stream/);
+      const reader = stream.body.getReader();
+      try {
+        const result = await send(
+          '/query/execute',
+          'POST',
+          {
+            sessionId: id,
+            sql: 'CREATE TABLE expiring (i INT); BEGIN; INSERT INTO expiring VALUES (99)',
+          },
+          first,
+        );
+        assert.equal(result.status, 200);
+        assert.equal((await result.json()).data.transaction, 'active');
+        const text = new TextDecoder();
+        let received = '';
+        while (!received.includes('query.completed')) {
+          const chunk = await reader.read();
+          assert.equal(chunk.done, false);
+          received += text.decode(chunk.value, { stream: true });
+        }
+        assert.match(received, /query\.started/);
+      } finally {
+        await reader.cancel();
+      }
+
+      runtime.auth.read({ headers: { cookie: first.cookie } }).expiresAt = Date.now() - 1;
+      await runtime.auth.sweep();
+      assert.equal((await send('/auth/session', 'GET', undefined, first)).status, 401);
+      assert.equal(runtime.database.status.openTransactions, 0);
+      assert.equal(runtime.database.status.sessions, 0);
+      assert.deepEqual(await runtime.database.kysely.selectFrom('expiring').selectAll().execute(), []);
+      assert.equal((await send('/auth/logout', 'POST', {}, second)).status, 200);
+      assert.equal((await send('/auth/session', 'GET', undefined, second)).status, 401);
+
+      for (let index = 0; index < config.LOGIN_MAX_ATTEMPTS; index++) {
+        assert.equal(
+          (await send('/auth/login', 'POST', { username: 'admin', password: 'wrong' })).status,
+          401,
+        );
+      }
+      assert.equal(
+        (await send('/auth/login', 'POST', { username: 'admin', password: config.AUTH_PASSWORD })).status,
+        429,
+      );
+
+      const csv = join(directory, 'private.csv');
+      await writeFile(csv, 'id\n42\n');
+      await assert.rejects(
+        sql`SELECT * FROM read_csv(${csv})`.execute(runtime.database.kysely),
+        /permission|access/i,
+      );
+      await assert.rejects(
+        sql`SET enable_external_access = true`.execute(runtime.database.kysely),
+        /lock|cannot/i,
+      );
+    } finally {
+      await runtime.stop();
+    }
+  },
+);

@@ -1,0 +1,31 @@
+# DuckDB Studio implementation plan
+
+Update the table as work proceeds. Use Pending, In progress, Completed, Blocked, or Unsupported and link evidence when claiming completion or a limitation.
+
+| Phase | Status | Deliverables and exit checks |
+| --- | --- | --- |
+| 1. Foundation | Completed | JavaScript setup, validated environment, auth and SSE, native DuckDB with managed Kysely leases, bounded scheduling, isolated SQL sessions, coordinated checkpoints, and graceful shutdown. See the verification below. |
+| 2. UI foundation | Completed | Login, workspace shell, theme system, resizable explorer, schema workflows, tab management, and status bar. The Chrome workspace scenario verifies sign-in, keyboard resizing, independent tabs, and styling. |
+| 3. Browsing | Completed | Live catalog structure and DDL, server pages, raw and visual filters, sorting, and typed value inspection. The scale test renders 100 rows from a table containing two million rows. |
+| 4. Design and editing | Completed | Create and alter workflows, recursive types, nested value editors, and transactional record operations. Integration tests exercise exact numbers, fixed dimensions, nested NULLs, conflict checks, and rollback. |
+| 5. SQL development | Completed | Monaco, metadata completion, statement extraction, bounded results, transaction controls, native cancellation, execution plans, and persistent query library. The reliability and browser tests verify the core flows. |
+| 6. Operations | Completed | File import, rejection reports, filtered and selected export, physical backup, checksum verification, restore staging, and administration tools. Integration tests cover session-scoped files and native access restrictions. |
+| 7. Production hardening | Completed | Clean package install, asset build, security and dependency checks, automated and browser tests, large-data benchmarks, and deployment examples. Runtime and deployment validation limits are documented below. |
+
+## Phase 1 compatibility and reliability gate
+
+1. Confirm the Node.js LTS and dependency versions. Check official docs and run small probes against disposable databases to verify dialect ownership and destruction, statement extraction, result chunking, interruption, transaction semantics, nested types, checkpoint behavior, and supported settings.
+2. Test startup and failure handling for explicit file creation, read-only mode, path errors, lock conflicts, and a database with an existing WAL. Verify that startup failure preserves existing files.
+3. Test committed and uncommitted writes across restarts and forced termination. Verify tab isolation and session expiry with an active transaction. Verify pool cleanup under errors, timeout, and shutdown.
+4. Test checkpoints during active queries and transactions, failure/retry, and final shutdown. Exercise graceful restart repeatedly. Record versions, test commands, results, and known limitations before starting Phase 2.
+
+Initial native probes pass on Node.js 24.11.1 with `@duckdb/node-api` 2.0.1-r.1. They exercise native statement extraction, fixed ARRAY versus LIST metadata, early stream disposal, connection-specific interruption, and reopening a checkpointed file with unfinished work rolled back. The managed dialect targets Kysely 0.29.10. The inspected `kysely-duckdb` 0.4.0 owns native connection acquisition and closes the supplied instance on destroy, so the project uses a dialect backed by its own managed leases.
+
+Phase 1 verification on Windows used `npm test` and disposable databases. The tests cover read-only reopen, missing and invalid paths, orphaned WAL preservation, process termination and WAL replay, repeated graceful reopen, query timeouts during shutdown, bounded admission, tab isolation, rollback on session expiry, checkpoints after committed writes, checkpoint deferral and retry, auth, and SSE ownership. In one Windows probe a second native process opened the file despite an active writer. Studio therefore holds its own exclusive sidecar lock for writable sessions. It still respects native DuckDB errors and requires exclusive ownership against third-party tools and remote replicas.
+
+## Release evidence
+
+- See [verification results](verification.md) for the seven acceptance workflows, measured performance, and version-specific limitations.
+- See [deployment](deployment.md), [database safety](database-safety.md), and [troubleshooting](troubleshooting.md) for operating procedures and deployment checks.
+
+See the [original brief](reference/product-brief.md) for full phase scope and release deliverables.

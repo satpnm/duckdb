@@ -1,0 +1,212 @@
+import { expect, test } from '@playwright/test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { sql as query } from 'kysely';
+import { readConfig } from '../../src/config/env.js';
+import { startServer } from '../../src/server.js';
+
+test('sign in, manage a schema, use independent tabs, filter a table and switch theme', async ({
+  page,
+}, testInfo) => {
+  const directory = await mkdtemp(join(tmpdir(), 'duckdb-studio-playwright-'));
+  const config = readConfig({
+    AUTH_PASSWORD: 'disposable browser fixture password',
+    SESSION_SECRET: 'disposable browser fixture session secret',
+    SESSION_SECURE_COOKIE: 'false',
+    DUCKDB_PATH: join(directory, 'browser.duckdb'),
+    DUCKDB_TEMP_DIRECTORY: join(directory, 'tmp'),
+    DUCKDB_CREATE_IF_MISSING: 'true',
+    AUTO_CHECKPOINT_ENABLED: 'false',
+    LOG_LEVEL: 'silent',
+    APP_METADATA_DIRECTORY: join(directory, 'storage'),
+    IMPORT_DIRECTORY: join(directory, 'imports'),
+    EXPORT_DIRECTORY: join(directory, 'exports'),
+    BACKUP_DIRECTORY: join(directory, 'backups'),
+  });
+  const runtime = await startServer({ ...config, PORT: 0 });
+  try {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(`http://127.0.0.1:${runtime.server.address().port}`);
+    await page.getByLabel('Username').fill('admin');
+    await page.getByLabel('Password', { exact: true }).fill(config.AUTH_PASSWORD);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByText('browser.duckdb')).toBeVisible();
+    await page.getByRole('button', { name: '+ Schema' }).click();
+    await page.getByLabel('Schema name').fill('sales space');
+    await expect(page.getByText('CREATE SCHEMA "sales space"')).toBeVisible();
+    await page.getByRole('button', { name: 'Create schema' }).click();
+    await expect(page.getByLabel('Schema', { exact: true })).toHaveValue('sales space');
+    await page.getByRole('button', { name: '+ SQL Query' }).click();
+    const sql = page.locator('.monaco-host[data-ready="true"]');
+    await expect(sql).toBeVisible();
+    await sql.click();
+    await page.keyboard.insertText(
+      `
+      CREATE TABLE "sales space".products (id BIGINT PRIMARY KEY, tags VARCHAR[], size INTEGER[2]);
+      INSERT INTO "sales space".products VALUES (1, ['a'], [10, 11]), (2, ['b'], [20, 21]);
+      SELECT 42 AS result
+    `.trim(),
+    );
+    await page.getByRole('button', { name: 'Run SQL' }).click();
+    await expect(page.getByText('Statement 3', { exact: false })).toBeVisible();
+    await page.getByRole('button', { name: 'products', exact: true }).click();
+    await expect(page.getByRole('cell', { name: '["a"]', exact: true })).toBeVisible();
+    await page.getByLabel('WHERE expression').fill('id > 1');
+    await page.getByRole('button', { name: 'Apply', exact: true }).click();
+    await expect(page.getByRole('cell', { name: '["a"]', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('cell', { name: '["b"]', exact: true })).toBeVisible();
+    if (process.env.STUDIO_CAPTURE === 'true')
+      await page.screenshot({ path: testInfo.outputPath('table-workspace.png') });
+    await page.getByRole('button', { name: 'Visual filters', exact: true }).click();
+    const visual = page.getByRole('dialog', { name: 'Visual filters' });
+    await visual.getByRole('button', { name: 'Add condition' }).click();
+    await visual.getByLabel('Column').selectOption('id');
+    await visual.getByLabel('Value').fill('2');
+    await visual.getByRole('button', { name: 'Apply filters' }).click();
+    await expect(page.getByRole('cell', { name: '["b"]', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: '["b"]', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Inspect tags' })).toBeVisible();
+    await page
+      .getByRole('dialog', { name: 'Inspect tags' })
+      .getByRole('button', { name: 'Close', exact: true })
+      .click();
+    await page.getByRole('tab', { name: 'Query 1' }).click();
+    await expect(page.getByText('Statement 3', { exact: false })).toBeVisible();
+    await page.getByRole('tab', { name: 'products' }).click();
+    await expect(page.getByLabel('WHERE expression')).toHaveValue('id > 1');
+
+    const splitter = page.getByRole('separator', { name: 'Explorer width' });
+    await splitter.focus();
+    await splitter.press('ArrowRight');
+    await expect(splitter).toHaveAttribute('aria-valuenow', '245');
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await page.getByLabel('Theme').selectOption('dark');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.getByRole('button', { name: 'Done' }).click();
+    await expect(page.getByRole('button', { name: '+ SQL Query' })).toHaveCSS('height', '36px');
+    await expect(page.getByRole('button', { name: '+ SQL Query' })).toHaveCSS('border-radius', '0px');
+
+    await page.getByRole('button', { name: 'Create table', exact: true }).click();
+    const designer = page.getByRole('dialog', { name: 'Create table' });
+    await designer.getByLabel('Table name').fill('shipments');
+    await designer.getByLabel('Primary key').check();
+    await designer.getByRole('button', { name: 'Add column' }).click();
+    const secondColumn = designer.getByRole('group', { name: 'Column 2' });
+    await secondColumn.getByLabel('Column name').fill('dimensions');
+    await secondColumn.getByLabel('Data type').selectOption('array');
+    await secondColumn.getByLabel('Array length').fill('2');
+    await secondColumn.getByLabel('Element type', { exact: true }).selectOption('INTEGER');
+    await designer.getByRole('button', { name: 'Preview SQL' }).click();
+    await expect(designer.getByText(/"dimensions" INTEGER\[2\]/)).toBeVisible();
+    await designer.getByRole('button', { name: 'Create table', exact: true }).click();
+    await page.getByRole('button', { name: 'shipments', exact: true }).click();
+    await page.getByRole('button', { name: '+ Insert' }).click();
+    const editor = page.getByRole('dialog', { name: 'Insert record' });
+    const id = editor.getByRole('group', { name: 'id', exact: true });
+    await id.getByLabel('NULL', { exact: true }).uncheck();
+    await id.getByRole('textbox', { name: 'id', exact: true }).fill('9007199254740999');
+    const dimensions = editor.getByRole('group', { name: 'dimensions', exact: true });
+    await dimensions.getByLabel('NULL', { exact: true }).first().uncheck();
+    const nullControls = dimensions.getByLabel('NULL', { exact: true });
+    await nullControls.nth(1).uncheck();
+    await dimensions.getByRole('textbox', { name: 'Element 1' }).fill('10');
+    await nullControls.nth(2).uncheck();
+    await dimensions.getByRole('textbox', { name: 'Element 2' }).fill('20');
+    await editor.getByRole('button', { name: 'Save record' }).click();
+    await expect(page.getByRole('cell', { name: '9007199254740999', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: '[10,20]', exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Structure', exact: true }).click();
+    await page.getByRole('button', { name: 'Alter table', exact: true }).click();
+    const alter = page.getByRole('dialog', { name: 'Alter table' });
+    await alter.getByLabel('Operation').selectOption('addColumn');
+    await alter.getByLabel('New name').fill('note');
+    await alter.getByRole('button', { name: 'Preview SQL' }).click();
+    await expect(alter.getByText(/ADD COLUMN "note" VARCHAR/)).toBeVisible();
+    await alter.getByRole('button', { name: 'Apply change' }).click();
+    await expect(page.getByRole('cell', { name: 'note', exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Import', exact: true }).click();
+    const importTab = page.getByRole('tabpanel', { name: 'Import' });
+    await importTab.getByLabel('Source file').setInputFiles({
+      name: 'incoming.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from('id,name\n1,one\n2,two\n'),
+    });
+    await importTab.getByRole('button', { name: 'Upload and preview' }).click();
+    await expect(importTab.getByRole('cell', { name: 'two', exact: true })).toBeVisible();
+    await importTab.getByRole('button', { name: 'Import rows', exact: true }).click();
+    await expect(importTab.getByText('Imported 2 rows', { exact: false })).toBeVisible();
+    await page.getByRole('button', { name: 'incoming', exact: true }).click();
+    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    const exporter = page.getByRole('dialog', { name: 'Export table' });
+    await exporter.getByRole('button', { name: 'Export', exact: true }).click();
+    const file = page.waitForEvent('download');
+    await exporter.getByRole('link', { name: 'Download incoming.csv' }).click();
+    expect((await file).suggestedFilename()).toBe('incoming.csv');
+    await exporter.getByRole('button', { name: 'Close', exact: true }).click();
+    await page.getByRole('button', { name: 'Close Query 1', exact: true }).click();
+    await page.getByRole('button', { name: 'Administration', exact: true }).click();
+    await page.getByRole('button', { name: 'Backups', exact: true }).click();
+    await page.getByRole('button', { name: 'Create backup', exact: true }).click();
+    await expect(page.getByText('Backup created and verified', { exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+    expect(errors).toEqual([]);
+  } finally {
+    await runtime.stop();
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('browser renders bounded pages on a two-million-row fixture', async ({ page }) => {
+  const directory = await mkdtemp(join(tmpdir(), 'duckdb-studio-browser-scale-'));
+  const config = readConfig({
+    AUTH_PASSWORD: 'disposable browser scale password',
+    SESSION_SECRET: 'disposable browser scale session secret',
+    SESSION_SECURE_COOKIE: 'false',
+    DUCKDB_CREATE_IF_MISSING: 'true',
+    AUTO_CHECKPOINT_ENABLED: 'false',
+    LOG_LEVEL: 'silent',
+    DUCKDB_PATH: join(directory, 'browser-scale.duckdb'),
+    DUCKDB_TEMP_DIRECTORY: join(directory, 'tmp'),
+    APP_METADATA_DIRECTORY: join(directory, 'storage'),
+    IMPORT_DIRECTORY: join(directory, 'imports'),
+    EXPORT_DIRECTORY: join(directory, 'exports'),
+    BACKUP_DIRECTORY: join(directory, 'backups'),
+  });
+  const runtime = await startServer({ ...config, PORT: 0 });
+  try {
+    await query`CREATE TABLE samples AS SELECT range AS id, range % 100 AS category, 'row-' || range AS label FROM range(2000000)`.execute(
+      runtime.database.kysely,
+    );
+    await page.goto(`http://127.0.0.1:${runtime.server.address().port}`);
+    await page.getByLabel('Username').fill('admin');
+    await page.getByLabel('Password', { exact: true }).fill(config.AUTH_PASSWORD);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    const table = page.getByRole('button', { name: 'samples', exact: true });
+    await expect(table).toBeVisible();
+    const opened = performance.now();
+    await table.click();
+    const panel = page.getByRole('tabpanel', { name: 'samples' });
+    await expect(panel.getByText('Showing 1–100', { exact: true })).toBeVisible();
+    const openMs = performance.now() - opened;
+    await expect(panel.getByRole('row')).toHaveCount(101);
+    await panel.getByLabel('WHERE expression').fill('category = 42');
+    await panel.getByLabel('ORDER BY expression').fill('id DESC');
+    const filtered = performance.now();
+    await panel.getByRole('button', { name: 'Apply', exact: true }).click();
+    await expect(panel.getByRole('cell', { name: 'row-1999942', exact: true })).toBeVisible();
+    const filterMs = performance.now() - filtered;
+    await expect(panel.getByRole('row')).toHaveCount(101);
+    console.log(
+      `Browser scale: first 100 rows ${openMs.toFixed(1)} ms, filtered 100 rows ${filterMs.toFixed(1)} ms`,
+    );
+  } finally {
+    await runtime.stop();
+    await rm(directory, { recursive: true, force: true });
+  }
+});

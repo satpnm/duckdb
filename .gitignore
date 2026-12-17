@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+.env
+.env.*
+!.env.example
+/data/
+/storage/
+/backups/
+/logs/
+/public/generated/
+*.duckdb
+*.duckdb.wal
+*.studio-lock.sqlite*

@@ -1,0 +1,29 @@
+services:
+  studio:
+    build: .
+    init: true
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8080"
+      DUCKDB_PATH: ${DUCKDB_PATH:-/app/data/database.duckdb}
+      DUCKDB_TEMP_DIRECTORY: /app/data/tmp
+      IMPORT_DIRECTORY: /app/data/imports
+      EXPORT_DIRECTORY: /app/data/exports
+      APP_METADATA_DIRECTORY: /app/storage
+      BACKUP_DIRECTORY: /app/backups
+      LOG_DIRECTORY: /app/logs
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - database:/app/data
+      - metadata:/app/storage
+      - backups:/app/backups
+      - logs:/app/logs
+    stop_grace_period: 45s
+    restart: unless-stopped
+volumes:
+  database:
+  metadata:
+  backups:
+  logs:

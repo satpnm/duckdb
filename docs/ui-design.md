@@ -1,0 +1,30 @@
+# DuckDB Studio UI design
+
+![Supplied DuckDB Studio table workspace mockup](reference/workspace.png)
+
+Use the mockup as the visual direction. Keep its compact proportions, dark shell bars, subdued borders, and clear active states. The shown filename, schema, rows, and status values are examples. Load their equivalents from the application's live state.
+
+## Workspace
+
+| Area | Design |
+| --- | --- |
+| Header | App mark and name, database filename, connection and read-only states, settings, theme, and account actions. |
+| Global toolbar | Schema selector, schema creation, new SQL query, refresh, and administration. |
+| Left explorer | Resizable, collapsible object tree with search, counts, active-object selection, and lazy column details. Preserve expansion across refreshes. |
+| Workspace | Horizontal table, SQL, and operation tabs. Preserve each tab's object identity, scroll position, filters, editor state, and results. Indicate unsaved, running, and error states. |
+| Table view | Context actions and Data, Structure, Constraints, Indexes, DDL, and Statistics views. Put WHERE and ORDER BY editors above the grid and page controls below it. Use expandable typed value previews. |
+| SQL view | Tab-local Monaco editor, execution and transaction controls, and a resizable results pane. Show each executed statement in a separate ordered section, with independent pagination for returned rows. |
+| Status bar | Show connection, schema, active/queued queries, database/WAL size, configured memory limit, last checkpoint, and relevant operation state. |
+
+Keep panel scrolling local to the explorer, grid, editor, and results. Use keyboard-accessible splitters, tab overflow, panel collapse, and focused full-screen views where appropriate.
+
+## Components and tokens
+
+- Use 36px default button, input, select, and toolbar controls. Keep corners square, rows roughly 28–32px at default grid density, and scrollbars thin. Use CSS custom properties for dimensions, colors, borders, and focus styling.
+- Use a restrained neutral theme with an accent for the active tab, primary actions, and selection. Support light, dark, and system themes across Monaco, scrollbars, dialogs, menus, and grids.
+- Use reusable HTML and vanilla JavaScript components with Tailwind CSS and Font Awesome. Plan for pinned dependencies and a locally hosted option for offline and hardened deployments.
+- Provide accessible labels, visible focus, keyboard navigation, dialog focus trapping and restoration, Escape dismissal, and assistive-technology announcements for errors and status updates.
+- Keep loading, empty, disabled, and error states actionable. Use indeterminate progress when measurements are unavailable. Confirm destructive operations in accessible application dialogs with the affected object and generated SQL where applicable.
+- Persist non-sensitive preferences such as theme, pane widths, and grid density. Make SQL draft persistence configurable. Keep credentials and sensitive result sets out of local storage.
+
+See the [original brief](reference/product-brief.md) for the full interaction inventory, shortcuts, editor workflows, and UI acceptance criteria.

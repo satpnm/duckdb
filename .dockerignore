@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+node_modules
+public/generated
+data
+storage
+backups
+logs
+test-results
+playwright-report
+coverage

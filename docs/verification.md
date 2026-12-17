@@ -1,0 +1,38 @@
+# Verification
+
+## Automated checks
+
+- `npm ci`, `npm run lint`, and `npm run build` passed with the pinned dependencies. The asset build checks that the Monaco bundle uses the patched DOMPurify package.
+- `npm test` passed 19 unit, integration, and reliability tests. `npm run test:e2e` passed two Chrome workflows against disposable databases. `npm audit --omit=dev` reported zero known advisories at verification time.
+- The PM2 configuration passed Node's syntax check. The Compose example parsed as YAML and retains four named volumes with a 45-second stop grace period.
+
+| Acceptance workflow | Evidence |
+| --- | --- |
+| Database browsing | [Catalog and browser tests](../tests/integration/table-browser.test.js) exercise quoted identifiers, typed metadata, exact counts, sorting, WHERE clauses, nested visual filters, and rejection of clauses that escape the browse query. |
+| SQL execution | [Foundation](../tests/integration/foundation.test.js) and [driver tests](../tests/reliability/native-driver.test.js) cover owned HTTP/SSE sessions, separate statement extraction, syntax errors, stream closure, and targeted native cancellation. |
+| Complex table creation | [Designer tests](../tests/integration/designer-records.test.js) cover nested arrays, lists, structures, maps, enums, unions, and DuckDB-validated custom type expressions. The Chrome workspace scenario creates a table through the designer. |
+| Complex record editing | The designer tests verify exact BIGINT and DECIMAL, nested values, the distinction between NULL and empty lists, fixed-length validation, stable key use, and transactional rollback. |
+| Large dataset handling | The native transfer and page benchmarks below exercise up to two million rows. The Chrome scale scenario verifies that only 100 data rows are rendered per page. |
+| Database reliability | [Database manager tests](../tests/reliability/database-manager.test.js) cover graceful and forced restarts, WAL replay, lock conflicts, transaction-scoped writes, checkpoint deferral, retry, and read-only reopen. [Operations](../tests/integration/operations.test.js) verifies import and rejected-record reports, selected exports, backups, and restore staging. |
+| UI quality | [Chrome workspace tests](../tests/e2e/workspace.spec.js) exercise login/logout, schema creation, Monaco, independent tabs, visual filters, nested inspection, fixed ARRAY editing, ALTER TABLE, import/export, a verified backup, dark theme, 36px controls, square corners, and keyboard resizing. A desktop screenshot was reviewed for layout and column alignment. |
+
+## Measured large-data run
+
+Windows, Node.js 24.11.1, DuckDB Node API 2.0.1-r.1, four DuckDB threads, 2 GB configured DuckDB memory limit. The `npm run test:performance` script uses a three-column synthetic dataset and timed loopback HTTP requests. Page times are the median of five runs after a warm-up. CSV import includes upload and execution, and export includes writing the file and polling for completion. Peak RSS is cumulative for the full benchmark process.
+
+| Rows | First page | Filtered & sorted page | Aggregate query | CSV import | CSV export | Checkpoint | Peak RSS |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100,000 | 11.1 ms | 8.5 ms | 11.6 ms | 125.0 ms | 37.0 ms | 44.1 ms | 149.4 MiB |
+| 1,000,000 | 7.9 ms | 12.2 ms | 8.9 ms | 489.3 ms | 108.9 ms | 157.4 ms | 213.3 MiB |
+| 2,000,000 | 15.2 ms | 15.0 ms | 32.2 ms | 948.3 ms | 164.8 ms | 190.1 ms | 280.0 MiB |
+
+These measurements describe this host and fixture. Tables with wider rows, higher-cardinality sorts, and concurrent traffic need separate measurements.
+
+The final Chrome run rendered one 100-row page from a two-million-row table in 217.5 ms, then rendered the sorted and filtered 100-row page in 159.0 ms. The check measured from the Playwright click through a visible result and confirmed that the DOM held only 100 data rows on each page.
+
+## Runtime considerations
+
+- Node.js 24.11.1 reports built-in SQLite as experimental. Studio uses it for the local ownership lock and query metadata. DuckDB remains the data engine.
+- Docker, Docker Compose, and Nginx binaries were unavailable on the Windows validation host. Their configuration examples need a deployment smoke test on a host with those runtimes.
+- External users connecting directly to the managed DuckDB file can bypass Studio's application ownership lock. Keep the database under one writable owner.
+- DuckDB 2.0.1 reported that `ALTER SCHEMA` is unsupported in a native probe. Temporary tables live in their SQL tab session. Use an approved, explicitly loaded extension for Excel sources.

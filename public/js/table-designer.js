@@ -1,0 +1,272 @@
+import { api } from './api.js';
+import { element } from './dom.js';
+import { simpleType, typeControl } from './type-control.js';
+
+export async function designTable(schema, onCreated) {
+  const { primitive } = await api('/types');
+  const path = `/schemas/${encodeURIComponent(schema)}/tables`;
+  const state = {
+    name: '',
+    columns: [newColumn('id', simpleType('BIGINT'))],
+    ifNotExists: false,
+    unique: '',
+    checks: '',
+    foreign: '',
+  };
+  const form = element('form', { class: 'dialog-body table-designer' });
+  const dialog = element('dialog', { class: 'wide-dialog', 'aria-label': 'Create table' }, form);
+  const fields = element('div', { class: 'designer-columns' });
+  const preview = element('pre', { class: 'preview', tabindex: '0' });
+  const status = element('p', { role: 'alert' });
+  const submit = element('button', { type: 'submit', class: 'primary', disabled: true }, 'Create table');
+  let revision = 0;
+  let checked = -1;
+
+  function dirty() {
+    revision++;
+    submit.disabled = true;
+    preview.textContent = '';
+    status.textContent = '';
+  }
+
+  function payload() {
+    return {
+      name: state.name,
+      ifNotExists: state.ifNotExists,
+      primaryKey: state.columns.filter(({ primary }) => primary).map(({ name }) => name),
+      uniqueKeys: state.unique.trim() ? JSON.parse(state.unique) : undefined,
+      checks: state.checks
+        .split('\n')
+        .map((check) => check.trim())
+        .filter(Boolean),
+      foreignKeys: state.foreign.trim() ? JSON.parse(state.foreign) : undefined,
+      columns: state.columns.map(({ primary, defaultExpression, generated, ...column }) => ({
+        ...column,
+        defaultExpression: defaultExpression || undefined,
+        generated: generated || undefined,
+      })),
+    };
+  }
+
+  function draw() {
+    fields.replaceChildren(
+      ...state.columns.map((column, index) => {
+        const caption = element('legend', {}, `Column ${index + 1}`);
+        const name = element('input', {
+          value: column.name,
+          required: true,
+          maxlength: 256,
+          oninput: (event) => {
+            column.name = event.currentTarget.value;
+            dirty();
+          },
+        });
+        const flags = element(
+          'div',
+          { class: 'type-inline' },
+          check('Nullable', column, 'nullable'),
+          check('Primary key', column, 'primary'),
+          check('Unique', column, 'unique'),
+        );
+        const expressions = element(
+          'details',
+          {},
+          element('summary', {}, 'Default and generated expressions'),
+          textOption('Default expression', column, 'defaultExpression'),
+          textOption('Generated expression', column, 'generated'),
+        );
+        return element(
+          'fieldset',
+          { class: 'designer-column' },
+          caption,
+          element('label', {}, 'Column name', name),
+          typeControl(
+            column.type,
+            primitive,
+            (value) => {
+              column.type = value;
+            },
+            dirty,
+          ),
+          flags,
+          expressions,
+          element(
+            'div',
+            { class: 'filter-group-actions' },
+            element(
+              'button',
+              { type: 'button', disabled: index === 0, onclick: () => move(index, -1) },
+              'Move up',
+            ),
+            element(
+              'button',
+              { type: 'button', disabled: index === state.columns.length - 1, onclick: () => move(index, 1) },
+              'Move down',
+            ),
+            element(
+              'button',
+              {
+                type: 'button',
+                onclick: () => {
+                  state.columns.push(structuredClone(column));
+                  draw();
+                  dirty();
+                },
+              },
+              'Duplicate',
+            ),
+            element(
+              'button',
+              {
+                type: 'button',
+                disabled: state.columns.length <= 1,
+                onclick: () => {
+                  state.columns.splice(index, 1);
+                  draw();
+                  dirty();
+                },
+              },
+              'Remove',
+            ),
+          ),
+        );
+      }),
+    );
+  }
+
+  function move(index, step) {
+    const [moved] = state.columns.splice(index, 1);
+    state.columns.splice(index + step, 0, moved);
+    draw();
+    dirty();
+  }
+
+  function check(label, object, key) {
+    return element(
+      'label',
+      { class: 'checkbox' },
+      element('input', {
+        type: 'checkbox',
+        checked: object[key],
+        onchange: (event) => {
+          object[key] = event.currentTarget.checked;
+          dirty();
+        },
+      }),
+      label,
+    );
+  }
+
+  function textOption(label, object, key, required = false) {
+    return element(
+      'label',
+      {},
+      label,
+      element('input', {
+        value: object[key],
+        required,
+        oninput: (event) => {
+          object[key] = event.currentTarget.value;
+          dirty();
+        },
+      }),
+    );
+  }
+
+  const prepare = element('button', { type: 'button', onclick: () => void previewSql() }, 'Preview SQL');
+  const advanced = element(
+    'details',
+    {},
+    element('summary', {}, 'Table constraints'),
+    ...[
+      ['unique', 'Composite unique keys (JSON)', '[["region", "code"]]'],
+      ['checks', 'CHECK expressions, one per line', 'price >= 0'],
+      [
+        'foreign',
+        'Foreign keys (JSON)',
+        '[{"columns":["customer_id"],"table":"customers","targetColumns":["id"]}]',
+      ],
+    ].map(([key, label, placeholder]) =>
+      element(
+        'label',
+        {},
+        label,
+        element('textarea', {
+          rows: 2,
+          placeholder,
+          oninput: (event) => {
+            state[key] = event.currentTarget.value;
+            dirty();
+          },
+        }),
+      ),
+    ),
+  );
+  form.append(
+    element('h2', {}, `Create table in ${schema}`),
+    textOption('Table name', state, 'name', true),
+    check('If not exists', state, 'ifNotExists'),
+    fields,
+    advanced,
+    element(
+      'button',
+      {
+        type: 'button',
+        onclick: () => {
+          state.columns.push(newColumn());
+          draw();
+          dirty();
+        },
+      },
+      'Add column',
+    ),
+    status,
+    preview,
+    element(
+      'div',
+      { class: 'actions' },
+      element('button', { type: 'button', onclick: () => dialog.close() }, 'Cancel'),
+      prepare,
+      submit,
+    ),
+  );
+  draw();
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (revision !== checked) return;
+    submit.disabled = true;
+    try {
+      const result = await api(path, { method: 'POST', body: payload() });
+      dialog.close();
+      onCreated(result.name);
+    } catch (error) {
+      status.textContent = error.message;
+      submit.disabled = false;
+    }
+  });
+  document.body.append(dialog);
+  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  dialog.showModal();
+
+  async function previewSql() {
+    if (!form.reportValidity()) return;
+    const expected = revision;
+    prepare.disabled = true;
+    try {
+      const result = await api(`${path}/preview`, { method: 'POST', body: payload() });
+      if (expected !== revision) return;
+      checked = revision;
+      preview.textContent = result.sql;
+      status.textContent = '';
+      submit.disabled = false;
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      prepare.disabled = false;
+    }
+  }
+}
+
+function newColumn(name = '', type = simpleType()) {
+  return { name, type, nullable: true, primary: false, unique: false, defaultExpression: '', generated: '' };
+}

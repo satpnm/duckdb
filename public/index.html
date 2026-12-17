@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>DuckDB Studio</title>
+    <link rel="stylesheet" href="/generated/utilities.css" />
+    <link rel="stylesheet" href="/generated/monaco.css" />
+    <link rel="stylesheet" href="/vendor/fontawesome/css/fontawesome.min.css" />
+    <link rel="stylesheet" href="/vendor/fontawesome/css/solid.min.css" />
+    <link rel="stylesheet" href="/css/studio.css" />
+    <script type="module" src="/js/app.js"></script>
+  </head>
+  <body>
+    <main id="login" class="login" hidden>
+      <form id="login-form" class="login-form">
+        <div class="login-brand">
+          <span class="brand-mark" aria-hidden="true">D</span>
+          <h1>DuckDB Studio</h1>
+        </div>
+        <label>Username<input name="username" autocomplete="username" required maxlength="128" /></label>
+        <label
+          >Password<input
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            maxlength="1024"
+        /></label>
+        <label class="checkbox"><input id="show-password" type="checkbox" /> Show password</label>
+        <button class="primary" type="submit">Sign in</button>
+        <p id="login-error" role="alert"></p>
+      </form>
+    </main>
+    <main id="studio" class="studio" hidden>
+      <header class="titlebar">
+        <span class="brand-mark" aria-hidden="true">D</span>
+        <strong id="app-name">DuckDB Studio</strong><span class="title-divider" aria-hidden="true"></span>
+        <span id="filename" class="filename"></span>
+        <span class="spacer"></span>
+        <span id="connection" class="connection"></span>
+        <button id="preferences" class="title-button" aria-label="Settings" title="Settings">
+          <span aria-hidden="true" class="fa-solid fa-gear"></span>
+        </button>
+      </header>
+      <div class="global-toolbar">
+        <button
+          id="toggle-explorer"
+          class="icon-button"
+          type="button"
+          aria-label="Toggle database explorer"
+          aria-controls="explorer"
+          aria-expanded="true"
+          title="Toggle database explorer"
+        >
+          ▤
+        </button>
+        <label for="schema-select">Schema</label
+        ><select id="schema-select"></select>
+        <button id="new-schema" type="button">+ Schema</button>
+        <button id="new-query" class="primary" type="button">+ SQL Query</button>
+        <button id="query-history" type="button">History</button>
+        <button id="saved-queries" type="button">Saved queries</button>
+        <button id="import-data" type="button">Import</button>
+        <button id="administration" type="button">Administration</button>
+        <span class="spacer"></span>
+        <span id="account"></span><button id="logout" type="button">Sign out</button>
+      </div>
+      <div id="workspace" class="workspace">
+        <aside id="explorer" aria-label="Database explorer">
+          <div class="explorer-heading">
+            <h2>Explorer</h2>
+            <span class="spacer"></span
+            ><button
+              id="new-table"
+              class="icon-button"
+              type="button"
+              aria-label="Create table"
+              title="Create table"
+            >
+              +</button
+            ><button
+              id="refresh"
+              class="icon-button"
+              type="button"
+              aria-label="Refresh explorer"
+              title="Refresh explorer"
+            >
+              ↻
+            </button>
+          </div>
+          <div class="explorer-search">
+            <input
+              id="object-search"
+              type="search"
+              placeholder="Search objects…"
+              aria-label="Search database objects"
+            />
+          </div>
+          <div id="objects" class="objects"></div>
+        </aside>
+        <div
+          id="splitter"
+          class="splitter"
+          role="separator"
+          aria-label="Explorer width"
+          aria-controls="explorer"
+          aria-orientation="vertical"
+          aria-valuemin="160"
+          aria-valuemax="520"
+          aria-valuenow="235"
+          tabindex="0"
+        ></div>
+        <section class="workbench" aria-label="Workspace">
+          <div id="tabs" role="tablist" aria-label="Open workspace tabs"></div>
+          <div id="panels" class="panels">
+            <div id="empty-workspace" class="empty">
+              Open an object from the explorer or start a SQL query.
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="statusbar" aria-label="Database status">
+        <span id="ready-status"></span><span id="size-status"></span><span id="memory-status"></span>
+        <span id="query-status"></span><span class="spacer"></span><span id="checkpoint-status"></span>
+      </footer>
+      <p id="toast" class="toast" role="status" hidden></p>
+    </main>
+    <dialog id="settings" aria-labelledby="settings-heading">
+      <form method="dialog" class="dialog-body">
+        <h2 id="settings-heading">Settings</h2>
+        <label
+          >Theme<select id="theme">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select></label
+        >
+        <label class="checkbox"><input id="system-schemas" type="checkbox" /> Show system schemas</label>
+        <label class="checkbox"
+          ><input id="restore-workspace" type="checkbox" /> Restore workspace tabs</label
+        >
+        <label class="checkbox"
+          ><input id="save-drafts" type="checkbox" /> Keep SQL drafts on this browser</label
+        >
+        <button id="drop-schema" class="danger" type="button">Drop selected schema</button>
+        <div class="actions"><button>Done</button></div>
+      </form>
+    </dialog>
+    <dialog id="schema-dialog" aria-labelledby="schema-heading">
+      <form id="schema-form" class="dialog-body">
+        <h2 id="schema-heading">Create schema</h2>
+        <label>Schema name<input id="schema-name" required maxlength="256" autocomplete="off" /></label>
+        <label class="checkbox"><input id="schema-if-not-exists" type="checkbox" /> If not exists</label>
+        <pre id="schema-preview" class="preview"></pre>
+        <p id="schema-error" role="alert"></p>
+        <div class="actions">
+          <button id="cancel-schema" type="button">Cancel</button
+          ><button type="submit" class="primary">Create schema</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
