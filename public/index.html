@@ -35,11 +35,8 @@
     </main>
     <main id="studio" class="studio" hidden>
       <header class="titlebar">
-        <span class="brand-mark" aria-hidden="true">D</span>
-        <strong id="app-name">DuckDB Studio</strong><span class="title-divider" aria-hidden="true"></span>
-        <span id="filename" class="filename"></span>
+        <span class="brand-mark" role="img" aria-label="DuckDB Studio">D</span>
         <span class="spacer"></span>
-        <span id="connection" class="connection"></span>
         <button id="preferences" class="title-button" aria-label="Settings" title="Settings">
           <span aria-hidden="true" class="fa-solid fa-gear"></span>
         </button>
@@ -122,8 +119,9 @@
         </section>
       </div>
       <footer class="statusbar" aria-label="Database Status">
-        <span id="ready-status"></span><span id="size-status"></span><span id="memory-status"></span>
-        <span id="query-status"></span><span class="spacer"></span><span id="checkpoint-status"></span>
+        <span id="ready-status" role="status"></span><span id="size-status"></span
+        ><span id="memory-status"></span> <span id="query-status"></span><span class="spacer"></span
+        ><span id="checkpoint-status"></span>
       </footer>
       <p id="toast" class="toast" role="status" hidden></p>
     </main>

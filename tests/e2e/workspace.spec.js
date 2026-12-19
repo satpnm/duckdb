@@ -50,7 +50,13 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await page.getByLabel('Username').fill('admin');
     await page.getByLabel('Password', { exact: true }).fill(config.AUTH_PASSWORD);
     await page.getByRole('button', { name: 'Sign In' }).click();
-    await expect(page.getByText('browser.duckdb')).toBeVisible();
+    await expect(page.locator('#ready-status')).toHaveText('Ready');
+    const titlebar = page.locator('.titlebar');
+    await expect(titlebar).toHaveText('D');
+    await expect(titlebar.getByRole('img', { name: 'DuckDB Studio' })).toBeVisible();
+    await expect(titlebar.getByRole('button', { name: 'Settings' })).toBeVisible();
+    await expect(titlebar).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(titlebar).toHaveCSS('border-bottom-width', '1px');
     await page.getByRole('button', { name: '+ Schema' }).click();
     await page.getByLabel('Schema Name').fill('sales space');
     await expect(page.getByText('CREATE SCHEMA "sales space"')).toBeVisible();
@@ -210,6 +216,7 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     expect((await settings.boundingBox()).y).toBe(10);
     await page.getByLabel('Theme').selectOption('dark');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(titlebar).toHaveCSS('background-color', 'rgb(33, 38, 49)');
     await settings.getByRole('button', { name: 'Close Dialog' }).click();
     await expect(settings).not.toBeVisible();
     await expect(page.getByRole('button', { name: '+ SQL Query' })).toHaveCSS('height', '32px');

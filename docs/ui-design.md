@@ -2,19 +2,19 @@
 
 ![Supplied DuckDB Studio table workspace mockup](reference/workspace.png)
 
-Use the mockup as the visual direction. Keep its compact proportions, dark shell bars, subdued borders, and clear active states. The shown filename, schema, rows, and status values are examples. Load their equivalents from the application's live state.
+Use the mockup as the visual direction. Keep its compact proportions, subdued borders, and clear active states. Use a white header in the light theme, a dark surface in the dark theme, and a dark status bar. The shown schema, rows, and status values are examples. Load their equivalents from the application's live state.
 
 ## Workspace
 
 | Area | Design |
 | --- | --- |
-| Header | App mark and name, database filename, connection and read-only states, settings, theme, and account actions. |
+| Header | Boxed D app mark and right-aligned settings icon on the theme surface with a bottom border. |
 | Global toolbar | Schema selector, schema creation, new SQL query, refresh, and administration. |
 | Left explorer | Resizable and collapsible sidebar with search, active-object selection, and always-visible object lists under 11px uppercase accent-colored headings. Align the headings and objects to the same left margin. Column details are available in Structure. |
 | Workspace | Horizontal table, SQL, and operation tabs. Preserve each tab's object identity, scroll position, filters, editor state, and results. Indicate unsaved, running, and error states. |
 | Table view | Context actions and Data, Structure, Constraints, Indexes, DDL, and Statistics views. Keep legend-labeled WHERE and ORDER BY on a single row when space permits, with a wider WHERE field. Show the executed statement with its parameters safely rendered as SQL literals in a compact Show Query dialog with a Copy SQL button. Put page controls below the grid. Center cells vertically, put checkboxes in a narrow first column when selection is available, and leave the trailing icon-action heading blank. Use column names alone in Data grid headings and expandable typed value previews. |
 | SQL view | Tab-local Monaco editor, execution and transaction controls, and a resizable results pane. Show each executed statement in a separate ordered section, with independent pagination for returned rows. |
-| Status bar | Show connection, schema, active/queued queries, database/WAL size, configured memory limit, last checkpoint, and relevant operation state. |
+| Status bar | Show readiness, connection interruptions, read-only state, active/queued queries, database/WAL size, configured memory limit, last checkpoint, and relevant operation state. |
 
 Keep panel scrolling local to the explorer, grid, editor, and results. Use keyboard-accessible splitters, tab overflow, panel collapse, and focused full-screen views where appropriate.
 

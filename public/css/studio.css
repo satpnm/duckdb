@@ -189,31 +189,16 @@ pre {
   align-items: center;
   gap: 9px;
   padding: 0 10px;
-  color: var(--on-shell);
-  background: var(--shell);
 }
-.titlebar strong {
-  font-size: 15px;
-  white-space: nowrap;
+.titlebar {
+  color: var(--ink);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
 }
-.title-divider {
-  height: 15px;
-  width: 1px;
-  background: #62677a;
-}
-.filename {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: #c9d1e7;
-}
-.connection,
 #ready-status {
   color: var(--shell-green);
   white-space: nowrap;
 }
-.connection::before,
 #ready-status::before {
   content: '•';
   margin-right: 4px;
@@ -224,9 +209,11 @@ pre {
   border: 0;
 }
 .title-button:hover:not(:disabled) {
-  background: #34394c;
+  background: var(--bar);
 }
 .statusbar {
+  color: var(--on-shell);
+  background: var(--shell);
   gap: 14px;
   overflow: auto;
   white-space: nowrap;

@@ -80,7 +80,7 @@ async function showStudio(session) {
   login.hidden = true;
   studio.hidden = false;
   byId('account').textContent = session.username;
-  byId('connection').textContent = 'Connecting';
+  byId('ready-status').textContent = 'Connecting';
   const fetched = await api('/database/info');
   if (version !== sessionVersion) return;
   info = fetched;
@@ -114,7 +114,7 @@ async function showStudio(session) {
   streams.addEventListener('checkpoint.completed', () => void refreshMetrics());
   streams.addEventListener('application.shutdown', () => {
     streams.close();
-    byId('connection').textContent = 'Shutting down';
+    byId('ready-status').textContent = 'Shutting down';
   });
   clearInterval(poll);
   poll = setInterval(() => void refreshMetrics(), 5000);
@@ -140,15 +140,16 @@ function checkpointText(checkpoint) {
 }
 
 function showMetrics(metrics) {
-  byId('app-name').textContent = metrics.appName;
   document.title = metrics.appName;
-  byId('filename').textContent = metrics.filename;
-  byId('connection').textContent = metrics.readOnly ? 'Connected · Read only' : 'Connected';
   byId('new-schema').disabled = metrics.readOnly;
   byId('drop-schema').disabled = metrics.readOnly || !schema;
   byId('new-table').disabled = metrics.readOnly || !schema;
   byId('import-data').disabled = metrics.readOnly || !schema;
-  byId('ready-status').textContent = metrics.accepting ? 'Ready' : 'Shutting down';
+  byId('ready-status').textContent = metrics.accepting
+    ? metrics.readOnly
+      ? 'Read Only'
+      : 'Ready'
+    : 'Shutting down';
   byId('size-status').textContent =
     `DB: ${formatBytes(metrics.fileBytes)} · WAL: ${formatBytes(metrics.walBytes)}`;
   byId('memory-status').textContent = `Memory limit: ${metrics.memoryLimit}`;
@@ -165,7 +166,7 @@ async function refreshMetrics() {
     showMetrics(info);
   } catch (error) {
     if (version === sessionVersion && error.status !== 401)
-      byId('connection').textContent = 'Connection interrupted';
+      byId('ready-status').textContent = 'Connection interrupted';
   }
 }
 

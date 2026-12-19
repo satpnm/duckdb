@@ -26,6 +26,7 @@
 - After compacting table selection and filters and reducing sidebar headings, lint and both browser workflows passed. The workspace verifies 11px uppercase accent headings, reduced object indentation, legend-label alignment, a narrower ORDER BY field, vertically centered selection cells, and a narrow first checkbox column with no row-number or visible Actions heading.
 - After replacing the inline executed SQL with Show Query, lint and both browser workflows passed. The workspace verifies the compact dialog, updated SQL and parameters after filtering, both dismissal controls, and a restart message when an older backend does not supply query details.
 - After displaying copyable SQL literals in Show Query, all 21 automated tests and both browser workflows passed. The tests verify safe substitution, equivalent filtered results when the displayed statement is executed by DuckDB, literal pagination values, and copying the complete displayed statement.
+- The simplified header passed lint and both browser workflows. The workspace verifies the boxed D logo, settings icon, white light-theme background and bottom border, dark-theme surface, and readiness in the footer.
 - The PM2 configuration passed Node's syntax check. The Compose example parsed as YAML and retains four named volumes with a 45-second stop grace period.
 
 | Acceptance workflow | Evidence |
