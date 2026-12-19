@@ -1,4 +1,4 @@
-import { element } from './dom.js';
+import { element, legendLabel } from './dom.js';
 
 const collections = [
   ['decimal', 'DECIMAL'],
@@ -53,11 +53,11 @@ export function typeControl(type, choices, update, dirty, depth = 0, label = 'Da
       ([value, text]) => element('option', { value, selected: value === selection }, text),
     ),
   );
-  const control = element('div', { class: 'type-control' }, select);
+  const selector = legendLabel(label, select);
+  selector.classList.add('type-selector');
+  const control = element('div', { class: 'type-control' }, selector);
   const input = (key, name, options = {}) =>
-    element(
-      'label',
-      {},
+    legendLabel(
       name,
       element('input', {
         ...options,
@@ -73,7 +73,6 @@ export function typeControl(type, choices, update, dirty, depth = 0, label = 'Da
     element(
       'div',
       { class: 'type-child' },
-      element('span', {}, name),
       typeControl(
         type[key],
         choices,
@@ -120,7 +119,7 @@ export function typeControl(type, choices, update, dirty, depth = 0, label = 'Da
         },
         type.values.join('\n'),
       );
-      control.append(element('label', {}, 'Labels, one per line', values));
+      control.append(legendLabel('Labels, one per line', values));
       break;
     }
     case 'struct':
@@ -132,9 +131,7 @@ export function typeControl(type, choices, update, dirty, depth = 0, label = 'Da
             element(
               'fieldset',
               { class: 'type-child' },
-              element(
-                'label',
-                {},
+              legendLabel(
                 'Name',
                 element('input', {
                   value: field.name,

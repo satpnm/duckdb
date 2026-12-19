@@ -24,6 +24,7 @@ Keep panel scrolling local to the explorer, grid, editor, and results. Use keybo
 - Give the Create table dialog nearly the full viewport width. Keep each column's name, type selector, constraints, expression toggle, and actions on one line when space permits, with nested type and expression fields expanding below.
 - Use compact grouped column options labeled NULL, PK, UQ, and ƒx, with visible selection states and descriptive accessible labels. Expand expression inputs only when requested.
 - Use square icon buttons with descriptive accessible labels and titles for column reordering, duplication, and removal. Keep numeric type parameters and scalar collection element selectors inline when space permits.
+- Place compact legend-style labels on input and select borders in the table designer. Keep the table name and If not exists option on a shared row.
 - Position application dialogs 10px from the top of the viewport. Keep each heading and right-aligned close icon visible while the dialog body scrolls.
 - Use a restrained neutral theme with an accent for the active tab, primary actions, and selection. Support light, dark, and system themes across Monaco, scrollbars, dialogs, menus, and grids.
 - Use reusable HTML and vanilla JavaScript components with Tailwind CSS and Font Awesome. Serve the pinned frontend dependencies and generated assets locally for offline deployments.

@@ -118,6 +118,20 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     const modalBox = await designer.boundingBox();
     expect(modalBox.width).toBeGreaterThan(1230);
     expect(modalBox.y).toBe(10);
+    const tableNameBox = await designer.getByLabel('Table name').boundingBox();
+    const ifNotExistsBox = await designer.getByLabel('If not exists').boundingBox();
+    expect(
+      Math.abs(tableNameBox.y + tableNameBox.height / 2 - ifNotExistsBox.y - ifNotExistsBox.height / 2),
+    ).toBeLessThan(2);
+    for (const [scope, label] of [
+      [designer, 'Table name'],
+      [firstColumn, 'Column name'],
+      [firstColumn, 'Data type'],
+    ]) {
+      const labelBox = await scope.getByText(label, { exact: true }).boundingBox();
+      const inputBox = await scope.getByLabel(label, { exact: true }).boundingBox();
+      expect(Math.abs(labelBox.y + labelBox.height / 2 - inputBox.y)).toBeLessThan(2);
+    }
     for (const control of [
       firstColumn.getByLabel('Data type'),
       firstColumn.getByLabel('Nullable'),
@@ -190,6 +204,11 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await secondColumn.getByLabel('Data type').selectOption('array');
     await secondColumn.getByLabel('Array length').fill('2');
     await secondColumn.getByLabel('Element type', { exact: true }).selectOption('INTEGER');
+    for (const label of ['Array length', 'Element type']) {
+      const labelBox = await secondColumn.getByText(label, { exact: true }).boundingBox();
+      const inputBox = await secondColumn.getByLabel(label, { exact: true }).boundingBox();
+      expect(Math.abs(labelBox.y + labelBox.height / 2 - inputBox.y)).toBeLessThan(2);
+    }
     const arrayNameBox = await secondColumn.getByLabel('Column name').boundingBox();
     for (const control of [
       secondColumn.getByLabel('Array length'),

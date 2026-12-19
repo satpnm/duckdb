@@ -11,6 +11,10 @@ export function element(tag, attributes = {}, ...children) {
   return node;
 }
 
+export function legendLabel(label, control) {
+  return element('label', { class: 'legend-label' }, element('span', {}, label), control);
+}
+
 export function showDialog(dialog) {
   if (!dialog.querySelector(':scope > .dialog-header')) {
     const heading =

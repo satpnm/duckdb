@@ -728,6 +728,40 @@ dialog::backdrop {
   width: calc(100% - 28px);
   max-width: none;
 }
+.designer-table-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.designer-table-options > .legend-label {
+  flex: 0 1 480px;
+}
+.table-designer .legend-label {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.table-designer .legend-label > span {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  transform: translateY(-50%);
+  padding: 0 3px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.15;
+  white-space: nowrap;
+  z-index: 1;
+}
+.table-designer .legend-label:focus-within > span {
+  color: var(--ink);
+}
+.table-designer .legend-label > :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+}
 .designer-columns,
 .designer-column,
 .type-control,
@@ -747,44 +781,38 @@ dialog::backdrop {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  row-gap: 14px;
 }
-.designer-column > label {
-  display: flex;
-  align-items: center;
+.designer-column > .legend-label {
   flex: 1 1 200px;
-  white-space: nowrap;
-}
-.designer-column > label input {
-  width: 100%;
-  min-width: 0;
 }
 .designer-column > .type-control {
   display: contents;
 }
-.designer-column > .type-control > select {
+.designer-column > .type-control > .type-selector {
   flex: 1 1 160px;
-  min-width: 0;
 }
-.designer-column > .type-control > :not(select) {
+.designer-column > .type-control > :not(.type-selector) {
   order: 1;
   flex: 1 0 100%;
   min-width: 0;
 }
 .designer-column > .type-control > label:has(> input[type='number']),
 .designer-column > .type-control > .type-inline,
-.designer-column > .type-control > div.type-child:has(> .type-control > select:only-child) {
+.designer-column > .type-control > div.type-child:has(> .type-control > .type-selector:only-child) {
   order: 0;
   flex: 0 1 auto;
 }
 .designer-column .type-control label:has(> input[type='number']) {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.designer-column .type-control input[type='number'] {
   width: 86px;
 }
-.designer-column div.type-child:has(> .type-control > select:only-child) {
+.designer-column .type-inline input[type='number'] {
+  width: 100%;
+}
+.designer-column :is(.type-control, .type-fields, .type-child, .type-inline) {
+  row-gap: 14px;
+}
+.designer-column div.type-child:has(> .type-control > .type-selector:only-child) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -792,7 +820,10 @@ dialog::backdrop {
   border: 0;
   padding: 0;
 }
-.designer-column div.type-child:has(> .type-control > select:only-child) > .type-control > select {
+.designer-column
+  div.type-child:has(> .type-control > .type-selector:only-child)
+  > .type-control
+  > .type-selector {
   width: 160px;
   max-width: 100%;
 }
@@ -831,7 +862,7 @@ dialog::backdrop {
   flex: 1 0 100%;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 14px 8px;
 }
 .designer-expression-fields label {
   flex: 1 1 200px;

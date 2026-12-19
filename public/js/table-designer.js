@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { element, showDialog } from './dom.js';
+import { element, legendLabel, showDialog } from './dom.js';
 import { simpleType, typeControl } from './type-control.js';
 
 export async function designTable(schema, onCreated) {
@@ -101,7 +101,7 @@ export async function designTable(schema, onCreated) {
           'fieldset',
           { class: 'designer-column' },
           caption,
-          element('label', {}, 'Column name', name),
+          legendLabel('Column name', name),
           typeControl(
             column.type,
             primitive,
@@ -185,9 +185,7 @@ export async function designTable(schema, onCreated) {
   }
 
   function textOption(label, object, key, required = false) {
-    return element(
-      'label',
-      {},
+    return legendLabel(
       label,
       element('input', {
         value: object[key],
@@ -231,8 +229,12 @@ export async function designTable(schema, onCreated) {
   );
   form.append(
     element('h2', {}, `Create table in ${schema}`),
-    textOption('Table name', state, 'name', true),
-    check('If not exists', state, 'ifNotExists'),
+    element(
+      'div',
+      { class: 'designer-table-options' },
+      textOption('Table name', state, 'name', true),
+      check('If not exists', state, 'ifNotExists'),
+    ),
     fields,
     advanced,
     element(
