@@ -29,6 +29,7 @@
 - The simplified header passed lint and both browser workflows. The workspace verifies the boxed D logo, settings icon, white light-theme background and bottom border, dark-theme surface, and readiness in the footer.
 - The merged header passed lint and both browser workflows. The workspace verifies that the 44px desktop header contains the schema selector, query action, and account controls with no separate toolbar.
 - The 32px logo and relocated explorer toggle passed lint and both browser workflows. The workspace verifies that collapsing leaves an accessible 40px rail, keyboard expansion restores the resized sidebar width, and focus remains on the toggle.
+- After updating the dialog headers and adding locally hosted Inter, lint, all 21 automated tests, and both browser workflows passed. The workspace verifies the font downloads and loads from the local server, and dialog headers use the correct light and dark surfaces.
 - The PM2 configuration passed Node's syntax check. The Compose example parsed as YAML and retains four named volumes with a 45-second stop grace period.
 
 | Acceptance workflow | Evidence |

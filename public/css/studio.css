@@ -20,7 +20,7 @@
   --sidebar: 235px;
   color-scheme: light;
   font:
-    13px/1.45 'Segoe UI',
+    13px/1.45 'Inter Variable',
     system-ui,
     sans-serif;
 }
@@ -507,7 +507,7 @@ dialog::backdrop {
   justify-content: space-between;
   gap: 12px;
   padding: 6px 12px;
-  background: var(--bar);
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 .dialog-header h2 {

@@ -20,6 +20,7 @@ import { requestUsesHttps } from './http/request-security.js';
 
 const assets = fileURLToPath(new URL('../public/', import.meta.url));
 const fontAwesome = new URL('../node_modules/@fortawesome/fontawesome-free/', import.meta.url);
+const inter = new URL('../node_modules/@fontsource-variable/inter/', import.meta.url);
 const credentials = z.object({ username: z.string().min(1).max(128), password: z.string().min(1).max(1024) });
 const query = z.object({
   sessionId: z.uuid(),
@@ -214,6 +215,8 @@ export function createApp({ database, auth, sessions, events, logger, library, t
       express.static(fileURLToPath(new URL(directory, fontAwesome))),
     );
   }
+  app.get('/vendor/inter/index.css', (_req, res) => res.sendFile(fileURLToPath(new URL('index.css', inter))));
+  app.use('/vendor/inter/files', express.static(fileURLToPath(new URL('files/', inter))));
   app.use(express.static(assets));
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);

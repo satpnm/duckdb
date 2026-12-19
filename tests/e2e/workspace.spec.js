@@ -39,6 +39,8 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await page.goto(origin);
     for (const path of [
       '/generated/utilities.css',
+      '/vendor/inter/index.css',
+      '/vendor/inter/files/inter-latin-wght-normal.woff2',
       '/vendor/fontawesome/css/fontawesome.min.css',
       '/vendor/fontawesome/css/solid.min.css',
       '/vendor/fontawesome/webfonts/fa-solid-900.woff2',
@@ -46,6 +48,13 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
       expect((await page.request.get(origin + path)).ok()).toBe(true);
     }
     await expect(page.getByLabel('Username')).toHaveCSS('height', '32px');
+    await expect(page.getByLabel('Username')).toHaveCSS(
+      'font-family',
+      '"Inter Variable", system-ui, sans-serif',
+    );
+    expect(
+      await page.evaluate(async () => (await document.fonts.load('13px "Inter Variable"')).length),
+    ).toBeGreaterThan(0);
     await expect(page.getByLabel('Username')).toHaveCSS('border-radius', '2px');
     await page.getByLabel('Username').fill('admin');
     await page.getByLabel('Password', { exact: true }).fill(config.AUTH_PASSWORD);
@@ -65,6 +74,10 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await expect(titlebar).toHaveCSS('border-bottom-width', '1px');
     await expect(page.locator('#studio > .global-toolbar')).toHaveCount(0);
     await page.getByRole('button', { name: '+ Schema' }).click();
+    await expect(page.getByRole('dialog', { name: 'Create Schema' }).locator('.dialog-header')).toHaveCSS(
+      'background-color',
+      'rgb(255, 255, 255)',
+    );
     await page.getByLabel('Schema Name').fill('sales space');
     await expect(page.getByText('CREATE SCHEMA "sales space"')).toBeVisible();
     await page.getByRole('button', { name: 'Create Schema' }).click();
@@ -237,6 +250,7 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await page.getByLabel('Theme').selectOption('dark');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(titlebar).toHaveCSS('background-color', 'rgb(33, 38, 49)');
+    await expect(settings.locator('.dialog-header')).toHaveCSS('background-color', 'rgb(33, 38, 49)');
     await settings.getByRole('button', { name: 'Close Dialog' }).click();
     await expect(settings).not.toBeVisible();
     await expect(page.getByRole('button', { name: '+ SQL Query' })).toHaveCSS('height', '32px');

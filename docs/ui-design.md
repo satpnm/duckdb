@@ -20,6 +20,7 @@ Keep panel scrolling local to the explorer, grid, editor, and results. Use keybo
 ## Components and tokens
 
 - Use 32px default button, input, select, and toolbar controls with 2px corner radius. Keep rows roughly 28–32px at default grid density and scrollbars thin. Use CSS custom properties for dimensions, colors, borders, and focus styling.
+- Use locally served Inter for interface text, and monospace fonts for SQL and code.
 - Give the Create table dialog nearly the full viewport width. Keep each column's name, type selector, constraints, expression toggle, and actions on one line when space permits, with nested type fields expanding below.
 - Start new table definitions with a non-null `id` BIGINT primary key and `nextval('id_seq')` as its default expression. Keep the preset editable.
 - Use compact grouped column options labeled NULL, PK, UQ, and ƒx, with visible selection states and descriptive accessible labels. Open the default and generated expression inputs in a compact ƒx dialog.
@@ -29,7 +30,7 @@ Keep panel scrolling local to the explorer, grid, editor, and results. Use keybo
 - Place compact legend-style labels on input and select borders in the table designer. Keep the table name and If not exists option on a shared row.
 - Show generated CREATE TABLE SQL in a compact preview dialog opened by Preview SQL.
 - Use title case for interface labels and short headings, and medium font weight (500) for legend-style labels. Preserve the original casing of identifiers, SQL, and values.
-- Position application dialogs 10px from the top of the viewport. Keep each heading and right-aligned close icon visible while the dialog body scrolls.
+- Position application dialogs 10px from the top of the viewport. Use the theme surface for the header (white in the light theme) with a bottom border. Keep each heading and right-aligned close icon visible while the dialog body scrolls.
 - Use a restrained neutral theme with an accent for the active tab, primary actions, and selection. Support light, dark, and system themes across Monaco, scrollbars, dialogs, menus, and grids.
 - Use reusable HTML and vanilla JavaScript components with Tailwind CSS and Font Awesome. Serve the pinned frontend dependencies and generated assets locally for offline deployments.
 - Provide accessible labels, visible focus, keyboard navigation, dialog focus trapping and restoration, Escape dismissal, and assistive-technology announcements for errors and status updates.

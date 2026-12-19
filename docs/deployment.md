@@ -2,7 +2,7 @@
 
 Build with Node.js 24 LTS using `npm ci` followed by `npm run build`. The server runs as JavaScript with `npm start`. Use an unprivileged account and local persistent storage. Build or install dependencies on the target operating system and CPU architecture because the DuckDB driver includes native bindings.
 
-The pinned npm dependencies provide frontend assets. The build compiles Tailwind into `public/generated/utilities.css` and bundles Monaco and its worker. Express serves these files and the Font Awesome stylesheets and webfonts from `node_modules/@fortawesome/fontawesome-free`. After installing and building, the browser can load all assets locally.
+The pinned npm dependencies provide frontend assets. The build compiles Tailwind into `public/generated/utilities.css` and bundles Monaco and its worker. Express serves these files and the stylesheets and webfonts from `node_modules/@fortawesome/fontawesome-free` and `node_modules/@fontsource-variable/inter`. After installing and building, the browser can load all assets locally.
 
 ## Process choices
 
