@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { readFileSync } from 'node:fs';
 import express from 'express';
 import helmet from 'helmet';
 import { z } from 'zod';
@@ -31,7 +30,6 @@ const query = z.object({
 
 export function createApp({ database, auth, sessions, events, logger, library, transfers, backups }) {
   const app = express();
-  const cdn = database.config.ASSET_CDN_ORIGIN;
   app.disable('x-powered-by');
   const securityHeaders = (secure) =>
     helmet({
@@ -39,7 +37,6 @@ export function createApp({ database, auth, sessions, events, logger, library, t
       contentSecurityPolicy: {
         directives: {
           ...(secure ? {} : { upgradeInsecureRequests: null }),
-          ...(cdn ? { styleSrc: ["'self'", "'unsafe-inline'", cdn], fontSrc: ["'self'", 'data:', cdn] } : {}),
         },
       },
     });
@@ -216,13 +213,6 @@ export function createApp({ database, auth, sessions, events, logger, library, t
       `/vendor/fontawesome/${directory}`,
       express.static(fileURLToPath(new URL(directory, fontAwesome))),
     );
-  }
-  if (cdn) {
-    const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8').replaceAll(
-      /href="(\/(?:generated\/utilities\.css|vendor\/fontawesome\/css\/[\w.-]+))"/g,
-      `href="${cdn}$1"`,
-    );
-    app.get(['/', '/index.html'], (_req, res) => res.type('html').send(html));
   }
   app.use(express.static(assets));
   app.use((error, req, res, next) => {

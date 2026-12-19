@@ -18,6 +18,7 @@ DuckDB Studio is a self-hosted, browser-based administration and SQL development
 - Fetch only the requested table page. Paginate bounded SQL results in the browser. Use native or streaming paths for bulk data operations and keep filtering, sorting, and counting in DuckDB.
 - Preserve DuckDB types and precision throughout the API and UI. Keep fixed-length ARRAY and variable-length LIST distinct. Update or delete individual rows only when a reliable row identity exists.
 - Use HTML, CSS, Tailwind CSS, Font Awesome, vanilla JavaScript ES modules, and Monaco. Use 36px default controls, square corners, thin scrollbars, and light, dark, and system themes. Render database values as text.
+- Serve frontend assets locally from pinned npm dependencies and build output.
 - Ship working controls with real database operations and truthful state. Explain unsupported operations. Confirm destructive admin actions and keep sensitive values out of logs, browser storage, and version control.
 - Configure the admin login with `AUTH_USERNAME` and `AUTH_PASSWORD`. Derive the password hash and generate a cryptographically random, in-memory session key at startup.
 - Use an internal 12-hour session lifetime and automatically enable Secure cookies for HTTPS. Support the original scheme forwarded by a TLS-terminating proxy.

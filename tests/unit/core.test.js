@@ -7,7 +7,7 @@ import { ResultCache } from '../../src/database/result-cache.js';
 import { sqlStatementSpans } from '../../public/js/sql-statements.js';
 import { hashPassword, verifyPassword } from '../../src/auth/password.js';
 
-test('environment validation rejects inconsistent limits, missing passwords, and invalid CDN origins', () => {
+test('environment validation rejects inconsistent limits and missing passwords', () => {
   const credentials = {
     AUTH_PASSWORD: 'unit test password',
   };
@@ -16,15 +16,6 @@ test('environment validation rejects inconsistent limits, missing passwords, and
   assert.throws(
     () => readConfig({ ...credentials, DEFAULT_PAGE_SIZE: '200', MAX_PAGE_SIZE: '100' }),
     /DEFAULT_PAGE_SIZE/,
-  );
-  assert.throws(
-    () => readConfig({ ...credentials, ASSET_CDN_ORIGIN: 'http://example.net' }),
-    /ASSET_CDN_ORIGIN/,
-  );
-  assert.throws(() => readConfig({ ...credentials, ASSET_CDN_ORIGIN: 'bad' }), /ASSET_CDN_ORIGIN/);
-  assert.equal(
-    readConfig({ ...credentials, ASSET_CDN_ORIGIN: 'https://example.net/' }).ASSET_CDN_ORIGIN,
-    'https://example.net',
   );
   assert.equal(readConfig({ ...credentials, DUCKDB_READ_ONLY: 'false' }).DUCKDB_READ_ONLY, false);
 });

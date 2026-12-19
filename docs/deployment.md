@@ -2,7 +2,7 @@
 
 Build with Node.js 24 LTS using `npm ci` followed by `npm run build`. The server runs as JavaScript with `npm start`. Use an unprivileged account and local persistent storage. Build or install dependencies on the target operating system and CPU architecture because the DuckDB driver includes native bindings.
 
-For CDN delivery, publish the generated Tailwind stylesheet at `/generated/utilities.css` and the pinned Font Awesome `css/` and `webfonts/` directories at `/vendor/fontawesome/` on your CDN. Set `ASSET_CDN_ORIGIN` to that trusted HTTPS origin and configure its font responses to allow cross-origin requests. Leave it empty for fully local assets. Monaco and its worker are served by Studio in both modes.
+The pinned npm dependencies provide frontend assets. The build compiles Tailwind into `public/generated/utilities.css` and bundles Monaco and its worker. Express serves these files and the Font Awesome stylesheets and webfonts from `node_modules/@fortawesome/fontawesome-free`. After installing and building, the browser can load all assets locally.
 
 ## Process choices
 
@@ -21,7 +21,7 @@ Sessions last 12 hours and use an automatically generated key. HTTPS requests re
 
 | Variables | Purpose |
 | --- | --- |
-| `APP_NAME`, `NODE_ENV`, `HOST`, `PORT`, `ASSET_CDN_ORIGIN` | Application title, runtime mode, listen address, TCP port, and optional trusted HTTPS origin for Tailwind and Font Awesome assets. |
+| `APP_NAME`, `NODE_ENV`, `HOST`, `PORT` | Application title, runtime mode, listen address, and TCP port. |
 | `AUTH_USERNAME`, `AUTH_PASSWORD` | Admin login credentials. The server hashes the configured password in memory on startup. |
 | `DUCKDB_PATH`, `DUCKDB_DEFAULT_SCHEMA` | Local database file and initial schema selection. Relative paths resolve against the process working directory. |
 | `DUCKDB_READ_ONLY`, `DUCKDB_CREATE_IF_MISSING` | Read-only opening mode and opt-in file creation. |

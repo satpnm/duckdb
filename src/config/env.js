@@ -23,17 +23,6 @@ const schema = z
     NODE_ENV: z.enum(['development', 'test', 'production']).default('production'),
     HOST: z.string().min(1).default('127.0.0.1'),
     PORT: integer(8080, 1, 65535),
-    ASSET_CDN_ORIGIN: z.preprocess(
-      (value) => (value === '' ? undefined : value),
-      z
-        .url()
-        .refine((value) => {
-          const url = URL.parse(value);
-          return url?.protocol === 'https:' && url.href === `${url.origin}/`;
-        }, 'Use an HTTPS origin without a path')
-        .transform((value) => new URL(value).origin)
-        .optional(),
-    ),
     AUTH_USERNAME: z.string().min(1).default('admin'),
     AUTH_PASSWORD: z.string().min(1),
     DUCKDB_PATH: path('./data/database.duckdb'),

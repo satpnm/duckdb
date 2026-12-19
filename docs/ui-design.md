@@ -22,7 +22,7 @@ Keep panel scrolling local to the explorer, grid, editor, and results. Use keybo
 
 - Use 36px default button, input, select, and toolbar controls. Keep corners square, rows roughly 28–32px at default grid density, and scrollbars thin. Use CSS custom properties for dimensions, colors, borders, and focus styling.
 - Use a restrained neutral theme with an accent for the active tab, primary actions, and selection. Support light, dark, and system themes across Monaco, scrollbars, dialogs, menus, and grids.
-- Use reusable HTML and vanilla JavaScript components with Tailwind CSS and Font Awesome. Plan for pinned dependencies and a locally hosted option for offline and hardened deployments.
+- Use reusable HTML and vanilla JavaScript components with Tailwind CSS and Font Awesome. Serve the pinned frontend dependencies and generated assets locally for offline deployments.
 - Provide accessible labels, visible focus, keyboard navigation, dialog focus trapping and restoration, Escape dismissal, and assistive-technology announcements for errors and status updates.
 - Keep loading, empty, disabled, and error states actionable. Use indeterminate progress when measurements are unavailable. Confirm destructive operations in accessible application dialogs with the affected object and generated SQL where applicable.
 - Persist non-sensitive preferences such as theme, pane widths, and grid density. Make SQL draft persistence configurable. Keep credentials and sensitive result sets out of local storage.

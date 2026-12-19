@@ -25,8 +25,26 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
   const runtime = await startServer({ ...config, PORT: 0 });
   try {
     const errors = [];
+    const externalRequests = [];
+    const origin = `http://127.0.0.1:${runtime.server.address().port}`;
+    await page.route('**/*', (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin !== origin) {
+        externalRequests.push(url.href);
+        return route.abort();
+      }
+      return route.continue();
+    });
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(`http://127.0.0.1:${runtime.server.address().port}`);
+    await page.goto(origin);
+    for (const path of [
+      '/generated/utilities.css',
+      '/vendor/fontawesome/css/fontawesome.min.css',
+      '/vendor/fontawesome/css/solid.min.css',
+      '/vendor/fontawesome/webfonts/fa-solid-900.woff2',
+    ]) {
+      expect((await page.request.get(origin + path)).ok()).toBe(true);
+    }
     await page.getByLabel('Username').fill('admin');
     await page.getByLabel('Password', { exact: true }).fill(config.AUTH_PASSWORD);
     await page.getByRole('button', { name: 'Sign in' }).click();
@@ -154,6 +172,7 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await page.getByRole('button', { name: 'Sign out' }).click();
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
     expect(errors).toEqual([]);
+    expect(externalRequests).toEqual([]);
   } finally {
     await runtime.stop();
     await rm(directory, { recursive: true, force: true });

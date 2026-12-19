@@ -7,6 +7,7 @@
 - After simplifying the login configuration to require `AUTH_PASSWORD`, lint and all 19 automated tests passed again, including authentication and missing-password validation.
 - After automating the session key and removing the failed-login lockout, lint and all 19 automated tests passed. The HTTP integration tests confirm successful sign-in immediately after ten incorrect passwords and invalidation of previous sessions after restart.
 - After internalizing the session duration and protocol-sensitive cookie settings, lint, all 19 automated tests, and both browser workflows passed. The HTTP tests verify the 12-hour cookie lifetime and HTTP versus forwarded HTTPS cookie and security headers.
+- After removing CDN configuration, lint, all 19 automated tests, and both browser workflows passed. The workspace test blocks external network requests and verifies the locally served Tailwind stylesheet, Font Awesome stylesheets, and icon font.
 - The PM2 configuration passed Node's syntax check. The Compose example parsed as YAML and retains four named volumes with a 45-second stop grace period.
 
 | Acceptance workflow | Evidence |
