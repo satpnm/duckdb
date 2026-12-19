@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { qualifiedName } from '../database/identifiers.js';
 import {
-  createTableSql,
+  createTableDefinition,
   designIdentifier,
   DesignError,
   designType,
@@ -41,6 +41,7 @@ const definition = z.object({
     .max(32)
     .optional(),
   ifNotExists: z.boolean().optional(),
+  ensureIdSequence: z.boolean().optional(),
 });
 const alter = z.discriminatedUnion('operation', [
   z.object({ operation: z.literal('renameTable'), name: identifier }),
@@ -101,11 +102,7 @@ export function registerDesignerRoutes(api, database, events) {
       const table = definition.parse(req.body);
       const sql = await designOperation(
         database,
-        async (connection) => {
-          const statement = await createTableSql(connection, schema, table);
-          if (!preview) (await connection.run(statement)).closeSync();
-          return statement;
-        },
+        (connection) => createTableDefinition(connection, schema, table, preview),
         !preview,
       );
       if (!preview) events.broadcast('catalog.changed', { schema });

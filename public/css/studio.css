@@ -727,7 +727,8 @@ dialog::backdrop {
   width: calc(100% - 28px);
   max-width: none;
 }
-.sql-preview-dialog {
+.sql-preview-dialog,
+.expression-dialog {
   width: min(600px, calc(100% - 28px));
 }
 .designer-table-options {
@@ -739,12 +740,12 @@ dialog::backdrop {
 .designer-table-options > .legend-label {
   flex: 0 1 480px;
 }
-.table-designer .legend-label {
+:is(.table-designer, .expression-dialog) .legend-label {
   position: relative;
   display: grid;
   min-width: 0;
 }
-.table-designer .legend-label > span {
+:is(.table-designer, .expression-dialog) .legend-label > span {
   position: absolute;
   top: 0;
   left: 8px;
@@ -758,10 +759,10 @@ dialog::backdrop {
   white-space: nowrap;
   z-index: 1;
 }
-.table-designer .legend-label:focus-within > span {
+:is(.table-designer, .expression-dialog) .legend-label:focus-within > span {
   color: var(--ink);
 }
-.table-designer .legend-label > :is(input, select, textarea) {
+:is(.table-designer, .expression-dialog) .legend-label > :is(input, select, textarea) {
   width: 100%;
   min-width: 0;
 }
@@ -873,17 +874,6 @@ dialog::backdrop {
 .designer-actions button {
   width: var(--control);
   padding: 0;
-}
-.designer-expression-fields {
-  order: 2;
-  flex: 1 0 100%;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px 8px;
-}
-.designer-expression-fields label {
-  flex: 1 1 200px;
-  min-width: 0;
 }
 .type-inline {
   display: flex;

@@ -10,7 +10,11 @@ export function editRecord(path, columns, metadata, record, notify, duplicate = 
   const state = rows.map((column) => ({
     column,
     value: record && Object.hasOwn(record, column.name) ? structuredClone(record[column.name]) : null,
-    included: duplicate || (!editing && metadata.primaryKey.includes(column.name)),
+    included:
+      duplicate ||
+      (!editing &&
+        metadata.primaryKey.includes(column.name) &&
+        !metadata.columns.find((item) => item.name === column.name)?.default),
   }));
   const form = element('form', { class: 'dialog-body record-form' });
   const title = editing ? 'Edit Record' : duplicate ? 'Duplicate Record' : 'Insert Record';

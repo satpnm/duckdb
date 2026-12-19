@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { readConfig } from '../../src/config/env.js';
 import { DatabaseManager } from '../../src/database/database-manager.js';
-import { createTableSql, designType } from '../../src/services/type-designer.js';
+import { createTableDefinition, createTableSql, designType } from '../../src/services/type-designer.js';
 import { editRecords } from '../../src/services/records.js';
 import { TableBrowser } from '../../src/services/table-browser.js';
 
@@ -57,6 +57,46 @@ test('design and edit nested values through exact, safely keyed transactional mu
       const statement = await createTableSql(connection, 'main', definition);
       assert.match(statement, /INTEGER\[2\]\[2\]/);
       (await connection.run(statement)).closeSync();
+    });
+    await db.withConnection(async (connection) => {
+      const execute = async (sql) => {
+        const result = await connection.run(sql);
+        try {
+          return await result.getRowsJson();
+        } finally {
+          result.closeSync();
+        }
+      };
+      const autoId = {
+        name: 'first',
+        ensureIdSequence: true,
+        primaryKey: ['id'],
+        columns: [
+          { name: 'id', type: scalar('BIGINT'), nullable: false, defaultExpression: "nextval('id_seq')" },
+        ],
+      };
+      await execute('CREATE SCHEMA "with spaces"');
+      await execute('CREATE SCHEMA failed');
+      await execute('CREATE TABLE failed.first (id BIGINT)');
+      await execute('CREATE SEQUENCE main.id_seq START 100');
+      const preview = await createTableDefinition(connection, 'with spaces', autoId, true);
+      assert.match(preview, /CREATE SEQUENCE IF NOT EXISTS "with spaces"\."id_seq" START 1/);
+      const sequences = (schema) =>
+        execute(
+          `SELECT sequence_name FROM duckdb_sequences() WHERE schema_name = '${schema}' AND sequence_name = 'id_seq'`,
+        );
+      assert.deepEqual(await sequences('with spaces'), []);
+      await createTableDefinition(connection, 'with spaces', autoId);
+      await execute('INSERT INTO "with spaces".first DEFAULT VALUES');
+      await createTableDefinition(connection, 'with spaces', { ...autoId, name: 'second' });
+      await execute('INSERT INTO "with spaces".second DEFAULT VALUES');
+      assert.deepEqual(await execute('SELECT id FROM "with spaces".first'), [['1']]);
+      assert.deepEqual(await execute('SELECT id FROM "with spaces".second'), [['2']]);
+      assert.deepEqual(await execute("SELECT nextval('main.id_seq')"), [['100']]);
+      await assert.rejects(createTableDefinition(connection, 'failed', autoId));
+      assert.deepEqual(await sequences('failed'), []);
+      await createTableDefinition(connection, 'failed', { ...autoId, ifNotExists: true });
+      assert.deepEqual(await sequences('failed'), []);
     });
     const id = '9223372036854775806';
     const values = {

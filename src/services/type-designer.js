@@ -218,3 +218,51 @@ export async function createTableSql(connection, schema, definition) {
   if (native.count !== 1) throw new DesignError('Table definition must create a single table');
   return statement;
 }
+
+export async function createTableDefinition(connection, schema, definition, preview = false) {
+  const statement = await createTableSql(connection, schema, definition);
+  const ensureSequence =
+    definition.ensureIdSequence &&
+    definition.columns.some(({ defaultExpression }) => defaultExpression === "nextval('id_seq')");
+  if (!ensureSequence) {
+    if (!preview) (await connection.run(statement)).closeSync();
+    return statement;
+  }
+
+  // The sequence and table must be created together, and the preview must never modify the catalog.
+  if (!preview) (await connection.run('BEGIN')).closeSync();
+  try {
+    const statements = [];
+    if (!(definition.ifNotExists && (await tableExists(connection, schema, definition.name)))) {
+      statements.push(`CREATE SEQUENCE IF NOT EXISTS ${qualifiedName(schema, 'id_seq')} START 1`);
+    }
+    statements.push(statement);
+    if (!preview) {
+      for (const sql of statements) (await connection.run(sql)).closeSync();
+      (await connection.run('COMMIT')).closeSync();
+    }
+    return statements.join(';\n\n');
+  } catch (error) {
+    if (!preview) {
+      try {
+        (await connection.run('ROLLBACK')).closeSync();
+      } catch {
+        // The managed connection is discarded if the transaction was already aborted.
+      }
+    }
+    throw error;
+  }
+}
+
+async function tableExists(connection, schema, name) {
+  const result = await connection.run(
+    `SELECT EXISTS (SELECT 1 FROM duckdb_tables() WHERE database_name = current_database()
+      AND lower(schema_name) = lower($1) AND lower(table_name) = lower($2))`,
+    [schema, name],
+  );
+  try {
+    return (await result.getRows())[0][0];
+  } finally {
+    result.closeSync();
+  }
+}

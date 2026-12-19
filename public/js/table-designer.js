@@ -2,12 +2,21 @@ import { api } from './api.js';
 import { element, legendLabel, showDialog } from './dom.js';
 import { simpleType, typeControl } from './type-control.js';
 
+const defaultIdExpression = "nextval('id_seq')";
+
 export async function designTable(schema, onCreated) {
   const { primitive } = await api('/types');
   const path = `/schemas/${encodeURIComponent(schema)}/tables`;
   const state = {
     name: '',
-    columns: [newColumn('id', simpleType('BIGINT'))],
+    columns: [
+      {
+        ...newColumn('id', simpleType('BIGINT')),
+        nullable: false,
+        primary: true,
+        defaultExpression: defaultIdExpression,
+      },
+    ],
     ifNotExists: false,
     unique: '',
     checks: '',
@@ -31,6 +40,9 @@ export async function designTable(schema, onCreated) {
     return {
       name: state.name,
       ifNotExists: state.ifNotExists,
+      ensureIdSequence: state.columns.some(
+        ({ defaultExpression }) => defaultExpression.trim() === defaultIdExpression,
+      ),
       primaryKey: state.columns.filter(({ primary }) => primary).map(({ name }) => name),
       uniqueKeys: state.unique.trim() ? JSON.parse(state.unique) : undefined,
       checks: state.checks
@@ -58,22 +70,14 @@ export async function designTable(schema, onCreated) {
             dirty();
           },
         });
-        const expressions = element(
-          'div',
-          { class: 'designer-expression-fields', hidden: true },
-          textOption('Default Expression', column, 'defaultExpression'),
-          textOption('Generated Expression', column, 'generated'),
-        );
         const expressionButton = element(
           'button',
           {
             type: 'button',
             'aria-label': 'Default and Generated Expressions',
+            'aria-haspopup': 'dialog',
             'aria-expanded': 'false',
-            onclick: () => {
-              expressions.hidden = !expressions.hidden;
-              expressionButton.setAttribute('aria-expanded', String(!expressions.hidden));
-            },
+            onclick: () => editExpressions(column, expressionButton, updateExpressionButton),
           },
           'ƒx',
         );
@@ -85,7 +89,6 @@ export async function designTable(schema, onCreated) {
             : 'Default and Generated Expressions';
         };
         updateExpressionButton();
-        expressions.addEventListener('input', updateExpressionButton);
         const options = element(
           'div',
           { class: 'designer-options', role: 'group', 'aria-label': 'Column Options' },
@@ -134,7 +137,6 @@ export async function designTable(schema, onCreated) {
               state.columns.length <= 1,
             ),
           ),
-          expressions,
         );
       }),
     );
@@ -195,7 +197,11 @@ export async function designTable(schema, onCreated) {
     );
   }
 
-  const prepare = element('button', { type: 'button', onclick: () => void previewSql() }, 'Preview SQL');
+  const prepare = element(
+    'button',
+    { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', onclick: () => void previewSql() },
+    'Preview SQL',
+  );
   const advanced = element(
     'details',
     {},
@@ -308,12 +314,35 @@ export async function designTable(schema, onCreated) {
         ),
       ),
     );
+    showDesignerPopup(popup, prepare);
+  }
+
+  function editExpressions(column, trigger, updateButton) {
+    const body = element(
+      'div',
+      { class: 'dialog-body' },
+      textOption('Default Expression', column, 'defaultExpression'),
+      textOption('Generated Expression', column, 'generated'),
+      element(
+        'div',
+        { class: 'actions' },
+        element('button', { type: 'button', onclick: () => popup.close() }, 'Done'),
+      ),
+    );
+    const popup = element('dialog', { class: 'expression-dialog', 'aria-label': 'Column Expressions' }, body);
+    body.addEventListener('input', updateButton);
+    showDesignerPopup(popup, trigger);
+  }
+
+  function showDesignerPopup(popup, trigger) {
     dialog.append(popup);
+    trigger.setAttribute('aria-expanded', 'true');
     popup.addEventListener(
       'close',
       () => {
         popup.remove();
-        if (dialog.open) prepare.focus();
+        trigger.setAttribute('aria-expanded', 'false');
+        if (dialog.open) trigger.focus();
       },
       { once: true },
     );

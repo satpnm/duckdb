@@ -21,11 +21,12 @@ Keep panel scrolling local to the explorer, grid, editor, and results. Use keybo
 ## Components and tokens
 
 - Use 32px default button, input, select, and toolbar controls with 2px corner radius. Keep rows roughly 28–32px at default grid density and scrollbars thin. Use CSS custom properties for dimensions, colors, borders, and focus styling.
-- Give the Create table dialog nearly the full viewport width. Keep each column's name, type selector, constraints, expression toggle, and actions on one line when space permits, with nested type and expression fields expanding below.
-- Use compact grouped column options labeled NULL, PK, UQ, and ƒx, with visible selection states and descriptive accessible labels. Expand expression inputs only when requested.
+- Give the Create table dialog nearly the full viewport width. Keep each column's name, type selector, constraints, expression toggle, and actions on one line when space permits, with nested type fields expanding below.
+- Start new table definitions with a non-null `id` BIGINT primary key and `nextval('id_seq')` as its default expression. Keep the preset editable.
+- Use compact grouped column options labeled NULL, PK, UQ, and ƒx, with visible selection states and descriptive accessible labels. Open the default and generated expression inputs in a compact ƒx dialog.
 - Use square icon buttons with descriptive accessible labels and titles for column reordering, duplication, and removal. Keep numeric type parameters and scalar collection element selectors inline when space permits.
 - Reserve aligned Array Length and Element Type fields on every column row. Leave unavailable fields blank and disabled, with any additional type parameters shown beneath that row.
-- Use an unboxed column row with the row number in the Column Name legend (for example, `1. Column Name`). Keep expanded parameters and expressions aligned beneath the row's fields.
+- Use an unboxed column row with the row number in the Column Name legend (for example, `1. Column Name`). Keep expanded type parameters aligned beneath the row's fields.
 - Place compact legend-style labels on input and select borders in the table designer. Keep the table name and If not exists option on a shared row.
 - Show generated CREATE TABLE SQL in a compact preview dialog opened by Preview SQL.
 - Use title case for interface labels and short headings, and medium font weight (500) for legend-style labels. Preserve the original casing of identifiers, SQL, and values.

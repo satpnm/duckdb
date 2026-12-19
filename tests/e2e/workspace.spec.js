@@ -114,6 +114,8 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await page.getByRole('button', { name: 'Create Table', exact: true }).click();
     const designer = page.getByRole('dialog', { name: 'Create Table' });
     const firstColumn = designer.getByRole('group', { name: 'Column 1' });
+    await expect(firstColumn.getByLabel('1. Column Name', { exact: true })).toHaveValue('id');
+    await expect(firstColumn.getByLabel('Data Type')).toHaveValue('BIGINT');
     for (const label of ['Array Length', 'Element Type']) {
       await expect(firstColumn.getByLabel(label, { exact: true })).toBeDisabled();
       await expect(firstColumn.getByLabel(label, { exact: true })).toHaveValue('');
@@ -170,24 +172,37 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await expect(columnActions.getByRole('button', { name: 'Move Down' })).toBeDisabled();
     await expect(columnActions.getByRole('button', { name: 'Remove' })).toBeDisabled();
     const nullable = options.getByRole('button', { name: 'Nullable' });
-    await expect(nullable).toHaveAttribute('aria-pressed', 'true');
-    await nullable.click();
     await expect(nullable).toHaveAttribute('aria-pressed', 'false');
+    await nullable.click();
+    await expect(nullable).toHaveAttribute('aria-pressed', 'true');
     await nullable.click();
     const unique = options.getByRole('button', { name: 'Unique' });
     await unique.click();
     await expect(unique).toHaveAttribute('aria-pressed', 'true');
     await unique.click();
     const expressions = options.getByRole('button', { name: 'Default and Generated Expressions' });
+    await expect(expressions).toHaveAttribute('title', /Configured/);
+    await expect(firstColumn.getByRole('button', { name: 'Primary Key' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await expressions.click();
-    await expect(expressions).toHaveAttribute('aria-expanded', 'true');
-    await expect(firstColumn.getByLabel('Default Expression')).toBeVisible();
-    await expect(firstColumn.getByLabel('Generated Expression', { exact: true })).toBeVisible();
-    await firstColumn.getByLabel('Default Expression').fill('42');
-    await expressions.click();
+    const expressionDialog = page.getByRole('dialog', { name: 'Column Expressions' });
+    await expect(expressionDialog.getByLabel('Default Expression', { exact: true })).toHaveValue(
+      "nextval('id_seq')",
+    );
+    await expect(expressionDialog.getByLabel('Generated Expression', { exact: true })).toHaveValue('');
+    expect((await expressionDialog.boundingBox()).width).toBeLessThanOrEqual(600);
+    await expressionDialog.getByLabel('Default Expression', { exact: true }).fill('42');
+    await expressionDialog.getByRole('button', { name: 'Done' }).click();
     await expect(expressions).toHaveAttribute('aria-expanded', 'false');
     await expect(expressions).toHaveAttribute('title', /Configured/);
-    await expect(firstColumn.getByLabel('Default Expression')).not.toBeVisible();
+    await expect(expressionDialog).toHaveCount(0);
+    await expressions.click();
+    await expect(expressionDialog.getByLabel('Default Expression', { exact: true })).toHaveValue('42');
+    await expressionDialog.getByLabel('Default Expression', { exact: true }).fill("nextval('id_seq')");
+    await expressionDialog.getByRole('button', { name: 'Close Dialog' }).click();
+    await expect(expressionDialog).toHaveCount(0);
     await page.setViewportSize({ width: 800, height: 820 });
     await expect(firstColumn.getByRole('button', { name: 'Remove' })).toBeInViewport();
     expect(await firstColumn.evaluate((column) => column.scrollWidth)).toBeLessThanOrEqual(
@@ -206,7 +221,6 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     expect((await header.boundingBox()).y).toBe(headerBox.y);
     await page.setViewportSize({ width: 1280, height: 820 });
     await designer.getByLabel('Table Name').fill('shipments');
-    await firstColumn.getByRole('button', { name: 'Primary Key' }).click();
     await expect(firstColumn.getByRole('button', { name: 'Primary Key' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -282,7 +296,16 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await designer.getByRole('button', { name: 'Preview SQL' }).click();
     const sqlPreview = page.getByRole('dialog', { name: 'SQL Preview' });
     await expect(sqlPreview.getByText(/"dimensions" INTEGER\[2\]/)).toBeVisible();
-    await expect(sqlPreview.locator('.preview')).toContainText(/DEFAULT\s*\(42\s*\)/);
+    await expect(sqlPreview.locator('.preview')).toContainText("nextval('id_seq')");
+    await expect(sqlPreview.locator('.preview')).toContainText(
+      'CREATE SEQUENCE IF NOT EXISTS "sales space"."id_seq" START 1',
+    );
+    await expect(sqlPreview.locator('.preview')).toContainText('PRIMARY KEY ("id")');
+    const sequencesBefore =
+      await query`SELECT sequence_name FROM duckdb_sequences() WHERE schema_name = 'sales space' AND sequence_name = 'id_seq'`.execute(
+        runtime.database.kysely,
+      );
+    expect(sequencesBefore.rows).toEqual([]);
     const sqlPreviewBox = await sqlPreview.boundingBox();
     expect(sqlPreviewBox.width).toBeLessThanOrEqual(600);
     expect(sqlPreviewBox.y).toBe(10);
@@ -303,6 +326,12 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await page.getByRole('button', { name: '+ Insert' }).click();
     const editor = page.getByRole('dialog', { name: 'Insert Record' });
     const id = editor.getByRole('group', { name: 'id', exact: true });
+    await expect(id.getByLabel('Supply a Value')).not.toBeChecked();
+    await editor.getByRole('button', { name: 'Save Record' }).click();
+    await expect(editor).not.toBeVisible();
+    const generatedIds = await query`SELECT id FROM "sales space".shipments`.execute(runtime.database.kysely);
+    expect(generatedIds.rows.map(({ id }) => String(id))).toEqual(['1']);
+    await page.getByRole('button', { name: '+ Insert' }).click();
     await id.getByLabel('NULL', { exact: true }).uncheck();
     await id.getByRole('textbox', { name: 'id', exact: true }).fill('9007199254740999');
     const dimensions = editor.getByRole('group', { name: 'dimensions', exact: true });
