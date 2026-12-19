@@ -84,20 +84,22 @@ export function editRecord(path, columns, metadata, record, notify, duplicate = 
 export function deleteRecords(path, table, keys, notify) {
   const result = { saved: false };
   const form = element('form', { class: 'dialog-body' });
-  const dialog = element('dialog', { 'aria-label': 'Delete Record' }, form);
-  const name = element('input', { required: true, autocomplete: 'off' });
+  const title = keys.length === 1 ? 'Delete Record' : `Delete ${keys.length} Records`;
+  const dialog = element('dialog', { 'aria-label': title }, form);
   const error = element('p', { role: 'alert' });
-  const submit = element('button', { type: 'submit', class: 'danger' }, 'Delete Record');
+  const submit = element('button', { type: 'submit', class: 'danger' }, title);
   form.append(
-    element('h2', {}, keys.length === 1 ? 'Delete Record' : `Delete ${keys.length} Records`),
-    element('p', {}, `Type ${table} to confirm.`),
-    element('pre', { class: 'preview value-preview' }, JSON.stringify(keys, null, 2)),
-    element('label', {}, 'Table Name', name),
+    element('h2', {}, title),
+    element(
+      'p',
+      {},
+      `Delete ${keys.length === 1 ? 'this record' : `${keys.length} records`} from "${table}"?`,
+    ),
     error,
     element(
       'div',
       { class: 'actions' },
-      element('button', { type: 'button', onclick: () => dialog.close() }, 'Cancel'),
+      element('button', { type: 'button', autofocus: true, onclick: () => dialog.close() }, 'Cancel'),
       submit,
     ),
   );
@@ -109,7 +111,7 @@ export function deleteRecords(path, table, keys, notify) {
         method: 'POST',
         body: {
           changes: keys.map((original) => ({ operation: 'delete', original })),
-          confirmation: name.value,
+          confirmation: table,
         },
       });
       result.saved = true;

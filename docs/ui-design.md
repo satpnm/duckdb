@@ -35,6 +35,7 @@ Keep panel scrolling local to the explorer, grid, editor, and results. Use keybo
 - Use reusable HTML and vanilla JavaScript components with Tailwind CSS and Font Awesome. Serve the pinned frontend dependencies and generated assets locally for offline deployments.
 - Provide accessible labels, visible focus, keyboard navigation, dialog focus trapping and restoration, Escape dismissal, and assistive-technology announcements for errors and status updates.
 - Keep loading, empty, disabled, and error states actionable. Use indeterminate progress when measurements are unavailable. Confirm destructive operations in accessible application dialogs with the affected object and generated SQL where applicable.
+- Confirm record deletion with the affected table name, record count, Cancel and Delete actions. Submit the selected record keys only when the user confirms.
 - Persist non-sensitive preferences such as theme, pane widths, and grid density. Restore workspace tabs and optional SQL drafts within the active authenticated session. Clear the cached workspace on sign-out or session expiry. Keep credentials and sensitive result sets out of local storage.
 
 See the [original brief](reference/product-brief.md) for the full interaction inventory, shortcuts, editor workflows, and UI acceptance criteria.

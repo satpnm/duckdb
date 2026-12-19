@@ -575,6 +575,27 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await alter.getByRole('button', { name: 'Apply Change' }).click();
     await expect(page.getByRole('cell', { name: 'note', exact: true })).toBeVisible();
 
+    await page.getByRole('button', { name: 'Data', exact: true }).click();
+    const shipments = page.getByRole('tabpanel', { name: 'shipments' });
+    const firstShipment = shipments
+      .getByRole('row')
+      .filter({ has: page.getByRole('checkbox', { name: 'Select record 1', exact: true }) });
+    await firstShipment.getByRole('button', { name: 'Delete', exact: true }).click();
+    const deleteRecord = page.getByRole('dialog', { name: 'Delete Record' });
+    await expect(deleteRecord.getByText('Delete this record from "shipments"?')).toBeVisible();
+    await expect(deleteRecord.locator('input, pre')).toHaveCount(0);
+    await expect(deleteRecord.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await deleteRecord.getByRole('button', { name: 'Cancel' }).click();
+    await expect(firstShipment).toBeVisible();
+    await shipments.getByRole('checkbox', { name: 'Select record 1', exact: true }).check();
+    await shipments.getByRole('checkbox', { name: 'Select record 9007199254740999', exact: true }).check();
+    await shipments.getByRole('button', { name: 'Delete Selected' }).click();
+    const deleteBatch = page.getByRole('dialog', { name: 'Delete 2 Records' });
+    await expect(deleteBatch.getByText('Delete 2 records from "shipments"?')).toBeVisible();
+    await expect(deleteBatch.locator('input, pre')).toHaveCount(0);
+    await deleteBatch.getByRole('button', { name: 'Delete 2 Records' }).click();
+    await expect(shipments.locator('tbody tr')).toHaveCount(0);
+
     await page.getByRole('button', { name: 'Import', exact: true }).click();
     const importTab = page.getByRole('tabpanel', { name: 'Import' });
     await importTab.getByLabel('Source File').setInputFiles({
