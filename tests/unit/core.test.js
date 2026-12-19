@@ -4,7 +4,7 @@ import { readConfig } from '../../src/config/env.js';
 import { quoteIdentifier } from '../../src/database/identifiers.js';
 import { compileVisualFilter } from '../../src/database/visual-filter.js';
 import { ResultCache } from '../../src/database/result-cache.js';
-import { sqlStatementSpans } from '../../public/js/sql-statements.js';
+import { sqlStatementSpans, sqlWithParameters } from '../../public/js/sql-statements.js';
 import { hashPassword, verifyPassword } from '../../src/auth/password.js';
 
 test('environment validation rejects inconsistent limits and missing passwords', () => {
@@ -38,6 +38,18 @@ test('SQL source spans handle quoted statement separators, nested comments, doll
     ['SELECT', 'SELECT', 'SELECT'],
   );
   assert.equal(sql.slice(spans[1].start, spans[1].end).trim(), "SELECT E'a\\\'b;c'");
+});
+
+test('copyable SQL renders parameters without altering literals, identifiers, comments or dollar strings', () => {
+  const source = String.raw`SELECT '$1', "$2", $$ $1 $$, $tag$ $3 $tag$, E'a\'$1', col$1, é$2, $1, $2, $10 /* $3 */ -- $4
+LIMIT $3 OFFSET $4`;
+  const expected = String.raw`SELECT '$1', "$2", $$ $1 $$, $tag$ $3 $tag$, E'a\'$1', col$1, é$2, 'O''Reilly', concat('a', chr(0), 'b'), 'end' /* $3 */ -- $4
+LIMIT 101 OFFSET 0`;
+  assert.equal(
+    sqlWithParameters(source, ["O'Reilly", 'a\0b', 101, 0, null, null, null, null, null, 'end']),
+    expected,
+  );
+  assert.throws(() => sqlWithParameters('SELECT $2', [1]), /Missing SQL parameter/);
 });
 
 test('result cache enforces ownership, FIFO eviction, and explicit connection cleanup', () => {

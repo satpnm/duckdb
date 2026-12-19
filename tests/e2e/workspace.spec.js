@@ -120,6 +120,8 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await expect(executedDialog).toHaveCount(0);
     await showQuery.click();
     await expect(executedSql).toContainText('SELECT * FROM "sales space"."products"');
+    await expect(executedSql).toContainText('LIMIT 101 OFFSET 0');
+    await expect(executedSql).not.toContainText('Parameters:');
     const executedDialogBox = await executedDialog.boundingBox();
     expect(executedDialogBox.width).toBeLessThanOrEqual(600);
     expect(executedDialogBox.y).toBe(10);
@@ -139,7 +141,23 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await expect(page.getByRole('cell', { name: '["b"]', exact: true })).toBeVisible();
     await showQuery.click();
     await expect(executedSql).toContainText('id > 1');
-    await expect(executedSql).toContainText('Parameters: [101,0]');
+    await expect(executedSql).toContainText('LIMIT 101 OFFSET 0');
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: async (text) => {
+            window.copiedQuery = text;
+          },
+        },
+      });
+    });
+    await executedDialog.getByRole('button', { name: 'Copy SQL' }).click();
+    await expect(executedDialog.getByRole('button', { name: 'Copied' })).toBeVisible();
+    expect(await page.evaluate(() => window.copiedQuery)).toBe(await executedSql.textContent());
+    await page.evaluate(() => {
+      delete navigator.clipboard;
+    });
     if (process.env.STUDIO_CAPTURE === 'true')
       await page.screenshot({ path: testInfo.outputPath('table-executed-query.png') });
     await executedDialog.getByRole('button', { name: 'Close', exact: true }).click();
@@ -153,7 +171,8 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await visual.getByRole('button', { name: 'Apply Filters' }).click();
     await expect(page.getByRole('cell', { name: '["b"]', exact: true })).toBeVisible();
     await showQuery.click();
-    await expect(executedSql).toContainText('Parameters: ["2",101,0]');
+    await expect(executedSql).toContainText(`"id" = '2'`);
+    await expect(executedSql).toContainText('LIMIT 101 OFFSET 0');
     await executedDialog.getByRole('button', { name: 'Close Dialog' }).click();
     await page.route(
       '**/data',

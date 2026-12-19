@@ -8,6 +8,7 @@ import { readConfig } from '../../src/config/env.js';
 import { DatabaseManager } from '../../src/database/database-manager.js';
 import { Catalog } from '../../src/services/catalog.js';
 import { TableBrowser } from '../../src/services/table-browser.js';
+import { sqlWithParameters } from '../../public/js/sql-statements.js';
 
 test('catalog and table browser preserve quoted identities, typed values, page bounds and expression boundaries', async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'duckdb-studio-browse-'));
@@ -92,6 +93,17 @@ test('catalog and table browser preserve quoted identities, typed values, page b
       ['9007199254740999', '2'],
     );
     assert.deepEqual(visual.query.parameters, ['1', '2', '9007199254740999', 3, 0]);
+    await db.withConnection(async (connection) => {
+      const copied = await connection.run(sqlWithParameters(visual.query.sql, visual.query.parameters));
+      try {
+        assert.deepEqual(
+          (await copied.getRowsJson()).map((row) => row[0]),
+          visual.rows.map((row) => row[0]),
+        );
+      } finally {
+        copied.closeSync();
+      }
+    });
     assert.deepEqual(await browser.count('sales data', 'daily "log"', '', undefined, filter), { count: '2' });
     for (const where of [
       'TRUE); DROP TABLE "sales data"."daily ""log"""; SELECT (TRUE',

@@ -5,6 +5,7 @@ import { deleteRecords, editRecord } from './record-editor.js';
 import { showExport } from './transfers.js';
 import { alterTable, removeTable } from './alter-table.js';
 import { adminDataPane } from './admin-pane.js';
+import { sqlWithParameters } from './sql-statements.js';
 
 const moneyless = (value) => new Intl.NumberFormat().format(value);
 
@@ -398,22 +399,32 @@ export function objectTab(
     function openQueryPreview() {
       if (!lastPage) return;
       const query = lastPage.query;
+      let sql = null;
+      let unavailable = 'Query details are unavailable. Restart the server and refresh the table.';
+      if (query) {
+        try {
+          sql = sqlWithParameters(query.sql, query.parameters);
+        } catch {
+          unavailable = 'The executed query could not be rendered with its parameter values.';
+        }
+      }
+      const preview = sql === null ? null : element('pre', { class: 'preview', tabindex: '0' }, sql);
       const dialog = element(
         'dialog',
         { class: 'sql-preview-dialog', 'aria-label': 'Executed SQL' },
         element(
           'div',
           { class: 'dialog-body' },
-          query
-            ? element(
-                'pre',
-                { class: 'preview', tabindex: '0' },
-                `${query.sql}\n\nParameters: ${JSON.stringify(query.parameters)}`,
-              )
-            : element('p', {}, 'Query details are unavailable. Restart the server and refresh the table.'),
+          preview ?? element('p', {}, unavailable),
           element(
             'div',
             { class: 'actions' },
+            preview &&
+              element(
+                'button',
+                { type: 'button', onclick: (event) => void copySql(event.currentTarget) },
+                'Copy SQL',
+              ),
             element('button', { type: 'button', onclick: () => dialog.close() }, 'Close'),
           ),
         ),
@@ -421,6 +432,31 @@ export function objectTab(
       document.body.append(dialog);
       dialog.addEventListener('close', () => dialog.remove(), { once: true });
       showDialog(dialog);
+
+      async function copySql(button) {
+        try {
+          await navigator.clipboard.writeText(sql);
+          button.textContent = 'Copied';
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(preview);
+          const selection = document.getSelection();
+          if (selection) {
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+              if (document.execCommand('copy')) {
+                selection.removeAllRanges();
+                button.textContent = 'Copied';
+                return;
+              }
+            } catch {
+              // Keep the query selected for manual copying when clipboard access is unavailable.
+            }
+          }
+          button.textContent = 'Copy Unavailable';
+        }
+      }
     }
 
     async function visualFilter() {
