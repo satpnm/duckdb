@@ -45,6 +45,8 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     ]) {
       expect((await page.request.get(origin + path)).ok()).toBe(true);
     }
+    await expect(page.getByLabel('Username')).toHaveCSS('height', '32px');
+    await expect(page.getByLabel('Username')).toHaveCSS('border-radius', '2px');
     await page.getByLabel('Username').fill('admin');
     await page.getByLabel('Password', { exact: true }).fill(config.AUTH_PASSWORD);
     await page.getByRole('button', { name: 'Sign in' }).click();
@@ -101,8 +103,10 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await page.getByLabel('Theme').selectOption('dark');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.getByRole('button', { name: 'Done' }).click();
-    await expect(page.getByRole('button', { name: '+ SQL Query' })).toHaveCSS('height', '36px');
-    await expect(page.getByRole('button', { name: '+ SQL Query' })).toHaveCSS('border-radius', '0px');
+    await expect(page.getByRole('button', { name: '+ SQL Query' })).toHaveCSS('height', '32px');
+    await expect(page.getByRole('button', { name: '+ SQL Query' })).toHaveCSS('border-radius', '2px');
+    await expect(page.getByLabel('Schema', { exact: true })).toHaveCSS('height', '32px');
+    await expect(page.getByLabel('Schema', { exact: true })).toHaveCSS('border-radius', '2px');
 
     await page.getByRole('button', { name: 'Create table', exact: true }).click();
     const designer = page.getByRole('dialog', { name: 'Create table' });

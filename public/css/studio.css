@@ -14,7 +14,8 @@
   --green: #247248;
   --shell-green: #b2ebbe;
   --danger: #a52932;
-  --control: 36px;
+  --control: 32px;
+  --radius: 2px;
   --sidebar: 235px;
   color-scheme: light;
   font:
@@ -44,7 +45,7 @@
 *::before,
 *::after {
   box-sizing: border-box;
-  border-radius: 0 !important;
+  border-radius: var(--radius) !important;
   scrollbar-width: thin;
 }
 [hidden] {
@@ -237,7 +238,7 @@ pre {
   flex-wrap: wrap;
   align-items: center;
   gap: 7px;
-  min-height: 47px;
+  min-height: 43px;
   padding: 5px 9px;
   border-bottom: 1px solid var(--line);
 }
@@ -373,7 +374,7 @@ pre {
   overflow: auto hidden;
   background: var(--bar);
   border-bottom: 1px solid var(--line);
-  min-height: 39px;
+  min-height: 35px;
 }
 .tab-item {
   display: flex;
