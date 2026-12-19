@@ -205,12 +205,10 @@ export function objectTab(
 
   function renderData() {
     const grid = element('div', { class: 'data-scroll' });
-    const queryText = element('code', { tabindex: '0' });
-    const executedQuery = element(
-      'div',
-      { class: 'executed-query', hidden: true },
-      element('span', {}, 'Executed SQL'),
-      queryText,
+    const showQuery = element(
+      'button',
+      { type: 'button', disabled: true, 'aria-haspopup': 'dialog', onclick: openQueryPreview },
+      'Show Query',
     );
     const status = element('span', { class: 'page-status', role: 'status' });
     const where = element('input', {
@@ -361,10 +359,10 @@ export function objectTab(
             'Export',
           ),
           element('button', { type: 'button', onclick: () => void visualFilter() }, 'Visual Filters'),
+          showQuery,
           element('button', { type: 'button', onclick: () => void select('DDL') }, 'Show DDL'),
         ),
         filterForm,
-        executedQuery,
         grid,
         element(
           'div',
@@ -394,6 +392,35 @@ export function objectTab(
       last.disabled = loading || total === null || !hasNext;
       pageLabel.value = String(Math.floor(offset / limit) + 1);
       pageLabel.disabled = loading;
+      showQuery.disabled = loading || !lastPage;
+    }
+
+    function openQueryPreview() {
+      if (!lastPage) return;
+      const query = lastPage.query;
+      const dialog = element(
+        'dialog',
+        { class: 'sql-preview-dialog', 'aria-label': 'Executed SQL' },
+        element(
+          'div',
+          { class: 'dialog-body' },
+          query
+            ? element(
+                'pre',
+                { class: 'preview', tabindex: '0' },
+                `${query.sql}\n\nParameters: ${JSON.stringify(query.parameters)}`,
+              )
+            : element('p', {}, 'Query details are unavailable. Restart the server and refresh the table.'),
+          element(
+            'div',
+            { class: 'actions' },
+            element('button', { type: 'button', onclick: () => dialog.close() }, 'Close'),
+          ),
+        ),
+      );
+      document.body.append(dialog);
+      dialog.addEventListener('close', () => dialog.remove(), { once: true });
+      showDialog(dialog);
     }
 
     async function visualFilter() {
@@ -606,12 +633,6 @@ export function objectTab(
         if (insert) insert.disabled = !columns.length;
         lastPage = page;
         renderGrid();
-        if (page.query) {
-          queryText.textContent = `${page.query.sql}\nParameters: ${JSON.stringify(page.query.parameters)}`;
-          executedQuery.hidden = false;
-        } else {
-          executedQuery.hidden = true;
-        }
         const range = page.rows.length
           ? `Showing ${moneyless(offset + 1)}–${moneyless(offset + page.rows.length)}`
           : 'No rows on this page';

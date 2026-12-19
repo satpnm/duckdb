@@ -620,27 +620,6 @@ dialog::backdrop {
   width: 100%;
   min-width: 0;
 }
-.executed-query {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 5px 8px;
-  border-bottom: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--muted);
-}
-.executed-query > span {
-  flex: none;
-}
-.executed-query > code {
-  flex: 1;
-  min-width: 0;
-  max-height: 80px;
-  white-space: pre;
-  overflow: auto;
-  color: var(--ink);
-  font-size: 12px;
-}
 .data-scroll {
   flex: 1;
   min-height: 0;

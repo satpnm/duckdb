@@ -114,8 +114,17 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await expect(productsPanel.getByRole('button', { name: 'Delete Selected' })).toBeEnabled();
     await selectRecord.uncheck();
     await expect(productsPanel.getByRole('button', { name: 'Delete Selected' })).toBeDisabled();
-    const executedSql = page.locator('.executed-query code');
+    const showQuery = productsPanel.getByRole('button', { name: 'Show Query', exact: true });
+    const executedDialog = page.getByRole('dialog', { name: 'Executed SQL' });
+    const executedSql = executedDialog.locator('.preview');
+    await expect(executedDialog).toHaveCount(0);
+    await showQuery.click();
     await expect(executedSql).toContainText('SELECT * FROM "sales space"."products"');
+    const executedDialogBox = await executedDialog.boundingBox();
+    expect(executedDialogBox.width).toBeLessThanOrEqual(600);
+    expect(executedDialogBox.y).toBe(10);
+    await executedDialog.getByRole('button', { name: 'Close Dialog' }).click();
+    await expect(executedDialog).toHaveCount(0);
     for (const label of ['Edit', 'Duplicate', 'Delete']) {
       const button = page
         .getByRole('row')
@@ -128,8 +137,12 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await page.getByRole('button', { name: 'Apply', exact: true }).click();
     await expect(page.getByRole('cell', { name: '["a"]', exact: true })).toHaveCount(0);
     await expect(page.getByRole('cell', { name: '["b"]', exact: true })).toBeVisible();
+    await showQuery.click();
     await expect(executedSql).toContainText('id > 1');
     await expect(executedSql).toContainText('Parameters: [101,0]');
+    if (process.env.STUDIO_CAPTURE === 'true')
+      await page.screenshot({ path: testInfo.outputPath('table-executed-query.png') });
+    await executedDialog.getByRole('button', { name: 'Close', exact: true }).click();
     if (process.env.STUDIO_CAPTURE === 'true')
       await page.screenshot({ path: testInfo.outputPath('table-workspace.png') });
     await page.getByRole('button', { name: 'Visual Filters', exact: true }).click();
@@ -139,7 +152,25 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await visual.getByLabel('Value').fill('2');
     await visual.getByRole('button', { name: 'Apply Filters' }).click();
     await expect(page.getByRole('cell', { name: '["b"]', exact: true })).toBeVisible();
+    await showQuery.click();
     await expect(executedSql).toContainText('Parameters: ["2",101,0]');
+    await executedDialog.getByRole('button', { name: 'Close Dialog' }).click();
+    await page.route(
+      '**/data',
+      async (route) => {
+        const response = await route.fetch();
+        const result = await response.json();
+        delete result.data.query;
+        await route.fulfill({ response, json: result });
+      },
+      { times: 1 },
+    );
+    await productsPanel.getByRole('button', { name: 'Refresh Data' }).click();
+    await showQuery.click();
+    await expect(
+      executedDialog.getByText('Query details are unavailable. Restart the server and refresh the table.'),
+    ).toBeVisible();
+    await executedDialog.getByRole('button', { name: 'Close', exact: true }).click();
     await page.getByRole('button', { name: '["b"]', exact: true }).click();
     await expect(page.getByRole('dialog', { name: 'Inspect tags' })).toBeVisible();
     await page
