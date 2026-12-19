@@ -68,7 +68,10 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await expect(titlebar.getByRole('button', { name: 'Settings' })).toBeVisible();
     await expect(titlebar.getByLabel('Schema', { exact: true })).toBeVisible();
     await expect(titlebar.getByRole('button', { name: '+ SQL Query' })).toBeVisible();
-    await expect(titlebar.getByRole('button', { name: 'Sign Out' })).toBeVisible();
+    const signOut = titlebar.getByRole('button', { name: 'Sign Out (admin)', exact: true });
+    await expect(signOut).toBeVisible();
+    await expect(signOut).toHaveCSS('border-top-width', '0px');
+    await expect(signOut).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(titlebar).toHaveCSS('height', '44px');
     await expect(titlebar).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await expect(titlebar).toHaveCSS('border-bottom-width', '1px');
@@ -562,7 +565,7 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await page.getByRole('button', { name: 'Create Backup', exact: true }).click();
     await expect(page.getByText('Backup created and verified', { exact: true })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Sign Out' }).click();
+    await signOut.click();
     await expect(page.getByRole('button', { name: 'Sign In' })).toBeVisible();
     expect(errors).toEqual([]);
     expect(externalRequests).toEqual([]);

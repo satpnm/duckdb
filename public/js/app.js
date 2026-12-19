@@ -79,7 +79,7 @@ async function showStudio(session) {
   setSession(session);
   login.hidden = true;
   studio.hidden = false;
-  byId('account').textContent = session.username;
+  byId('logout').textContent = `Sign Out (${session.username})`;
   byId('ready-status').textContent = 'Connecting';
   const fetched = await api('/database/info');
   if (version !== sessionVersion) return;

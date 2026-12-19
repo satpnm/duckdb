@@ -226,9 +226,21 @@ pre {
 #checkpoint-status {
   color: var(--shell-green);
 }
-.titlebar label,
-#account {
+.titlebar label {
   color: var(--muted);
+}
+#logout {
+  border: 0;
+  background: transparent;
+  color: var(--accent-text);
+  padding: 0 3px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#logout:hover:not(:disabled) {
+  background: transparent;
+  text-decoration: underline;
 }
 #schema-select {
   max-width: 200px;
@@ -995,8 +1007,7 @@ button.danger {
   .statusbar {
     gap: 8px;
   }
-  .titlebar .spacer,
-  #account {
+  .titlebar .spacer {
     display: none;
   }
   .titlebar select {
