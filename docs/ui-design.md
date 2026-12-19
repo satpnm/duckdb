@@ -21,6 +21,8 @@ Keep panel scrolling local to the explorer, grid, editor, and results. Use keybo
 ## Components and tokens
 
 - Use 32px default button, input, select, and toolbar controls with 2px corner radius. Keep rows roughly 28–32px at default grid density and scrollbars thin. Use CSS custom properties for dimensions, colors, borders, and focus styling.
+- Give the Create table dialog nearly the full viewport width. Keep each column's name, type selector, constraints, expression toggle, and actions on one line when space permits, with nested type and expression fields expanding below.
+- Position application dialogs 10px from the top of the viewport. Keep each heading and right-aligned close icon visible while the dialog body scrolls.
 - Use a restrained neutral theme with an accent for the active tab, primary actions, and selection. Support light, dark, and system themes across Monaco, scrollbars, dialogs, menus, and grids.
 - Use reusable HTML and vanilla JavaScript components with Tailwind CSS and Font Awesome. Serve the pinned frontend dependencies and generated assets locally for offline deployments.
 - Provide accessible labels, visible focus, keyboard navigation, dialog focus trapping and restoration, Escape dismissal, and assistive-technology announcements for errors and status updates.

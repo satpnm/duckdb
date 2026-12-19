@@ -11,6 +11,26 @@ export function element(tag, attributes = {}, ...children) {
   return node;
 }
 
+export function showDialog(dialog) {
+  if (!dialog.querySelector(':scope > .dialog-header')) {
+    const heading =
+      dialog.querySelector('.dialog-body > h2') ?? element('h2', {}, dialog.getAttribute('aria-label'));
+    const close = element(
+      'button',
+      {
+        type: 'button',
+        class: 'dialog-close',
+        'aria-label': 'Close dialog',
+        title: 'Close dialog',
+        onclick: () => dialog.close('cancel'),
+      },
+      element('span', { class: 'fa-solid fa-xmark', 'aria-hidden': 'true' }),
+    );
+    dialog.prepend(element('header', { class: 'dialog-header' }, heading, close));
+  }
+  dialog.showModal();
+}
+
 export function dataGrid(columns, rows, { rowOffset, sort, inspect, rowActions, layout } = {}) {
   const numbers = rowOffset !== undefined;
   const widths =
@@ -193,7 +213,7 @@ export function inspectValue(column, value) {
   const dialog = element('dialog', { class: 'wide-dialog', 'aria-label': `Inspect ${column.name}` }, body);
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
   document.body.append(dialog);
-  dialog.showModal();
+  showDialog(dialog);
   async function copy(button) {
     try {
       await navigator.clipboard.writeText(formatted());

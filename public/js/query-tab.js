@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { dataGrid, downloadText, element, inspectValue } from './dom.js';
+import { dataGrid, downloadText, element, inspectValue, showDialog } from './dom.js';
 import { sqlStatementSpans } from './sql-statements.js';
 import { saveQuery } from './query-library.js';
 
@@ -506,7 +506,7 @@ async function confirmation(title, message, action) {
   const closed = new Promise((resolve) =>
     dialog.addEventListener('close', () => resolve(dialog.returnValue === 'accept'), { once: true }),
   );
-  dialog.showModal();
+  showDialog(dialog);
   const result = await closed;
   dialog.remove();
   return result;

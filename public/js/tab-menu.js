@@ -1,4 +1,4 @@
-import { element } from './dom.js';
+import { element, showDialog } from './dom.js';
 
 export function tabMenu(x, y, choices) {
   document.querySelector('.tab-menu')?.remove();
@@ -70,7 +70,7 @@ export async function renameTab(current) {
   const dialog = element('dialog', { 'aria-label': 'Rename tab' }, form);
   document.body.append(dialog);
   const closed = new Promise((resolve) => dialog.addEventListener('close', resolve, { once: true }));
-  dialog.showModal();
+  showDialog(dialog);
   input.select();
   await closed;
   const renamed = dialog.returnValue === 'rename' ? input.value.trim() : '';

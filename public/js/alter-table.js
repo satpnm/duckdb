@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { element } from './dom.js';
+import { element, showDialog } from './dom.js';
 import { simpleType, typeControl } from './type-control.js';
 
 const operations = [
@@ -196,7 +196,7 @@ export async function removeTable(path, schema, table, truncate) {
 async function modal(dialog) {
   document.body.append(dialog);
   const closed = new Promise((resolve) => dialog.addEventListener('close', resolve, { once: true }));
-  dialog.showModal();
+  showDialog(dialog);
   await closed;
   dialog.remove();
 }

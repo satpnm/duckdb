@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { element } from './dom.js';
+import { element, showDialog } from './dom.js';
 import { simpleType, typeControl } from './type-control.js';
 
 export async function designTable(schema, onCreated) {
@@ -14,7 +14,7 @@ export async function designTable(schema, onCreated) {
     foreign: '',
   };
   const form = element('form', { class: 'dialog-body table-designer' });
-  const dialog = element('dialog', { class: 'wide-dialog', 'aria-label': 'Create table' }, form);
+  const dialog = element('dialog', { class: 'table-designer-dialog', 'aria-label': 'Create table' }, form);
   const fields = element('div', { class: 'designer-columns' });
   const preview = element('pre', { class: 'preview', tabindex: '0' });
   const status = element('p', { role: 'alert' });
@@ -70,10 +70,14 @@ export async function designTable(schema, onCreated) {
         );
         const expressions = element(
           'details',
-          {},
+          { class: 'designer-expressions' },
           element('summary', {}, 'Default and generated expressions'),
-          textOption('Default expression', column, 'defaultExpression'),
-          textOption('Generated expression', column, 'generated'),
+          element(
+            'div',
+            { class: 'designer-expression-fields' },
+            textOption('Default expression', column, 'defaultExpression'),
+            textOption('Generated expression', column, 'generated'),
+          ),
         );
         return element(
           'fieldset',
@@ -246,7 +250,7 @@ export async function designTable(schema, onCreated) {
   });
   document.body.append(dialog);
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
-  dialog.showModal();
+  showDialog(dialog);
 
   async function previewSql() {
     if (!form.reportValidity()) return;

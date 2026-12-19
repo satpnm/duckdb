@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { element, dataGrid, inspectValue, downloadText } from './dom.js';
+import { element, dataGrid, inspectValue, downloadText, showDialog } from './dom.js';
 import { editVisualFilter } from './visual-filter.js';
 import { deleteRecords, editRecord } from './record-editor.js';
 import { showExport } from './transfers.js';
@@ -475,7 +475,7 @@ export function objectTab(
       );
       document.body.append(dialog);
       dialog.addEventListener('close', () => dialog.remove(), { once: true });
-      dialog.showModal();
+      showDialog(dialog);
     }
 
     function renderGrid() {

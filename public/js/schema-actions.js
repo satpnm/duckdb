@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { element } from './dom.js';
+import { element, showDialog } from './dom.js';
 
 export function removeSchema(name, onDrop) {
   const form = element('form', { class: 'dialog-body' });
@@ -45,5 +45,5 @@ export function removeSchema(name, onDrop) {
   });
   document.body.append(dialog);
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
-  dialog.showModal();
+  showDialog(dialog);
 }

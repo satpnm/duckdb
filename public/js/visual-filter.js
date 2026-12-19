@@ -1,4 +1,4 @@
-import { element } from './dom.js';
+import { element, showDialog } from './dom.js';
 
 const operators = {
   equal: 'Equals',
@@ -59,7 +59,7 @@ export async function editVisualFilter(columns, current) {
   draw();
   document.body.append(dialog);
   const close = new Promise((resolve) => dialog.addEventListener('close', resolve, { once: true }));
-  dialog.showModal();
+  showDialog(dialog);
   await close;
   dialog.remove();
   return outcome;

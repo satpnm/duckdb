@@ -100,9 +100,12 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await splitter.press('ArrowRight');
     await expect(splitter).toHaveAttribute('aria-valuenow', '245');
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    const settings = page.getByRole('dialog', { name: 'Settings' });
+    expect((await settings.boundingBox()).y).toBe(10);
     await page.getByLabel('Theme').selectOption('dark');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await page.getByRole('button', { name: 'Done' }).click();
+    await settings.getByRole('button', { name: 'Close dialog' }).click();
+    await expect(settings).not.toBeVisible();
     await expect(page.getByRole('button', { name: '+ SQL Query' })).toHaveCSS('height', '32px');
     await expect(page.getByRole('button', { name: '+ SQL Query' })).toHaveCSS('border-radius', '2px');
     await expect(page.getByLabel('Schema', { exact: true })).toHaveCSS('height', '32px');
@@ -110,10 +113,49 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
 
     await page.getByRole('button', { name: 'Create table', exact: true }).click();
     const designer = page.getByRole('dialog', { name: 'Create table' });
+    const firstColumn = designer.getByRole('group', { name: 'Column 1' });
+    const nameBox = await firstColumn.getByLabel('Column name').boundingBox();
+    const modalBox = await designer.boundingBox();
+    expect(modalBox.width).toBeGreaterThan(1230);
+    expect(modalBox.y).toBe(10);
+    for (const control of [
+      firstColumn.getByLabel('Data type'),
+      firstColumn.getByLabel('Nullable'),
+      firstColumn.getByLabel('Primary key'),
+      firstColumn.getByLabel('Unique'),
+      firstColumn.getByText('Default and generated expressions'),
+      firstColumn.getByRole('button', { name: 'Remove' }),
+    ]) {
+      const box = await control.boundingBox();
+      expect(Math.abs(box.y + box.height / 2 - nameBox.y - nameBox.height / 2)).toBeLessThan(2);
+    }
+    await firstColumn.getByText('Default and generated expressions').click();
+    await expect(firstColumn.getByLabel('Default expression')).toBeVisible();
+    await expect(firstColumn.getByLabel('Generated expression')).toBeVisible();
+    await firstColumn.getByText('Default and generated expressions').click();
+    await page.setViewportSize({ width: 800, height: 820 });
+    await expect(firstColumn.getByRole('button', { name: 'Remove' })).toBeInViewport();
+    expect(await firstColumn.evaluate((column) => column.scrollWidth)).toBeLessThanOrEqual(
+      await firstColumn.evaluate((column) => column.clientWidth),
+    );
+    await page.setViewportSize({ width: 800, height: 320 });
+    const header = designer.locator('.dialog-header');
+    const headerBox = await header.boundingBox();
+    const closeBox = await header.getByRole('button', { name: 'Close dialog' }).boundingBox();
+    expect(headerBox.x + headerBox.width - closeBox.x - closeBox.width).toBeLessThan(20);
+    const scroll = await designer.locator('.dialog-body').evaluate((body) => {
+      body.scrollTop = body.scrollHeight;
+      return body.scrollTop;
+    });
+    expect(scroll).toBeGreaterThan(0);
+    expect((await header.boundingBox()).y).toBe(headerBox.y);
+    await page.setViewportSize({ width: 1280, height: 820 });
     await designer.getByLabel('Table name').fill('shipments');
     await designer.getByLabel('Primary key').check();
     await designer.getByRole('button', { name: 'Add column' }).click();
     const secondColumn = designer.getByRole('group', { name: 'Column 2' });
+    if (process.env.STUDIO_CAPTURE === 'true')
+      await page.screenshot({ path: testInfo.outputPath('table-designer.png') });
     await secondColumn.getByLabel('Column name').fill('dimensions');
     await secondColumn.getByLabel('Data type').selectOption('array');
     await secondColumn.getByLabel('Array length').fill('2');

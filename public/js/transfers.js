@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { dataGrid, element, inspectValue } from './dom.js';
+import { dataGrid, element, inspectValue, showDialog } from './dom.js';
 
 export function importView(schema, notify, refresh) {
   const file = element('input', { type: 'file', accept: '.csv,.tsv,.json,.ndjson,.parquet,.xlsx' });
@@ -248,7 +248,7 @@ export function showExport(schema, table, filters, selected = []) {
   });
   document.body.append(dialog);
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
-  dialog.showModal();
+  showDialog(dialog);
 }
 
 async function monitor(kind, id, feedback) {

@@ -520,18 +520,46 @@ dialog {
   background: var(--surface);
   color: var(--ink);
   width: min(440px, calc(100% - 28px));
+  max-height: calc(100dvh - 20px);
+  margin: 10px auto auto;
+  overflow: hidden;
   padding: 0;
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
 }
 dialog::backdrop {
   background: #12192890;
+}
+.dialog-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px;
+  background: var(--bar);
+  border-bottom: 1px solid var(--line);
+}
+.dialog-header h2 {
+  font-size: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dialog-close {
+  flex: none;
+  width: var(--control);
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
 }
 .dialog-body {
   display: grid;
   gap: 13px;
   padding: 16px;
-}
-.dialog-body h2 {
-  font-size: 16px;
+  min-height: 0;
+  overflow: auto;
 }
 .actions {
   display: flex;
@@ -696,9 +724,9 @@ dialog::backdrop {
   min-width: 0;
   flex: 1;
 }
-.table-designer {
-  max-height: 84dvh;
-  overflow: auto;
+.table-designer-dialog {
+  width: calc(100% - 28px);
+  max-width: none;
 }
 .designer-columns,
 .designer-column,
@@ -714,6 +742,50 @@ dialog::backdrop {
   margin: 0;
   padding: 8px;
   border: 1px solid var(--line);
+}
+.designer-column {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.designer-column > label {
+  display: flex;
+  align-items: center;
+  flex: 1 1 200px;
+  white-space: nowrap;
+}
+.designer-column > label input {
+  width: 100%;
+  min-width: 0;
+}
+.designer-column > .type-control {
+  display: contents;
+}
+.designer-column > .type-control > select {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.designer-column > .type-control > :not(select) {
+  order: 1;
+  flex: 1 0 100%;
+  min-width: 0;
+}
+.designer-expressions summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+.designer-expressions[open] {
+  order: 2;
+  flex: 1 0 100%;
+}
+.designer-expression-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.designer-expression-fields label {
+  flex: 1 1 200px;
+  min-width: 0;
 }
 .type-inline {
   display: flex;
@@ -739,10 +811,6 @@ dialog::backdrop {
 }
 .data-grid tr.selected-row td {
   background: var(--selected);
-}
-.record-form {
-  max-height: 84dvh;
-  overflow: auto;
 }
 .record-field,
 .value-control,

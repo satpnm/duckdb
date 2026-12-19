@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { element } from './dom.js';
+import { element, showDialog } from './dom.js';
 
 export function editRecord(path, columns, metadata, record, notify, duplicate = false) {
   const editing = Boolean(record) && !duplicate;
@@ -123,7 +123,7 @@ export function deleteRecords(path, table, keys, notify) {
 async function show(dialog, result) {
   document.body.append(dialog);
   const closed = new Promise((resolve) => dialog.addEventListener('close', resolve, { once: true }));
-  dialog.showModal();
+  showDialog(dialog);
   await closed;
   dialog.remove();
   return result.saved;

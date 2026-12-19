@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { downloadText, element } from './dom.js';
+import { downloadText, element, showDialog } from './dom.js';
 
 export async function saveQuery(sql, notify, entry = {}) {
   const form = element('form', { class: 'dialog-body' });
@@ -208,7 +208,7 @@ export function queryLibraryView({ saved, openQuery, notify }) {
 async function openDialog(dialog) {
   document.body.append(dialog);
   const closed = new Promise((resolve) => dialog.addEventListener('close', resolve, { once: true }));
-  dialog.showModal();
+  showDialog(dialog);
   await closed;
   const answer = dialog.returnValue;
   dialog.remove();

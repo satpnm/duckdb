@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { element } from './dom.js';
+import { element, showDialog } from './dom.js';
 import { downloadLink } from './transfers.js';
 
 export function backupPane(readOnly) {
@@ -147,6 +147,6 @@ export function backupPane(readOnly) {
     });
     document.body.append(dialog);
     dialog.addEventListener('close', () => dialog.remove(), { once: true });
-    dialog.showModal();
+    showDialog(dialog);
   }
 }

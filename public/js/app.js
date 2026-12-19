@@ -1,5 +1,5 @@
 import { api, setSession } from './api.js';
-import { byId, element, savePreference, storageValue } from './dom.js';
+import { byId, element, savePreference, storageValue, showDialog } from './dom.js';
 import { Workspace } from './workspace.js';
 import { queryTab } from './query-tab.js';
 import { objectTab } from './object-tab.js';
@@ -601,7 +601,7 @@ toggleExplorer.addEventListener('click', () => {
   toggleExplorer.setAttribute('aria-expanded', String(!collapsed));
 });
 
-byId('preferences').addEventListener('click', () => byId('settings').showModal());
+byId('preferences').addEventListener('click', () => showDialog(byId('settings')));
 byId('drop-schema').addEventListener('click', () => {
   if (!schema) return;
   byId('settings').close();
@@ -688,7 +688,7 @@ byId('new-schema').addEventListener('click', () => {
   schemaIfNotExists.checked = false;
   byId('schema-error').textContent = '';
   byId('schema-preview').textContent = '';
-  schemaDialog.showModal();
+  showDialog(schemaDialog);
   schemaName.focus();
 });
 byId('cancel-schema').addEventListener('click', () => schemaDialog.close());
