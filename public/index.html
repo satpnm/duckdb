@@ -36,17 +36,6 @@
     <main id="studio" class="studio" hidden>
       <header class="titlebar">
         <span class="brand-mark" role="img" aria-label="DuckDB Studio">D</span>
-        <button
-          id="toggle-explorer"
-          class="icon-button"
-          type="button"
-          aria-label="Toggle Database Explorer"
-          aria-controls="explorer"
-          aria-expanded="true"
-          title="Toggle Database Explorer"
-        >
-          ▤
-        </button>
         <label for="schema-select">Schema</label
         ><select id="schema-select"></select>
         <button id="new-schema" type="button">+ Schema</button>
@@ -82,6 +71,17 @@
               title="Refresh Explorer"
             >
               ↻
+            </button>
+            <button
+              id="toggle-explorer"
+              class="icon-button"
+              type="button"
+              aria-label="Collapse Explorer"
+              aria-controls="explorer"
+              aria-expanded="true"
+              title="Collapse Explorer"
+            >
+              <span class="fa-solid fa-angles-left" aria-hidden="true"></span>
             </button>
           </div>
           <div class="explorer-search">

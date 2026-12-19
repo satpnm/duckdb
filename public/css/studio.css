@@ -140,8 +140,8 @@ pre {
   flex: none;
   background: #f2dd61;
   color: #1b2030;
-  width: 28px;
-  height: 28px;
+  width: var(--control);
+  height: var(--control);
   font-weight: 750;
 }
 .login {
@@ -241,7 +241,7 @@ pre {
   overflow: hidden;
 }
 .workspace.collapsed {
-  grid-template-columns: 0 0 minmax(0, 1fr);
+  grid-template-columns: calc(var(--control) + 8px) 0 minmax(0, 1fr);
 }
 #explorer {
   background: var(--panel);
@@ -259,6 +259,21 @@ pre {
 .explorer-heading h2 {
   font-size: 12px;
   letter-spacing: 0.025em;
+}
+.workspace.collapsed #explorer {
+  border-right: 1px solid var(--line);
+}
+.workspace.collapsed .explorer-heading {
+  justify-content: center;
+  padding: 3px;
+}
+.workspace.collapsed .explorer-heading > :not(#toggle-explorer),
+.workspace.collapsed .explorer-search,
+.workspace.collapsed .objects {
+  display: none;
+}
+#toggle-explorer[aria-expanded='false'] .fa-solid {
+  transform: rotate(180deg);
 }
 .icon-button {
   padding: 0 7px;

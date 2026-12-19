@@ -536,9 +536,11 @@ splitter.addEventListener('keydown', (event) => {
 });
 toggleExplorer.addEventListener('click', () => {
   const collapsed = byId('workspace').classList.toggle('collapsed');
-  explorer.inert = collapsed;
   splitter.inert = collapsed;
   toggleExplorer.setAttribute('aria-expanded', String(!collapsed));
+  const label = collapsed ? 'Expand Explorer' : 'Collapse Explorer';
+  toggleExplorer.setAttribute('aria-label', label);
+  toggleExplorer.title = label;
 });
 
 byId('preferences').addEventListener('click', () => showDialog(byId('settings')));

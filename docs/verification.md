@@ -28,6 +28,7 @@
 - After displaying copyable SQL literals in Show Query, all 21 automated tests and both browser workflows passed. The tests verify safe substitution, equivalent filtered results when the displayed statement is executed by DuckDB, literal pagination values, and copying the complete displayed statement.
 - The simplified header passed lint and both browser workflows. The workspace verifies the boxed D logo, settings icon, white light-theme background and bottom border, dark-theme surface, and readiness in the footer.
 - The merged header passed lint and both browser workflows. The workspace verifies that the 44px desktop header contains the schema selector, query action, and account controls with no separate toolbar.
+- The 32px logo and relocated explorer toggle passed lint and both browser workflows. The workspace verifies that collapsing leaves an accessible 40px rail, keyboard expansion restores the resized sidebar width, and focus remains on the toggle.
 - The PM2 configuration passed Node's syntax check. The Compose example parsed as YAML and retains four named volumes with a 45-second stop grace period.
 
 | Acceptance workflow | Evidence |
