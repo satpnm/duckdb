@@ -34,6 +34,7 @@
 - The purple light and dark palettes, 1px focus outlines, color-coded record actions, and neutral SQL query header control passed lint and both browser workflows. The workspace verifies focused inputs and selects, button and status bar colors, Monaco's dark surface, and all three record action colors in both themes.
 - Session-scoped workspace caching passed lint and both browser workflows. The workspace verifies selected-tab and optional draft restoration on reload, removal of the cache at sign-out, a clean workspace on the next login, and preservation of theme preferences.
 - The simplified record deletion dialog passed lint and both browser workflows. The workspace verifies the single-record confirmation, cancellation without deletion, and confirmed deletion of multiple selected records without typing a table name.
+- The bordered settings icon passed lint and both browser workflows. The workspace verifies its 32px square size and 1px border.
 - The PM2 configuration passed Node's syntax check. The Compose example parsed as YAML and retains four named volumes with a 45-second stop grace period.
 
 | Acceptance workflow | Evidence |

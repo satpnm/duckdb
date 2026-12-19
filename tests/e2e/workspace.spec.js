@@ -71,6 +71,9 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await expect(titlebar.getByRole('img', { name: 'DuckDB Studio' })).toHaveCSS('width', '32px');
     await expect(titlebar.locator('#toggle-explorer')).toHaveCount(0);
     await expect(titlebar.getByRole('button', { name: 'Settings' })).toBeVisible();
+    await expect(titlebar.getByRole('button', { name: 'Settings' })).toHaveCSS('width', '32px');
+    await expect(titlebar.getByRole('button', { name: 'Settings' })).toHaveCSS('height', '32px');
+    await expect(titlebar.getByRole('button', { name: 'Settings' })).toHaveCSS('border-top-width', '1px');
     await expect(titlebar.getByLabel('Schema', { exact: true })).toBeVisible();
     await expect(titlebar.getByRole('button', { name: '+ SQL Query' })).toBeVisible();
     await expect(titlebar.getByRole('button', { name: '+ SQL Query' })).toHaveCSS(

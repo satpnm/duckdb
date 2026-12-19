@@ -212,12 +212,11 @@ pre {
   margin-right: 4px;
 }
 .title-button {
-  background: transparent;
-  color: inherit;
-  border: 0;
-}
-.title-button:hover:not(:disabled) {
-  background: var(--bar);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--control);
+  padding: 0;
 }
 .statusbar {
   color: var(--on-shell);
