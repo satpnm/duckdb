@@ -94,10 +94,10 @@ export async function designTable(schema, onCreated) {
           toggle('UQ', 'Unique', column, 'unique'),
           expressionButton,
         );
-        const columnFields = element(
+        return element(
           'div',
-          { class: 'designer-column-fields' },
-          legendLabel('Column Name', name),
+          { class: 'designer-column', role: 'group', 'aria-label': `Column ${index + 1}` },
+          legendLabel(`${index + 1}. Column Name`, name),
           typeControl(
             column.type,
             primitive,
@@ -135,12 +135,6 @@ export async function designTable(schema, onCreated) {
             ),
           ),
           expressions,
-        );
-        return element(
-          'div',
-          { class: 'designer-column', role: 'group', 'aria-label': `Column ${index + 1}` },
-          element('span', { class: 'designer-row-number', 'aria-hidden': 'true' }, `${index + 1}.`),
-          columnFields,
         );
       }),
     );

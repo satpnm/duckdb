@@ -118,15 +118,12 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
       await expect(firstColumn.getByLabel(label, { exact: true })).toBeDisabled();
       await expect(firstColumn.getByLabel(label, { exact: true })).toHaveValue('');
     }
-    const nameBox = await firstColumn.getByLabel('Column Name').boundingBox();
-    const firstNumber = firstColumn.locator('.designer-row-number');
-    await expect(firstNumber).toHaveText('1.');
-    await expect(firstNumber).toHaveCSS('justify-items', 'start');
+    const nameBox = await firstColumn.getByLabel('1. Column Name', { exact: true }).boundingBox();
+    await expect(firstColumn.locator('.designer-row-number')).toHaveCount(0);
     await expect(firstColumn).toHaveCSS('border-top-width', '0px');
-    const numberBox = await firstNumber.boundingBox();
-    expect(numberBox.x + numberBox.width).toBeLessThan(nameBox.x);
-    expect(Math.abs(numberBox.y - nameBox.y)).toBeLessThan(2);
-    expect((await firstColumn.boundingBox()).height).toBeLessThan(35);
+    const firstRowBox = await firstColumn.boundingBox();
+    expect(Math.abs(nameBox.x - firstRowBox.x)).toBeLessThan(2);
+    expect(firstRowBox.height).toBeLessThan(35);
     const modalBox = await designer.boundingBox();
     expect(modalBox.width).toBeGreaterThan(1230);
     expect(modalBox.y).toBe(10);
@@ -137,7 +134,7 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     ).toBeLessThan(2);
     for (const [scope, label] of [
       [designer, 'Table Name'],
-      [firstColumn, 'Column Name'],
+      [firstColumn, '1. Column Name'],
       [firstColumn, 'Data Type'],
     ]) {
       const caption = scope.getByText(label, { exact: true });
@@ -216,8 +213,7 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     );
     await designer.getByRole('button', { name: 'Add Column' }).click();
     const secondColumn = designer.getByRole('group', { name: 'Column 2' });
-    await expect(secondColumn.locator('.designer-row-number')).toHaveText('2.');
-    await secondColumn.getByLabel('Column Name').fill('dimensions');
+    await secondColumn.getByLabel('2. Column Name', { exact: true }).fill('dimensions');
     await secondColumn.getByLabel('Data Type').selectOption('list');
     await expect(secondColumn.getByLabel('Array Length')).toBeDisabled();
     await expect(secondColumn.getByLabel('Array Length')).toHaveValue('');
@@ -240,7 +236,7 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
       const inputBox = await secondColumn.getByLabel(label, { exact: true }).boundingBox();
       expect(Math.abs(labelBox.y + labelBox.height / 2 - inputBox.y)).toBeLessThan(2);
     }
-    const arrayNameBox = await secondColumn.getByLabel('Column Name').boundingBox();
+    const arrayNameBox = await secondColumn.getByLabel('2. Column Name', { exact: true }).boundingBox();
     for (const control of [
       secondColumn.getByLabel('Array Length'),
       secondColumn.getByLabel('Element Type', { exact: true }),
@@ -250,22 +246,27 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
       expect(Math.abs(box.y - arrayNameBox.y)).toBeLessThan(2);
     }
     expect((await secondColumn.getByLabel('Array Length').boundingBox()).width).toBeLessThan(100);
-    for (const label of ['Column Name', 'Data Type', 'Array Length', 'Element Type']) {
-      const firstBox = await firstColumn.getByLabel(label, { exact: true }).boundingBox();
-      const secondBox = await secondColumn.getByLabel(label, { exact: true }).boundingBox();
+    for (const [firstLabel, secondLabel] of [
+      ['1. Column Name', '2. Column Name'],
+      ['Data Type', 'Data Type'],
+      ['Array Length', 'Array Length'],
+      ['Element Type', 'Element Type'],
+    ]) {
+      const firstBox = await firstColumn.getByLabel(firstLabel, { exact: true }).boundingBox();
+      const secondBox = await secondColumn.getByLabel(secondLabel, { exact: true }).boundingBox();
       expect(Math.abs(firstBox.x - secondBox.x)).toBeLessThan(2);
       expect(Math.abs(firstBox.width - secondBox.width)).toBeLessThan(2);
     }
     await secondColumn.getByRole('button', { name: 'Duplicate' }).click();
     const thirdColumn = designer.getByRole('group', { name: 'Column 3' });
-    await expect(thirdColumn.locator('.designer-row-number')).toHaveText('3.');
+    await expect(thirdColumn.getByLabel('3. Column Name', { exact: true })).toHaveValue('dimensions');
     await expect(thirdColumn.getByLabel('Array Length')).toHaveValue('2');
     await expect(thirdColumn.getByLabel('Element Type', { exact: true })).toHaveValue('INTEGER');
-    await thirdColumn.getByLabel('Column Name').fill('temporary');
+    await thirdColumn.getByLabel('3. Column Name', { exact: true }).fill('temporary');
     await thirdColumn.getByRole('button', { name: 'Move Up' }).click();
-    await expect(secondColumn.getByLabel('Column Name')).toHaveValue('temporary');
+    await expect(secondColumn.getByLabel('2. Column Name', { exact: true })).toHaveValue('temporary');
     await secondColumn.getByRole('button', { name: 'Move Down' }).click();
-    await expect(thirdColumn.getByLabel('Column Name')).toHaveValue('temporary');
+    await expect(thirdColumn.getByLabel('3. Column Name', { exact: true })).toHaveValue('temporary');
     await thirdColumn.getByRole('button', { name: 'Remove' }).click();
     await expect(thirdColumn).toHaveCount(0);
     await page.setViewportSize({ width: 800, height: 820 });

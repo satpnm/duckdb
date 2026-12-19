@@ -770,7 +770,6 @@ dialog::backdrop {
   color: var(--muted);
 }
 .designer-columns,
-.designer-column,
 .type-control,
 .type-details,
 .type-fields,
@@ -784,53 +783,40 @@ dialog::backdrop {
   padding: 8px;
   border: 1px solid var(--line);
 }
-.designer-column {
-  grid-template-columns: 28px minmax(0, 1fr);
-  align-items: start;
-  gap: 6px;
-}
 .designer-columns {
   gap: 14px;
 }
-.designer-row-number {
-  display: grid;
-  place-items: center start;
-  height: var(--control);
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-  color: var(--muted);
-}
-.designer-column-fields {
+.designer-column {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   min-width: 0;
   gap: 14px 8px;
 }
-.designer-column-fields > .legend-label {
+.designer-column > .legend-label {
   flex: 1 1 200px;
 }
-.designer-column-fields > .type-control {
+.designer-column > .type-control {
   display: contents;
 }
-.designer-column-fields > .type-control > .type-selector {
+.designer-column > .type-control > .type-selector {
   flex: 1 1 160px;
 }
-.designer-column-fields > .type-control > .type-details,
-.designer-column-fields > .type-control > .element-type-slot > .type-control > .type-details {
+.designer-column > .type-control > .type-details,
+.designer-column > .type-control > .element-type-slot > .type-control > .type-details {
   order: 1;
   flex: 1 0 100%;
   min-width: 0;
 }
-.designer-column-fields > .type-control > .array-length-slot {
+.designer-column > .type-control > .array-length-slot {
   flex: 0 0 86px;
 }
-.designer-column-fields > .type-control > div.element-type-slot,
-.designer-column-fields > .type-control > div.element-type-slot > .type-control {
+.designer-column > .type-control > div.element-type-slot,
+.designer-column > .type-control > div.element-type-slot > .type-control {
   display: contents;
 }
-.designer-column-fields > .type-control > label.element-type-slot,
-.designer-column-fields > .type-control > .element-type-slot > .type-control > .type-selector {
+.designer-column > .type-control > label.element-type-slot,
+.designer-column > .type-control > .element-type-slot > .type-control > .type-selector {
   flex: 0 0 160px;
   max-width: 100%;
 }
