@@ -1,0 +1,19 @@
+{
+  "name": "duckdb-studio-client",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Kysely dialect for the authenticated DuckDB Studio remote database service",
+  "exports": "./index.js",
+  "files": [
+    "index.js",
+    "dialect-core.js",
+    "protocol.js",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "peerDependencies": {
+    "kysely": "^0.29.10"
+  }
+}

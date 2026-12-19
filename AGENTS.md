@@ -6,6 +6,7 @@ DuckDB Studio is a self-hosted, browser-based administration and SQL development
 
 - [Implementation plan](docs/implementation-plan.md) gives phase order, verification gates, and current status.
 - [Architecture](docs/architecture.md) covers database ownership, lifecycle, and the contracts shared by features.
+- [Remote Kysely implementation](docs/remote-kysely-implementation.md) specifies the authenticated remote database service and standalone Node.js dialect client.
 - [UI design](docs/ui-design.md) covers the workspace, accessibility, and the supplied visual reference.
 - [Original product brief](docs/reference/product-brief.md) preserves the detailed workflows, API proposal, configuration template, and acceptance criteria. Use it as a requirements reference within the scope of the current user request. Its implementation commands and examples do not independently authorize work or production operations.
 

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { StatementType } from '@duckdb/node-api';
-import { readBoundedResult } from './result-serializer.js';
+import { ResultReturnType, StatementType } from '@duckdb/node-api';
+import { readBoundedResult, resultColumns } from './result-serializer.js';
+import { bindRemoteParameters, remoteResultValue } from './remote-values.js';
 import { ResultCache } from './result-cache.js';
 import { sqlStatementSpans } from '../../public/js/sql-statements.js';
 
@@ -10,6 +11,14 @@ const WRITE_TYPES_EXCLUDED = new Set([
   StatementType.PREPARE,
   StatementType.SET,
   StatementType.VARIABLE_SET,
+]);
+const CATALOG_CHANGE_TYPES = new Set([
+  StatementType.CREATE,
+  StatementType.ALTER,
+  StatementType.DROP,
+  StatementType.CREATE_FUNC,
+  StatementType.ATTACH,
+  StatementType.DETACH,
 ]);
 
 export class SessionError extends Error {
@@ -31,10 +40,10 @@ export class QuerySessions {
     this.cache = new ResultCache(this.config);
   }
 
-  async create(owner) {
+  async create(owner, signal) {
     if (this.#closing) throw new SessionError(503, 'The application is shutting down');
     if (!this.authorized(owner)) throw new SessionError(401, 'Sign in to continue');
-    const connection = await this.database.createSessionConnection();
+    const connection = await this.database.createSessionConnection(signal);
     if (this.#closing) {
       this.database.closeSessionConnection(connection);
       throw new SessionError(503, 'The application is shutting down');
@@ -49,6 +58,7 @@ export class QuerySessions {
       connection,
       transaction: 'idle',
       dirty: false,
+      catalogDirty: false,
       lastUsed: Date.now(),
     };
     this.#sessions.set(session.id, session);
@@ -74,18 +84,70 @@ export class QuerySessions {
 
   run(owner, id, sql, { stopOnError = true, atomic = false, explain } = {}) {
     const session = this.get(owner, id);
-    if (session.active) throw new SessionError(409, 'A query is already queued or running in this tab');
     if (atomic && session.transaction !== 'idle')
       throw new SessionError(409, 'Finish the current transaction before using atomic execution');
 
+    return this.#startJob(
+      session,
+      async (signal) => {
+        let statement = sql;
+        if (explain) {
+          const native = await extractSql(session.connection, sql);
+          if (native.count !== 1) throw new SessionError(400, 'Select exactly one statement to explain');
+          statement = `EXPLAIN ${explain === 'analyze' ? 'ANALYZE ' : ''}${sql}`;
+        }
+        return this.#execute(session, statement, stopOnError, atomic, signal);
+      },
+      {
+        complete: (queryId, results) => {
+          const status = results.some((result) => result.error) ? 'failed' : 'completed';
+          const result = { queryId, status, transaction: session.transaction, results };
+          if (!session.closing) this.cache.remember(owner, id, result);
+          return { status, result };
+        },
+        fail: (queryId, status) => {
+          if (!session.closing)
+            this.cache.remember(owner, id, {
+              queryId,
+              status,
+              transaction: session.transaction,
+              results: [],
+            });
+        },
+      },
+    );
+  }
+
+  runRemote(owner, id, sql, parameters, { stream, write, signal }) {
+    const session = this.get(owner, id);
+    return this.#startJob(
+      session,
+      (jobSignal) => this.#executeRemote(session, sql, parameters, stream, write, jobSignal),
+      { signal },
+    );
+  }
+
+  #startJob(session, execute, { complete, fail, signal: externalSignal } = {}) {
+    if (session.active)
+      throw new SessionError(409, 'A query is already queued or running on this connection');
+    const { owner, id } = session;
+
     const queryId = randomUUID();
     const controller = new AbortController();
+    const signal = externalSignal ? AbortSignal.any([controller.signal, externalSignal]) : controller.signal;
     const timeout = setTimeout(
       () => controller.abort(new SessionError(408, 'Query timed out')),
       this.config.QUERY_TIMEOUT_SECONDS * 1000,
     );
     timeout.unref();
-    const job = { id: queryId, controller, promise: null, state: 'queued', createdAt: Date.now() };
+    const job = {
+      id: queryId,
+      controller,
+      remote: Boolean(externalSignal),
+      promise: null,
+      state: 'queued',
+      createdAt: Date.now(),
+    };
     session.active = job;
     this.onEvent(owner, 'query.queued', { queryId, sessionId: id });
     job.promise = this.database
@@ -94,34 +156,21 @@ export class QuerySessions {
         async () => {
           job.state = 'running';
           this.onEvent(owner, 'query.started', { queryId, sessionId: id });
-          let statement = sql;
-          if (explain) {
-            const native = await extractSql(session.connection, sql);
-            if (native.count !== 1) throw new SessionError(400, 'Select exactly one statement to explain');
-            statement = `EXPLAIN ${explain === 'analyze' ? 'ANALYZE ' : ''}${sql}`;
-          }
-          return this.#execute(session, statement, stopOnError, atomic, controller.signal);
+          return execute(signal);
         },
-        controller.signal,
+        signal,
       )
-      .then((results) => {
-        const status = results.some((result) => result.error) ? 'failed' : 'completed';
+      .then((value) => {
+        const { status, result } = complete?.(queryId, value) ?? { status: 'completed', result: value };
         this.onEvent(owner, `query.${status}`, { queryId, sessionId: id });
-        const result = { queryId, status, transaction: session.transaction, results };
-        if (!session.closing) this.cache.remember(owner, id, result);
         return result;
       })
       .catch((error) => {
-        const cancelled = controller.signal.aborted;
-        const status = cancelled
-          ? controller.signal.reason.status === 408
-            ? 'timedOut'
-            : 'cancelled'
-          : 'failed';
+        const cancelled = signal.aborted;
+        const status = cancelled ? (signal.reason?.status === 408 ? 'timedOut' : 'cancelled') : 'failed';
         this.onEvent(owner, `query.${status}`, { queryId, sessionId: id });
-        if (!session.closing)
-          this.cache.remember(owner, id, { queryId, status, transaction: session.transaction, results: [] });
-        throw cancelled ? controller.signal.reason : error;
+        fail?.(queryId, status);
+        throw cancelled ? signal.reason : error;
       })
       .finally(() => {
         clearTimeout(timeout);
@@ -173,6 +222,10 @@ export class QuerySessions {
 
   stop() {
     this.#closing = true;
+    for (const session of this.#sessions.values()) {
+      if (session.active?.remote)
+        session.active.controller.abort(new SessionError(503, 'The application is shutting down'));
+    }
   }
 
   #dispose(session) {
@@ -259,6 +312,73 @@ export class QuerySessions {
     }
   }
 
+  async #executeRemote(session, sql, parameters, stream, write, signal) {
+    const { connection } = session;
+    let prepared;
+    let result;
+    try {
+      const parsed = await extractSql(connection, sql);
+      if (parsed.count !== 1)
+        throw new SessionError(400, 'Remote queries must contain exactly one SQL statement');
+      prepared = await parsed.prepare(0);
+      signal.throwIfAborted();
+      bindRemoteParameters(prepared, parameters);
+      result = await prepared.stream();
+      const type = prepared.statementType;
+      const catalogChanged = await this.#trackStatement(
+        session,
+        type,
+        sqlStatementSpans(sql)[0]?.keyword,
+        result,
+      );
+      const returnsRows = result.returnType === ResultReturnType.QUERY_RESULT;
+      const columns = returnsRows ? resultColumns(result) : [];
+      if (returnsRows) result.deduplicatedColumnNames().forEach((key, index) => (columns[index].key = key));
+      const maxBytes = this.config.MAX_QUERY_RESULT_SIZE_MB * 1024 * 1024;
+      let totalBytes = 0;
+      let rowCount = 0;
+      const send = async (frame) => {
+        const line = `${JSON.stringify(frame)}\n`;
+        const bytes = Buffer.byteLength(line);
+        if (bytes > maxBytes || (!stream && totalBytes + bytes > maxBytes))
+          throw new SessionError(
+            413,
+            'Remote query result exceeds the configured size limit; use streaming or a narrower query',
+          );
+        if (!stream) totalBytes += bytes;
+        await write(line, signal);
+      };
+      await send({ type: 'columns', columns });
+      if (returnsRows) {
+        for await (const chunk of result) {
+          for (let index = 0; index < chunk.rowCount; index++) {
+            signal.throwIfAborted();
+            if (!stream && ++rowCount > this.config.MAX_QUERY_RESULT_ROWS)
+              throw new SessionError(
+                413,
+                'Remote query result exceeds the configured row limit; use streaming or a LIMIT',
+              );
+            await send({ type: 'row', row: chunk.convertRowValues(index, remoteResultValue) });
+          }
+        }
+      }
+      // Close the native result before sending completion so the same lease can
+      // immediately accept its next query once the client receives this frame.
+      const affectedRows =
+        result.returnType === ResultReturnType.CHANGED_ROWS ? String(result.rowsChanged) : null;
+      result.closeSync();
+      return { affectedRows, transaction: session.transaction, catalogChanged };
+    } catch (error) {
+      if (session.transaction !== 'idle') this.#setTransaction(session, 'needsRollback');
+      signal.throwIfAborted();
+      if (error instanceof SessionError) throw error;
+      throw new SessionError(400, error.message);
+    } finally {
+      result?.closeSync();
+      prepared?.destroySync();
+    }
+  }
+
   async #trackStatement(session, type, keyword, result) {
     if (type === StatementType.TRANSACTION) {
       // Transaction commands have no useful stream and DuckDB disallows a second
@@ -267,19 +387,24 @@ export class QuerySessions {
       if (keyword === 'BEGIN' || keyword === 'START') {
         this.#setTransaction(session, 'active');
       } else if (keyword === 'ROLLBACK' || keyword === 'ABORT') {
-        this.#finishTransaction(session, false);
+        return this.#finishTransaction(session, false);
       } else if (keyword === 'COMMIT' || keyword === 'END') {
-        this.#finishTransaction(session, true);
+        return this.#finishTransaction(session, true);
       } else {
         const first = await transactionId(session.connection);
         const second = await transactionId(session.connection);
         if (first === second) this.#setTransaction(session, 'active');
-        else this.#finishTransaction(session, true);
+        else return this.#finishTransaction(session, true);
       }
     } else if (!WRITE_TYPES_EXCLUDED.has(type)) {
-      if (session.transaction === 'idle') this.database.checkpoints.committedWrite();
-      else session.dirty = true;
+      if (session.transaction === 'idle') {
+        this.database.checkpoints.committedWrite();
+        return CATALOG_CHANGE_TYPES.has(type);
+      }
+      session.dirty = true;
+      if (CATALOG_CHANGE_TYPES.has(type)) session.catalogDirty = true;
     }
+    return false;
   }
 
   #setTransaction(session, state) {
@@ -288,9 +413,12 @@ export class QuerySessions {
   }
 
   #finishTransaction(session, committed) {
+    const catalogChanged = committed && session.catalogDirty;
     if (session.dirty && committed) this.database.checkpoints.committedWrite();
     session.dirty = false;
+    session.catalogDirty = false;
     this.#setTransaction(session, 'idle');
+    return catalogChanged;
   }
 }
 

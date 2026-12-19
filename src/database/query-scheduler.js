@@ -1,7 +1,12 @@
 export class QueryQueueError extends Error {
   code;
   constructor(code) {
-    super(code === 'QUEUE_FULL' ? 'The database query queue is full' : 'The database is shutting down');
+    const messages = {
+      QUEUE_FULL: 'The database query queue is full',
+      SESSION_LIMIT: 'The database query-session limit has been reached',
+      SHUTTING_DOWN: 'The database is shutting down',
+    };
+    super(messages[code] ?? 'The database is unavailable');
     this.code = code;
   }
 }

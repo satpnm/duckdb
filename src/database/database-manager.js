@@ -119,19 +119,23 @@ export class DatabaseManager {
       lease.release(true);
     }
   }
-  async createSessionConnection() {
+  async createSessionConnection(signal) {
     if (!this.scheduler.status.accepting) throw new QueryQueueError('SHUTTING_DOWN');
     if (this.sessionConnections.size + this.pendingSessions >= this.config.MAX_QUERY_SESSIONS) {
-      throw new Error('The database query-session limit has been reached');
+      throw new QueryQueueError('SESSION_LIMIT');
     }
-    const admission = await this.scheduler.acquire();
+    const admission = await this.scheduler.acquire(signal);
     try {
       if (this.sessionConnections.size + this.pendingSessions >= this.config.MAX_QUERY_SESSIONS) {
-        throw new Error('The database query-session limit has been reached');
+        throw new QueryQueueError('SESSION_LIMIT');
       }
       this.pendingSessions++;
       try {
         const connection = await this.instance.connect();
+        if (signal?.aborted) {
+          connection.closeSync();
+          signal.throwIfAborted();
+        }
         this.sessionConnections.add(connection);
         return connection;
       } finally {

@@ -13,6 +13,7 @@ import { registerDesignerRoutes } from './http/designer-routes.js';
 import { registerQueryLibrary } from './http/query-library-routes.js';
 import { registerOperations } from './http/operation-routes.js';
 import { registerAdmin } from './http/admin-routes.js';
+import { registerRemoteRoutes } from './http/remote-routes.js';
 import { OperationError } from './services/transfers.js';
 import { DesignError } from './services/type-designer.js';
 import { fail, ok } from './http/respond.js';
@@ -139,6 +140,7 @@ export function createApp({ database, auth, sessions, events, logger, library, t
   api.post('/query-sessions/:id/cancel', (req, res) =>
     ok(req, res, { cancelled: sessions.cancel(req.session.id, req.params.id) }),
   );
+  registerRemoteRoutes(api, sessions, events);
   for (const command of ['begin', 'commit', 'rollback']) {
     api.post(`/query-sessions/:id/${command}`, async (req, res) =>
       ok(req, res, await sessions.run(req.session.id, req.params.id, command.toUpperCase())),

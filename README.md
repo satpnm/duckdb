@@ -11,6 +11,10 @@ DuckDB Studio is a self-hosted DuckDB workspace with a schema explorer, SQL tabs
 
 `npm run dev` builds assets before starting Node's watch mode. Run one writable Studio process per database file. Deploy with [Node, PM2, Docker Compose, or Nginx](docs/deployment.md). See [database safety and recovery](docs/database-safety.md) before working with a valuable database.
 
+## Connect other Node.js applications
+
+The Studio service accepts remote Kysely connections on the same configured HTTP(S) port. Install the standalone [DuckDB Studio client package](client/README.md) in another Node.js application and connect using `DuckDBRemoteDialect`. All applications share one managed DuckDB instance, its transaction lifecycle, query scheduler, and checkpoint coordination.
+
 ## Workspaces
 
 - Open a schema and table to browse filtered pages, inspect normalized DDL, check constraints, and expand nested cell values. Exact row counts run when requested. Use the table designer for fixed ARRAY, variable LIST, STRUCT, MAP, ENUM, UNION, custom type expressions, and ordinary DuckDB types.
