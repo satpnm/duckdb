@@ -32,6 +32,7 @@
 - After updating the dialog headers and adding locally hosted Inter, lint, all 21 automated tests, and both browser workflows passed. The workspace verifies the font downloads and loads from the local server, and dialog headers use the correct light and dark surfaces.
 - The combined Sign Out (username) text action passed lint and both browser workflows. The workspace verifies its borderless transparent styling and successful logout.
 - The purple light and dark palettes, 1px focus outlines, color-coded record actions, and neutral SQL query header control passed lint and both browser workflows. The workspace verifies focused inputs and selects, button and status bar colors, Monaco's dark surface, and all three record action colors in both themes.
+- Session-scoped workspace caching passed lint and both browser workflows. The workspace verifies selected-tab and optional draft restoration on reload, removal of the cache at sign-out, a clean workspace on the next login, and preservation of theme preferences.
 - The PM2 configuration passed Node's syntax check. The Compose example parsed as YAML and retains four named volumes with a 45-second stop grace period.
 
 | Acceptance workflow | Evidence |

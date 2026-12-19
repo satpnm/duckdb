@@ -299,6 +299,14 @@ export function savePreference(key, value) {
   }
 }
 
+export function removePreference(key) {
+  try {
+    localStorage.removeItem(`duckdb-studio.${key}`);
+  } catch {
+    // Storage may be unavailable in this document.
+  }
+}
+
 export function downloadText(name, value, contentType = 'text/plain;charset=utf-8') {
   const url = URL.createObjectURL(new Blob([value], { type: contentType }));
   const link = element('a', { href: url, download: name, hidden: true });

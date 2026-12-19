@@ -1,5 +1,5 @@
 import { api, setSession } from './api.js';
-import { byId, element, savePreference, storageValue, showDialog } from './dom.js';
+import { byId, element, savePreference, removePreference, storageValue, showDialog } from './dom.js';
 import { Workspace } from './workspace.js';
 import { queryTab } from './query-tab.js';
 import { objectTab } from './object-tab.js';
@@ -55,17 +55,23 @@ function report(error) {
 }
 
 function showLogin(message = '') {
-  if (workspaceKey) saveWorkspace();
   sessionVersion++;
   setSession(null);
   streams?.close();
   clearInterval(poll);
   explorerRequest?.abort();
   clearTimeout(saveTimer);
+  if (workspaceKey) removePreference(workspaceKey);
   workspaceKey = undefined;
   workspace.reset();
+  schemas = [];
+  objects = [];
   schema = undefined;
   info = undefined;
+  queryNumber = 0;
+  objectSearch.value = '';
+  schemaSelect.replaceChildren();
+  byId('objects').replaceChildren();
   login.hidden = false;
   studio.hidden = true;
   byId('login-error').textContent = message;
@@ -85,7 +91,8 @@ async function showStudio(session) {
   if (version !== sessionVersion) return;
   info = fetched;
   showMetrics(info);
-  workspaceKey = `workspace:${info.catalog}:${info.filename}`;
+  workspaceKey = `workspace:${session.expiresAt}:${info.catalog}:${info.filename}`;
+  clearOtherWorkspaceCaches(workspaceKey);
   const stored = restoreWorkspace();
   restoring = true;
   try {
@@ -364,6 +371,19 @@ function restoreWorkspace() {
   }
 }
 
+function clearOtherWorkspaceCaches(keepKey) {
+  try {
+    for (let index = localStorage.length - 1; index >= 0; index--) {
+      const key = localStorage.key(index);
+      if (key?.startsWith('duckdb-studio.workspace:') && key !== `duckdb-studio.${keepKey}`) {
+        localStorage.removeItem(key);
+      }
+    }
+  } catch {
+    // Storage may be unavailable in this document.
+  }
+}
+
 function saveWorkspace() {
   if (!workspaceKey || restoring) return;
   if (!byId('restore-workspace').checked) {
@@ -380,7 +400,13 @@ function saveWorkspace() {
 
 document.addEventListener('studio:workspace', () => {
   clearTimeout(saveTimer);
+  if (!workspaceKey) return;
   saveTimer = setTimeout(saveWorkspace, 180);
+});
+window.addEventListener('storage', (event) => {
+  if (workspaceKey && event.key === `duckdb-studio.${workspaceKey}` && event.newValue === null) {
+    showLogin();
+  }
 });
 window.addEventListener('pagehide', (event) => {
   saveWorkspace();
@@ -663,5 +689,6 @@ byId('schema-form').addEventListener('submit', async (event) => {
 try {
   await showStudio(await api('/auth/session'));
 } catch (error) {
+  if (error.status === 401) clearOtherWorkspaceCaches();
   showLogin(error.status === 401 ? '' : error.message);
 }

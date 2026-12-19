@@ -600,6 +600,52 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await page.getByRole('button', { name: 'Create Backup', exact: true }).click();
     await expect(page.getByText('Backup created and verified', { exact: true })).toBeVisible();
 
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await page.getByLabel('Keep SQL Drafts on This Browser').check();
+    await settings.getByRole('button', { name: 'Close Dialog' }).click();
+    await page.getByRole('button', { name: '+ SQL Query' }).click();
+    const draftEditor = page
+      .getByRole('tabpanel', { name: 'Query 2' })
+      .locator('.monaco-host[data-ready="true"]');
+    await expect(draftEditor).toBeVisible();
+    await draftEditor.click();
+    await page.keyboard.insertText('SELECT 123456 AS logout_draft');
+    await page.getByRole('tab', { name: 'incoming', exact: true }).click();
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          Object.keys(localStorage)
+            .filter((key) => key.startsWith('duckdb-studio.workspace:'))
+            .some((key) => localStorage.getItem(key).includes('logout_draft')),
+        ),
+      )
+      .toBe(true);
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'incoming', exact: true })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(page.getByRole('tab', { name: 'Query 2', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'incoming', exact: true })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+
+    await signOut.click();
+    await expect(page.getByRole('button', { name: 'Sign In' })).toBeVisible();
+    expect(
+      await page.evaluate(() =>
+        Object.keys(localStorage).filter((key) => key.startsWith('duckdb-studio.workspace:')),
+      ),
+    ).toEqual([]);
+    await page.getByLabel('Username').fill('admin');
+    await page.getByLabel('Password', { exact: true }).fill(config.AUTH_PASSWORD);
+    await page.getByRole('button', { name: 'Sign In' }).click();
+    await expect(page.getByLabel('Schema', { exact: true })).toHaveValue('main');
+    await expect(page.locator('#empty-workspace')).toBeVisible();
+    await expect(page.getByRole('tab')).toHaveCount(0);
+    await expect(page.locator('#objects .selected')).toHaveCount(0);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await signOut.click();
     await expect(page.getByRole('button', { name: 'Sign In' })).toBeVisible();
     expect(errors).toEqual([]);
