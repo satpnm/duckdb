@@ -49,7 +49,6 @@ export async function designTable(schema, onCreated) {
   function draw() {
     fields.replaceChildren(
       ...state.columns.map((column, index) => {
-        const caption = element('legend', {}, `Column ${index + 1}`);
         const name = element('input', {
           value: column.name,
           required: true,
@@ -95,10 +94,9 @@ export async function designTable(schema, onCreated) {
           toggle('UQ', 'Unique', column, 'unique'),
           expressionButton,
         );
-        return element(
-          'fieldset',
-          { class: 'designer-column' },
-          caption,
+        const columnFields = element(
+          'div',
+          { class: 'designer-column-fields' },
           legendLabel('Column Name', name),
           typeControl(
             column.type,
@@ -137,6 +135,12 @@ export async function designTable(schema, onCreated) {
             ),
           ),
           expressions,
+        );
+        return element(
+          'div',
+          { class: 'designer-column', role: 'group', 'aria-label': `Column ${index + 1}` },
+          element('span', { class: 'designer-row-number', 'aria-hidden': 'true' }, String(index + 1)),
+          columnFields,
         );
       }),
     );
