@@ -13,6 +13,7 @@
 - After compacting the column options, lint and both browser workflows passed. The workspace scenario verifies grouped controls under 165px wide, constraint toggle states, expression expansion and configuration state, and the default expression in the generated SQL.
 - After compacting the type parameters and action icons, lint and both browser workflows passed. The workspace scenario verifies 32px square icon buttons, disabled states, duplication and reordering of a typed column, removal, inline ARRAY parameters at 1280px, and wrapping without horizontal overflow at 800px.
 - After adding legend-style input labels and compacting the table options, lint and both browser workflows passed. The workspace scenario verifies that the labels align with the control borders and the table name and If not exists checkbox share a row.
+- After standardizing interface labels and short headings in title case, lint and both browser workflows passed. The workspace scenario verifies 500-weight legend labels and the updated accessible control names.
 - The PM2 configuration passed Node's syntax check. The Compose example parsed as YAML and retains four named volumes with a 45-second stop grace period.
 
 | Acceptance workflow | Evidence |

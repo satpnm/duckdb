@@ -19,6 +19,7 @@ DuckDB Studio is a self-hosted, browser-based administration and SQL development
 - Fetch only the requested table page. Paginate bounded SQL results in the browser. Use native or streaming paths for bulk data operations and keep filtering, sorting, and counting in DuckDB.
 - Preserve DuckDB types and precision throughout the API and UI. Keep fixed-length ARRAY and variable-length LIST distinct. Update or delete individual rows only when a reliable row identity exists.
 - Use HTML, CSS, Tailwind CSS, Font Awesome, vanilla JavaScript ES modules, and Monaco. Use 32px default controls, 2px corner radius, thin scrollbars, and light, dark, and system themes. Render database values as text.
+- Use title case for interface labels and short headings. Use medium font weight (500) for legend-style labels, and preserve the original case of database identifiers and values.
 - Open dialogs through the shared dialog helper. Position them 10px from the viewport top with a fixed header and a right-aligned close icon. Let the dialog body scroll independently. Keep column designer controls on one row when space permits.
 - Serve frontend assets locally from pinned npm dependencies and build output.
 - Ship working controls with real database operations and truthful state. Explain unsupported operations. Confirm destructive admin actions and keep sensitive values out of logs, browser storage, and version control.

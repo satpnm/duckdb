@@ -28,8 +28,8 @@
             required
             maxlength="1024"
         /></label>
-        <label class="checkbox"><input id="show-password" type="checkbox" /> Show password</label>
-        <button class="primary" type="submit">Sign in</button>
+        <label class="checkbox"><input id="show-password" type="checkbox" /> Show Password</label>
+        <button class="primary" type="submit">Sign In</button>
         <p id="login-error" role="alert"></p>
       </form>
     </main>
@@ -49,10 +49,10 @@
           id="toggle-explorer"
           class="icon-button"
           type="button"
-          aria-label="Toggle database explorer"
+          aria-label="Toggle Database Explorer"
           aria-controls="explorer"
           aria-expanded="true"
-          title="Toggle database explorer"
+          title="Toggle Database Explorer"
         >
           ▤
         </button>
@@ -61,14 +61,14 @@
         <button id="new-schema" type="button">+ Schema</button>
         <button id="new-query" class="primary" type="button">+ SQL Query</button>
         <button id="query-history" type="button">History</button>
-        <button id="saved-queries" type="button">Saved queries</button>
+        <button id="saved-queries" type="button">Saved Queries</button>
         <button id="import-data" type="button">Import</button>
         <button id="administration" type="button">Administration</button>
         <span class="spacer"></span>
-        <span id="account"></span><button id="logout" type="button">Sign out</button>
+        <span id="account"></span><button id="logout" type="button">Sign Out</button>
       </div>
       <div id="workspace" class="workspace">
-        <aside id="explorer" aria-label="Database explorer">
+        <aside id="explorer" aria-label="Database Explorer">
           <div class="explorer-heading">
             <h2>Explorer</h2>
             <span class="spacer"></span
@@ -76,16 +76,16 @@
               id="new-table"
               class="icon-button"
               type="button"
-              aria-label="Create table"
-              title="Create table"
+              aria-label="Create Table"
+              title="Create Table"
             >
               +</button
             ><button
               id="refresh"
               class="icon-button"
               type="button"
-              aria-label="Refresh explorer"
-              title="Refresh explorer"
+              aria-label="Refresh Explorer"
+              title="Refresh Explorer"
             >
               ↻
             </button>
@@ -94,8 +94,8 @@
             <input
               id="object-search"
               type="search"
-              placeholder="Search objects…"
-              aria-label="Search database objects"
+              placeholder="Search Objects…"
+              aria-label="Search Database Objects"
             />
           </div>
           <div id="objects" class="objects"></div>
@@ -104,7 +104,7 @@
           id="splitter"
           class="splitter"
           role="separator"
-          aria-label="Explorer width"
+          aria-label="Explorer Width"
           aria-controls="explorer"
           aria-orientation="vertical"
           aria-valuemin="160"
@@ -113,7 +113,7 @@
           tabindex="0"
         ></div>
         <section class="workbench" aria-label="Workspace">
-          <div id="tabs" role="tablist" aria-label="Open workspace tabs"></div>
+          <div id="tabs" role="tablist" aria-label="Open Workspace Tabs"></div>
           <div id="panels" class="panels">
             <div id="empty-workspace" class="empty">
               Open an object from the explorer or start a SQL query.
@@ -121,7 +121,7 @@
           </div>
         </section>
       </div>
-      <footer class="statusbar" aria-label="Database status">
+      <footer class="statusbar" aria-label="Database Status">
         <span id="ready-status"></span><span id="size-status"></span><span id="memory-status"></span>
         <span id="query-status"></span><span class="spacer"></span><span id="checkpoint-status"></span>
       </footer>
@@ -137,27 +137,27 @@
             <option value="dark">Dark</option>
           </select></label
         >
-        <label class="checkbox"><input id="system-schemas" type="checkbox" /> Show system schemas</label>
+        <label class="checkbox"><input id="system-schemas" type="checkbox" /> Show System Schemas</label>
         <label class="checkbox"
-          ><input id="restore-workspace" type="checkbox" /> Restore workspace tabs</label
+          ><input id="restore-workspace" type="checkbox" /> Restore Workspace Tabs</label
         >
         <label class="checkbox"
-          ><input id="save-drafts" type="checkbox" /> Keep SQL drafts on this browser</label
+          ><input id="save-drafts" type="checkbox" /> Keep SQL Drafts on This Browser</label
         >
-        <button id="drop-schema" class="danger" type="button">Drop selected schema</button>
+        <button id="drop-schema" class="danger" type="button">Drop Selected Schema</button>
         <div class="actions"><button>Done</button></div>
       </form>
     </dialog>
     <dialog id="schema-dialog" aria-labelledby="schema-heading">
       <form id="schema-form" class="dialog-body">
-        <h2 id="schema-heading">Create schema</h2>
-        <label>Schema name<input id="schema-name" required maxlength="256" autocomplete="off" /></label>
-        <label class="checkbox"><input id="schema-if-not-exists" type="checkbox" /> If not exists</label>
+        <h2 id="schema-heading">Create Schema</h2>
+        <label>Schema Name<input id="schema-name" required maxlength="256" autocomplete="off" /></label>
+        <label class="checkbox"><input id="schema-if-not-exists" type="checkbox" /> If Not Exists</label>
         <pre id="schema-preview" class="preview"></pre>
         <p id="schema-error" role="alert"></p>
         <div class="actions">
           <button id="cancel-schema" type="button">Cancel</button
-          ><button type="submit" class="primary">Create schema</button>
+          ><button type="submit" class="primary">Create Schema</button>
         </div>
       </form>
     </dialog>

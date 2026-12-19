@@ -5,7 +5,7 @@ import { downloadLink } from './transfers.js';
 export function backupPane(readOnly) {
   const output = element('div', { class: 'library-items' });
   const status = element('p', { role: 'status', class: 'pane-message' });
-  const refresh = element('button', { type: 'button', onclick: () => void load() }, 'Refresh backups');
+  const refresh = element('button', { type: 'button', onclick: () => void load() }, 'Refresh Backups');
   const create = element(
     'button',
     {
@@ -26,7 +26,7 @@ export function backupPane(readOnly) {
         }
       },
     },
-    'Create backup',
+    'Create Backup',
   );
   const content = element(
     'div',
@@ -74,7 +74,7 @@ export function backupPane(readOnly) {
         element(
           'button',
           { type: 'button', onclick: () => void confirmAction(entry, 'restore') },
-          'Prepare restore',
+          'Prepare Restore',
         ),
         element(
           'button',
@@ -101,7 +101,7 @@ export function backupPane(readOnly) {
 
   function confirmAction(entry, action) {
     const deleting = action === 'delete';
-    const label = deleting ? 'Delete backup' : 'Prepare restore';
+    const label = deleting ? 'Delete Backup' : 'Prepare Restore';
     const form = element('form', { class: 'dialog-body' });
     const dialog = element('dialog', { 'aria-label': label }, form);
     const value = element('input', { required: true, autocomplete: 'off' });

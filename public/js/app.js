@@ -309,7 +309,7 @@ function explorerObject(schemaName, object) {
           ...details.map(({ name, type, primary }) =>
             element(
               'li',
-              { title: primary ? 'Primary key' : type },
+              { title: primary ? 'Primary Key' : type },
               primary ? '⌑ ' + name : name,
               element('code', {}, type),
             ),
@@ -327,7 +327,7 @@ function explorerObject(schemaName, object) {
     const name = [schemaName, object.name].map(quote).join('.');
     tabMenu(x, y, [
       { title: 'Open', action: () => openObject(object, schemaName) },
-      { title: 'Open in new tab', action: () => openObject(object, schemaName, { duplicate: true }) },
+      { title: 'Open in New Tab', action: () => openObject(object, schemaName, { duplicate: true }) },
       { title: 'Show DDL', action: () => openObject(object, schemaName, { view: 'DDL' }) },
       {
         title: 'Generate SELECT',
@@ -335,7 +335,7 @@ function explorerObject(schemaName, object) {
         action: () => newQuery(`SELECT * FROM ${name}\nLIMIT 100;`),
       },
       {
-        title: 'Copy qualified name',
+        title: 'Copy Qualified Name',
         action: async () => {
           try {
             await navigator.clipboard.writeText(name);
@@ -466,7 +466,7 @@ function openAdministration() {
   const checkpoint = element(
     'button',
     { type: 'button', disabled: info?.readOnly, onclick: () => void runCheckpoint() },
-    'Run checkpoint',
+    'Run Checkpoint',
   );
   const backup = element(
     'button',
@@ -482,16 +482,16 @@ function openAdministration() {
   const inspections = [
     ['Storage', () => adminDataPane('/database/storage', 'Storage')],
     [
-      'DuckDB settings',
+      'DuckDB Settings',
       () =>
-        adminDataPane('/database/settings', 'DuckDB settings', {
+        adminDataPane('/database/settings', 'DuckDB Settings', {
           settings: true,
           note: 'Runtime changes last until the database instance reopens.',
         }),
     ],
-    ['Checkpoints', () => adminDataPane('/checkpoint/history', 'Checkpoint history')],
+    ['Checkpoints', () => adminDataPane('/checkpoint/history', 'Checkpoint History')],
     ['Extensions', () => adminDataPane('/extensions', 'Extensions', { extensions: true })],
-    ['Active queries', () => adminDataPane('/query/active', 'Active queries')],
+    ['Active Queries', () => adminDataPane('/query/active', 'Active Queries')],
     ['Logs', logsPane],
   ].map(([title, pane]) =>
     element(
@@ -521,17 +521,17 @@ function openAdministration() {
       const entries = [
         ['Database', result.filename],
         ['Catalog', result.catalog],
-        ['DuckDB version', result.version],
-        ['File size', formatBytes(result.fileBytes)],
-        ['WAL size', formatBytes(result.walBytes)],
-        ['Configured memory limit', result.memoryLimit],
-        ['Mode', result.readOnly ? 'Read only' : 'Read / write'],
+        ['DuckDB Version', result.version],
+        ['File Size', formatBytes(result.fileBytes)],
+        ['WAL Size', formatBytes(result.walBytes)],
+        ['Configured Memory Limit', result.memoryLimit],
+        ['Mode', result.readOnly ? 'Read Only' : 'Read / Write'],
         ['Connections', result.connections],
-        ['Active transactions', result.openTransactions],
-        ['Active queries', result.active],
-        ['Queued queries', result.queued],
-        ['Checkpoint state', result.checkpoint.state],
-        ['Last successful checkpoint', result.checkpoint.lastSuccess ?? 'Unavailable'],
+        ['Active Transactions', result.openTransactions],
+        ['Active Queries', result.active],
+        ['Queued Queries', result.queued],
+        ['Checkpoint State', result.checkpoint.state],
+        ['Last Successful Checkpoint', result.checkpoint.lastSuccess ?? 'Unavailable'],
       ];
       metrics.replaceChildren(
         ...entries.flatMap(([label, value]) => [element('dt', {}, label), element('dd', {}, String(value))]),
@@ -651,8 +651,8 @@ objectSearch.addEventListener('input', renderObjects);
 byId('refresh').addEventListener('click', () => void refreshExplorer().catch(report));
 byId('new-query').addEventListener('click', () => newQuery());
 for (const [id, title, saved] of [
-  ['query-history', 'Query history', false],
-  ['saved-queries', 'Saved queries', true],
+  ['query-history', 'Query History', false],
+  ['saved-queries', 'Saved Queries', true],
 ]) {
   byId(id).addEventListener('click', () => {
     if (workspace.tabs.has(id)) workspace.activate(id);

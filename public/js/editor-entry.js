@@ -65,7 +65,7 @@ export function createEditor(node, value, onRun, onFormat) {
   const instance = editor.create(node, {
     value,
     language: 'duckdb-sql',
-    ariaLabel: 'SQL editor',
+    ariaLabel: 'SQL Editor',
     automaticLayout: true,
     minimap: { enabled: false },
     scrollBeyondLastLine: false,

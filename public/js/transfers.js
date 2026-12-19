@@ -3,44 +3,44 @@ import { dataGrid, element, inspectValue, showDialog } from './dom.js';
 
 export function importView(schema, notify, refresh) {
   const file = element('input', { type: 'file', accept: '.csv,.tsv,.json,.ndjson,.parquet,.xlsx' });
-  const destination = element('input', { required: true, placeholder: 'Destination table' });
+  const destination = element('input', { required: true, placeholder: 'Destination Table' });
   const mode = options([
-    ['create', 'Create table'],
-    ['append', 'Append rows'],
-    ['replace', 'Replace rows'],
+    ['create', 'Create Table'],
+    ['append', 'Append Rows'],
+    ['replace', 'Replace Rows'],
   ]);
   const duplicates = options([
-    ['reject', 'Reject duplicates'],
-    ['ignore', 'Ignore conflicts'],
-    ['update', 'Update conflicts'],
+    ['reject', 'Reject Duplicates'],
+    ['ignore', 'Ignore Conflicts'],
+    ['update', 'Update Conflicts'],
   ]);
   const delimiter = element('input', { maxlength: 4, placeholder: 'Auto' });
   const header = options([
-    ['auto', 'Detect header'],
-    ['true', 'File has header'],
-    ['false', 'No header'],
+    ['auto', 'Detect Header'],
+    ['true', 'File Has Header'],
+    ['false', 'No Header'],
   ]);
   const reject = element('input', { type: 'checkbox' });
   const feedback = element('p', { role: 'status' });
   const output = element('div', { class: 'transfer-preview' });
   const mapping = [];
   const confirm = element('input', { autocomplete: 'off' });
-  const confirmLabel = element('label', { hidden: true }, 'Type table name to confirm replacement', confirm);
+  const confirmLabel = element('label', { hidden: true }, 'Type Table Name to Confirm Replacement', confirm);
   mode.addEventListener('change', () => {
     confirmLabel.hidden = mode.value !== 'replace';
   });
   let id;
   let running = false;
-  const preview = element('button', { type: 'button', onclick: () => void inspect() }, 'Upload and preview');
+  const preview = element('button', { type: 'button', onclick: () => void inspect() }, 'Upload and Preview');
   const execute = element(
     'button',
     { type: 'button', class: 'primary', disabled: true, onclick: () => void start() },
-    'Import rows',
+    'Import Rows',
   );
   const cancel = element(
     'button',
     { type: 'button', disabled: true, onclick: () => void cancelJob('import', id, feedback) },
-    'Cancel operation',
+    'Cancel Operation',
   );
   const content = element(
     'div',
@@ -49,17 +49,17 @@ export function importView(schema, notify, refresh) {
       'div',
       { class: 'operation-form' },
       element('h2', {}, `Import into ${schema}`),
-      element('label', {}, 'Source file', file),
+      element('label', {}, 'Source File', file),
       element('label', {}, 'Delimiter', delimiter),
-      element('label', {}, 'CSV header', header),
-      element('label', {}, 'Destination table', destination),
-      element('label', {}, 'Write mode', mode),
-      element('label', {}, 'Duplicate handling', duplicates),
+      element('label', {}, 'CSV Header', header),
+      element('label', {}, 'Destination Table', destination),
+      element('label', {}, 'Write Mode', mode),
+      element('label', {}, 'Duplicate Handling', duplicates),
       element(
         'label',
         { class: 'checkbox' },
         reject,
-        'Continue on invalid CSV rows and save a rejection report',
+        'Continue on Invalid CSV Rows and Save a Rejection Report',
       ),
       confirmLabel,
       element('div', { class: 'filter-group-actions' }, preview, execute, cancel),
@@ -101,19 +101,19 @@ export function importView(schema, notify, refresh) {
       mapping.length = 0;
       const mappings = sample.columns.map(({ name, type }) => {
         const target = element('input', { value: name, maxlength: 256 });
-        const typeOverride = element('input', { placeholder: 'Keep inferred type', maxlength: 8000 });
+        const typeOverride = element('input', { placeholder: 'Keep Inferred Type', maxlength: 8000 });
         mapping.push({ source: name, target, typeOverride });
         return element(
           'div',
           { class: 'filter-group-actions' },
           element('label', {}, `${name} · ${type}`, target),
-          element('label', {}, 'Type override', typeOverride),
+          element('label', {}, 'Type Override', typeOverride),
         );
       });
       output.replaceChildren(
-        element('h3', {}, 'Source preview'),
+        element('h3', {}, 'Source Preview'),
         dataGrid(sample.columns, sample.rows, { inspect: inspectValue }),
-        element('div', { class: 'operation-form' }, element('h3', {}, 'Column mapping'), ...mappings),
+        element('div', { class: 'operation-form' }, element('h3', {}, 'Column Mapping'), ...mappings),
       );
       feedback.textContent = `Sampled ${sample.rows.length} rows from ${source.name}`;
       execute.disabled = false;
@@ -154,7 +154,7 @@ export function importView(schema, notify, refresh) {
         execute.disabled = true;
         feedback.textContent = `Imported ${job.summary.rows} rows · ${job.summary.rejected} rejected`;
         if (job.hasRejectedRecords)
-          output.prepend(downloadLink(`/api/v1/import/${id}/rejected-records`, 'Download rejected records'));
+          output.prepend(downloadLink(`/api/v1/import/${id}/rejected-records`, 'Download Rejected Records'));
         notify('Import completed');
         refresh();
       }
@@ -171,7 +171,7 @@ export function importView(schema, notify, refresh) {
 
 export function showExport(schema, table, filters, selected = []) {
   const form = element('form', { class: 'dialog-body' });
-  const dialog = element('dialog', { 'aria-label': 'Export table' }, form);
+  const dialog = element('dialog', { 'aria-label': 'Export Table' }, form);
   const format = options([
     ['csv', 'CSV'],
     ['tsv', 'TSV'],
@@ -193,16 +193,16 @@ export function showExport(schema, table, filters, selected = []) {
   const cancel = element(
     'button',
     { type: 'button', disabled: true, onclick: () => void cancelJob('export', id, feedback) },
-    'Cancel export',
+    'Cancel Export',
   );
   form.append(
     element('h2', {}, `Export ${table}`),
-    element('label', {}, 'File format', format),
-    element('label', { class: 'checkbox' }, filtered, 'Use filters and sort order from this tab'),
+    element('label', {}, 'File Format', format),
+    element('label', { class: 'checkbox' }, filtered, 'Use Filters and Sort Order from This Tab'),
     selected.length > 0 &&
-      element('label', { class: 'checkbox' }, onlySelected, `Only selected rows (${selected.length})`),
-    element('label', { class: 'checkbox' }, includeHeader, 'Include column names in CSV or TSV'),
-    element('label', { class: 'checkbox' }, safe, 'Use spreadsheet-safe text for CSV or TSV'),
+      element('label', { class: 'checkbox' }, onlySelected, `Only Selected Rows (${selected.length})`),
+    element('label', { class: 'checkbox' }, includeHeader, 'Include Column Names in CSV or TSV'),
+    element('label', { class: 'checkbox' }, safe, 'Use Spreadsheet-Safe Text for CSV or TSV'),
     feedback,
     output,
     element(

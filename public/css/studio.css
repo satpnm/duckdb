@@ -274,7 +274,6 @@ pre {
 }
 .explorer-heading h2 {
   font-size: 12px;
-  text-transform: uppercase;
   letter-spacing: 0.025em;
 }
 .icon-button {
@@ -751,6 +750,7 @@ dialog::backdrop {
   background: var(--surface);
   color: var(--muted);
   font-size: 11px;
+  font-weight: 500;
   line-height: 1.15;
   white-space: nowrap;
   z-index: 1;
@@ -782,6 +782,9 @@ dialog::backdrop {
   flex-wrap: wrap;
   align-items: center;
   row-gap: 14px;
+}
+.designer-column > legend {
+  font-weight: 500;
 }
 .designer-column > .legend-label {
   flex: 1 1 200px;

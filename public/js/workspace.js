@@ -147,14 +147,14 @@ export class Workspace {
     };
     tabMenu(x, y, [
       {
-        title: tab.pinned ? 'Unpin tab' : 'Pin tab',
+        title: tab.pinned ? 'Unpin Tab' : 'Pin Tab',
         action: () => {
           tab.pinned = !tab.pinned;
           this.order();
         },
       },
       {
-        title: 'Rename tab',
+        title: 'Rename Tab',
         disabled: tab.kind !== 'query',
         action: async () => {
           const name = await renameTab(tab.label);
@@ -164,11 +164,11 @@ export class Workspace {
           document.dispatchEvent(new Event('studio:workspace'));
         },
       },
-      { title: 'Duplicate tab', disabled: !tab.duplicate, action: () => tab.duplicate?.() },
-      { title: 'Close tab', action: () => this.close(key) },
-      { title: 'Close other tabs', action: () => close(keys.filter((candidate) => candidate !== key)) },
-      { title: 'Close tabs to the right', action: () => close(keys.slice(keys.indexOf(key) + 1)) },
-      { title: 'Close all tabs', action: () => close(keys) },
+      { title: 'Duplicate Tab', disabled: !tab.duplicate, action: () => tab.duplicate?.() },
+      { title: 'Close Tab', action: () => this.close(key) },
+      { title: 'Close Other Tabs', action: () => close(keys.filter((candidate) => candidate !== key)) },
+      { title: 'Close Tabs to the Right', action: () => close(keys.slice(keys.indexOf(key) + 1)) },
+      { title: 'Close All Tabs', action: () => close(keys) },
     ]);
   }
 

@@ -2,14 +2,14 @@ import { element, legendLabel } from './dom.js';
 
 const collections = [
   ['decimal', 'DECIMAL'],
-  ['array', 'ARRAY · fixed length'],
-  ['list', 'LIST · variable length'],
+  ['array', 'ARRAY · Fixed Length'],
+  ['list', 'LIST · Variable Length'],
   ['struct', 'STRUCT'],
   ['map', 'MAP'],
   ['enum', 'ENUM'],
   ['union', 'UNION'],
-  ['named', 'Named type'],
-  ['custom', 'Custom type expression'],
+  ['named', 'Named Type'],
+  ['custom', 'Custom Type Expression'],
 ];
 export const simpleType = (name = 'VARCHAR') => ({ kind: 'scalar', name });
 
@@ -35,7 +35,7 @@ function model(kind) {
   }
 }
 
-export function typeControl(type, choices, update, dirty, depth = 0, label = 'Data type') {
+export function typeControl(type, choices, update, dirty, depth = 0, label = 'Data Type') {
   const selection = type.kind === 'scalar' ? type.name : type.kind;
   const select = element(
     'select',
@@ -97,15 +97,15 @@ export function typeControl(type, choices, update, dirty, depth = 0, label = 'Da
       break;
     case 'array':
       control.append(
-        input('length', 'Array length', { type: 'number', min: 1, max: 100000, required: true }),
-        child('valueType', 'Element type'),
+        input('length', 'Array Length', { type: 'number', min: 1, max: 100000, required: true }),
+        child('valueType', 'Element Type'),
       );
       break;
     case 'list':
-      control.append(child('valueType', 'Element type'));
+      control.append(child('valueType', 'Element Type'));
       break;
     case 'map':
-      control.append(child('keyType', 'Key type'), child('valueType', 'Value type'));
+      control.append(child('keyType', 'Key Type'), child('valueType', 'Value Type'));
       break;
     case 'enum': {
       const values = element(
@@ -119,7 +119,7 @@ export function typeControl(type, choices, update, dirty, depth = 0, label = 'Da
         },
         type.values.join('\n'),
       );
-      control.append(legendLabel('Labels, one per line', values));
+      control.append(legendLabel('Labels, One per Line', values));
       break;
     }
     case 'struct':
@@ -150,7 +150,7 @@ export function typeControl(type, choices, update, dirty, depth = 0, label = 'Da
                 },
                 dirty,
                 depth + 1,
-                'Field type',
+                'Field Type',
               ),
               element(
                 'button',
@@ -162,7 +162,7 @@ export function typeControl(type, choices, update, dirty, depth = 0, label = 'Da
                     dirty();
                   },
                 },
-                'Remove field',
+                'Remove Field',
               ),
             ),
           ),
@@ -181,20 +181,20 @@ export function typeControl(type, choices, update, dirty, depth = 0, label = 'Da
               dirty();
             },
           },
-          'Add field',
+          'Add Field',
         ),
       );
       break;
     }
     case 'named':
       control.append(
-        input('schema', 'Type schema', { required: true }),
-        input('name', 'Type name', { required: true }),
+        input('schema', 'Type Schema', { required: true }),
+        input('name', 'Type Name', { required: true }),
       );
       break;
     case 'custom':
       control.append(
-        input('expression', 'DuckDB type expression', {
+        input('expression', 'DuckDB Type Expression', {
           required: true,
           placeholder: 'Example: VARCHAR[3][]',
         }),

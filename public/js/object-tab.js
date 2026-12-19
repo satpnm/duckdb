@@ -37,7 +37,7 @@ export function objectTab(
   let ddlEditor;
   let ddlTheme;
   const content = element('div', { class: 'object-tab' });
-  const tabs = element('div', { class: 'object-views', 'aria-label': 'Object views' });
+  const tabs = element('div', { class: 'object-views', 'aria-label': 'Object Views' });
   const body = element('div', { class: 'object-body' });
   const error = element('p', { role: 'alert', class: 'pane-message' });
   const buttons = new Map();
@@ -84,7 +84,7 @@ export function objectTab(
         ),
         element('p', {}, `Columns: ${metadata.columns.length}`),
         object.kind === 'table' &&
-          adminDataPane(`${dataPath}/storage`, 'Column segments', { note: 'Showing up to 1,000 segments' }),
+          adminDataPane(`${dataPath}/storage`, 'Column Segments', { note: 'Showing up to 1,000 segments' }),
       );
     const source =
       view === 'Structure'
@@ -105,12 +105,12 @@ export function objectTab(
       element(
         'div',
         { class: 'pane-toolbar' },
-        element('button', { type: 'button', onclick: () => void alter() }, 'Alter table'),
+        element('button', { type: 'button', onclick: () => void alter() }, 'Alter Table'),
         element('button', { type: 'button', onclick: () => void remove(true) }, 'Truncate'),
         element(
           'button',
           { type: 'button', class: 'danger', onclick: () => void remove(false) },
-          'Drop table',
+          'Drop Table',
         ),
       ),
       grid,
@@ -149,7 +149,7 @@ export function objectTab(
           { type: 'button', onclick: () => downloadText(`${object.name}.sql`, definition) },
           'Download',
         ),
-        element('button', { type: 'button', onclick: () => onOpenQuery(definition) }, 'Open in SQL tab'),
+        element('button', { type: 'button', onclick: () => onOpenQuery(definition) }, 'Open in SQL Tab'),
       ),
       editorHost,
       fallback,
@@ -209,12 +209,12 @@ export function objectTab(
     const where = element('input', {
       value: filters.where,
       placeholder: 'Example: is_active = TRUE',
-      'aria-label': 'WHERE expression',
+      'aria-label': 'WHERE Expression',
     });
     const order = element('input', {
       value: filters.order,
       placeholder: 'Example: id DESC',
-      'aria-label': 'ORDER BY expression',
+      'aria-label': 'ORDER BY Expression',
     });
     const sizes = [...new Set([25, 50, 100, 250, 500, 1000, limit])]
       .filter((size) => size <= maxPageSize)
@@ -222,7 +222,7 @@ export function objectTab(
     const pageSize = element(
       'select',
       {
-        'aria-label': 'Page size',
+        'aria-label': 'Page Size',
         onchange: () => {
           limit = Number(pageSize.value);
           offset = 0;
@@ -233,31 +233,31 @@ export function objectTab(
     );
     const first = element(
       'button',
-      { type: 'button', 'aria-label': 'First page', onclick: () => goto(0) },
+      { type: 'button', 'aria-label': 'First Page', onclick: () => goto(0) },
       '«',
     );
     const prev = element(
       'button',
-      { type: 'button', 'aria-label': 'Previous page', onclick: () => goto(Math.max(0, offset - limit)) },
+      { type: 'button', 'aria-label': 'Previous Page', onclick: () => goto(Math.max(0, offset - limit)) },
       '‹',
     );
     const next = element(
       'button',
-      { type: 'button', 'aria-label': 'Next page', onclick: () => goto(offset + limit) },
+      { type: 'button', 'aria-label': 'Next Page', onclick: () => goto(offset + limit) },
       '›',
     );
     const last = element(
       'button',
       {
         type: 'button',
-        'aria-label': 'Last page',
+        'aria-label': 'Last Page',
         onclick: () => {
           if (total !== null) goto(Math.max(0, Math.ceil(Number(total) / limit) - 1) * limit);
         },
       },
       '»',
     );
-    const countButton = element('button', { type: 'button', onclick: () => void count() }, 'Count rows');
+    const countButton = element('button', { type: 'button', onclick: () => void count() }, 'Count Rows');
     const writable = !readOnly && object.kind === 'table';
     const selection = new Map();
     const keyNames = metadata.rowKey ?? metadata.primaryKey;
@@ -267,7 +267,7 @@ export function objectTab(
       element(
         'button',
         { type: 'button', disabled: true, onclick: () => void removeSelected([...selection.values()]) },
-        'Delete selected',
+        'Delete Selected',
       );
     const insert =
       writable && element('button', { type: 'button', onclick: () => void edit(null) }, '+ Insert');
@@ -277,7 +277,7 @@ export function objectTab(
       class: 'page-number',
       type: 'number',
       min: 1,
-      'aria-label': 'Jump to page',
+      'aria-label': 'Jump to Page',
       onchange: (event) => {
         const number = Number(event.currentTarget.value);
         if (
@@ -331,8 +331,8 @@ export function objectTab(
             'button',
             {
               type: 'button',
-              'aria-label': 'Refresh data',
-              title: 'Refresh data',
+              'aria-label': 'Refresh Data',
+              title: 'Refresh Data',
               onclick: () => {
                 total = null;
                 void load();
@@ -351,7 +351,7 @@ export function objectTab(
             },
             'Export',
           ),
-          element('button', { type: 'button', onclick: () => void visualFilter() }, 'Visual filters'),
+          element('button', { type: 'button', onclick: () => void visualFilter() }, 'Visual Filters'),
           element('button', { type: 'button', onclick: () => void select('DDL') }, 'Show DDL'),
         ),
         filterForm,
@@ -433,9 +433,9 @@ export function objectTab(
     function configureColumns() {
       if (!columns.length) return;
       const form = element('form', { method: 'dialog', class: 'dialog-body' });
-      const dialog = element('dialog', { 'aria-label': 'Table columns' }, form);
+      const dialog = element('dialog', { 'aria-label': 'Table Columns' }, form);
       form.append(
-        element('h2', {}, 'Table columns'),
+        element('h2', {}, 'Table Columns'),
         ...columns.map(({ name }) =>
           element(
             'div',

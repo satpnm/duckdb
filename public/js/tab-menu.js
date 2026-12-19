@@ -3,7 +3,7 @@ import { element, showDialog } from './dom.js';
 export function tabMenu(x, y, choices) {
   document.querySelector('.tab-menu')?.remove();
   const previous = document.activeElement;
-  const menu = element('div', { class: 'tab-menu', role: 'menu', 'aria-label': 'Tab actions' });
+  const menu = element('div', { class: 'tab-menu', role: 'menu', 'aria-label': 'Tab Actions' });
   const items = choices.map(({ title, action, disabled }) =>
     element(
       'button',
@@ -59,7 +59,7 @@ export async function renameTab(current) {
   const form = element(
     'form',
     { method: 'dialog', class: 'dialog-body' },
-    element('label', {}, 'Tab name', input),
+    element('label', {}, 'Tab Name', input),
     element(
       'div',
       { class: 'actions' },
@@ -67,7 +67,7 @@ export async function renameTab(current) {
       element('button', { value: 'rename', class: 'primary' }, 'Rename'),
     ),
   );
-  const dialog = element('dialog', { 'aria-label': 'Rename tab' }, form);
+  const dialog = element('dialog', { 'aria-label': 'Rename Tab' }, form);
   document.body.append(dialog);
   const closed = new Promise((resolve) => dialog.addEventListener('close', resolve, { once: true }));
   showDialog(dialog);

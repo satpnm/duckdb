@@ -2,20 +2,20 @@ import { element, showDialog } from './dom.js';
 
 const operators = {
   equal: 'Equals',
-  notEqual: 'Does not equal',
-  greater: 'Greater than',
-  greaterOrEqual: 'At least',
-  less: 'Less than',
-  lessOrEqual: 'At most',
+  notEqual: 'Does Not Equal',
+  greater: 'Greater Than',
+  greaterOrEqual: 'At Least',
+  less: 'Less Than',
+  lessOrEqual: 'At Most',
   contains: 'Contains',
-  notContains: 'Does not contain',
-  startsWith: 'Starts with',
-  endsWith: 'Ends with',
+  notContains: 'Does Not Contain',
+  startsWith: 'Starts With',
+  endsWith: 'Ends With',
   between: 'Between',
-  in: 'In list',
-  notIn: 'Not in list',
+  in: 'In List',
+  notIn: 'Not in List',
   isNull: 'Is NULL',
-  isNotNull: 'Is not NULL',
+  isNotNull: 'Is Not NULL',
 };
 
 export async function editVisualFilter(columns, current) {
@@ -23,10 +23,10 @@ export async function editVisualFilter(columns, current) {
   const body = element('form', { class: 'dialog-body' });
   const tree = element('div', { class: 'visual-filter-tree' });
   const notice = element('p', { role: 'alert' });
-  const dialog = element('dialog', { class: 'wide-dialog', 'aria-label': 'Visual filters' }, body);
+  const dialog = element('dialog', { class: 'wide-dialog', 'aria-label': 'Visual Filters' }, body);
   let outcome;
   body.append(
-    element('h2', {}, 'Visual filters'),
+    element('h2', {}, 'Visual Filters'),
     tree,
     notice,
     element(
@@ -42,9 +42,9 @@ export async function editVisualFilter(columns, current) {
             dialog.close();
           },
         },
-        'Clear filters',
+        'Clear Filters',
       ),
-      element('button', { type: 'submit', class: 'primary' }, 'Apply filters'),
+      element('button', { type: 'submit', class: 'primary' }, 'Apply Filters'),
     ),
   );
   body.addEventListener('submit', (event) => {
@@ -72,7 +72,7 @@ export async function editVisualFilter(columns, current) {
     const join = selector(
       ['AND', 'OR'].map((value) => [value, value]),
       item.join,
-      'Combine conditions',
+      'Combine Conditions',
       (value) => {
         item.join = value;
       },
@@ -86,7 +86,7 @@ export async function editVisualFilter(columns, current) {
           draw();
         },
       },
-      'Add condition',
+      'Add Condition',
     );
     const nested =
       depth < 3
@@ -99,7 +99,7 @@ export async function editVisualFilter(columns, current) {
                 draw();
               },
             },
-            'Add group',
+            'Add Group',
           )
         : null;
     const header = element(
@@ -108,7 +108,7 @@ export async function editVisualFilter(columns, current) {
       join,
       add,
       nested,
-      remove && element('button', { type: 'button', onclick: remove }, 'Remove group'),
+      remove && element('button', { type: 'button', onclick: remove }, 'Remove Group'),
     );
     const fields = item.children.map((child, index) => {
       const del = () => {
@@ -171,7 +171,7 @@ export async function editVisualFilter(columns, current) {
       column,
       operator,
       ...valueFields,
-      element('button', { type: 'button', 'aria-label': 'Remove condition', onclick: remove }, '×'),
+      element('button', { type: 'button', 'aria-label': 'Remove Condition', onclick: remove }, '×'),
     );
   }
 }

@@ -14,11 +14,11 @@ export async function designTable(schema, onCreated) {
     foreign: '',
   };
   const form = element('form', { class: 'dialog-body table-designer' });
-  const dialog = element('dialog', { class: 'table-designer-dialog', 'aria-label': 'Create table' }, form);
+  const dialog = element('dialog', { class: 'table-designer-dialog', 'aria-label': 'Create Table' }, form);
   const fields = element('div', { class: 'designer-columns' });
   const preview = element('pre', { class: 'preview', tabindex: '0' });
   const status = element('p', { role: 'alert' });
-  const submit = element('button', { type: 'submit', class: 'primary', disabled: true }, 'Create table');
+  const submit = element('button', { type: 'submit', class: 'primary', disabled: true }, 'Create Table');
   let revision = 0;
   let checked = -1;
 
@@ -64,14 +64,14 @@ export async function designTable(schema, onCreated) {
         const expressions = element(
           'div',
           { class: 'designer-expression-fields', hidden: true },
-          textOption('Default expression', column, 'defaultExpression'),
-          textOption('Generated expression', column, 'generated'),
+          textOption('Default Expression', column, 'defaultExpression'),
+          textOption('Generated Expression', column, 'generated'),
         );
         const expressionButton = element(
           'button',
           {
             type: 'button',
-            'aria-label': 'Default and generated expressions',
+            'aria-label': 'Default and Generated Expressions',
             'aria-expanded': 'false',
             onclick: () => {
               expressions.hidden = !expressions.hidden;
@@ -84,16 +84,16 @@ export async function designTable(schema, onCreated) {
           const configured = Boolean(column.defaultExpression.trim() || column.generated.trim());
           expressionButton.classList.toggle('configured', configured);
           expressionButton.title = configured
-            ? 'Default and generated expressions (configured)'
-            : 'Default and generated expressions';
+            ? 'Default and Generated Expressions (Configured)'
+            : 'Default and Generated Expressions';
         };
         updateExpressionButton();
         expressions.addEventListener('input', updateExpressionButton);
         const options = element(
           'div',
-          { class: 'designer-options', role: 'group', 'aria-label': 'Column options' },
+          { class: 'designer-options', role: 'group', 'aria-label': 'Column Options' },
           toggle('NULL', 'Nullable', column, 'nullable'),
-          toggle('PK', 'Primary key', column, 'primary'),
+          toggle('PK', 'Primary Key', column, 'primary'),
           toggle('UQ', 'Unique', column, 'unique'),
           expressionButton,
         );
@@ -101,7 +101,7 @@ export async function designTable(schema, onCreated) {
           'fieldset',
           { class: 'designer-column' },
           caption,
-          legendLabel('Column name', name),
+          legendLabel('Column Name', name),
           typeControl(
             column.type,
             primitive,
@@ -113,11 +113,11 @@ export async function designTable(schema, onCreated) {
           options,
           element(
             'div',
-            { class: 'designer-actions', role: 'group', 'aria-label': 'Column actions' },
-            iconAction('fa-arrow-up', 'Move up', () => move(index, -1), index === 0),
+            { class: 'designer-actions', role: 'group', 'aria-label': 'Column Actions' },
+            iconAction('fa-arrow-up', 'Move Up', () => move(index, -1), index === 0),
             iconAction(
               'fa-arrow-down',
-              'Move down',
+              'Move Down',
               () => move(index, 1),
               index === state.columns.length - 1,
             ),
@@ -202,13 +202,13 @@ export async function designTable(schema, onCreated) {
   const advanced = element(
     'details',
     {},
-    element('summary', {}, 'Table constraints'),
+    element('summary', {}, 'Table Constraints'),
     ...[
-      ['unique', 'Composite unique keys (JSON)', '[["region", "code"]]'],
-      ['checks', 'CHECK expressions, one per line', 'price >= 0'],
+      ['unique', 'Composite Unique Keys (JSON)', '[["region", "code"]]'],
+      ['checks', 'CHECK Expressions, One per Line', 'price >= 0'],
       [
         'foreign',
-        'Foreign keys (JSON)',
+        'Foreign Keys (JSON)',
         '[{"columns":["customer_id"],"table":"customers","targetColumns":["id"]}]',
       ],
     ].map(([key, label, placeholder]) =>
@@ -228,12 +228,12 @@ export async function designTable(schema, onCreated) {
     ),
   );
   form.append(
-    element('h2', {}, `Create table in ${schema}`),
+    element('h2', {}, `Create Table in ${schema}`),
     element(
       'div',
       { class: 'designer-table-options' },
-      textOption('Table name', state, 'name', true),
-      check('If not exists', state, 'ifNotExists'),
+      textOption('Table Name', state, 'name', true),
+      check('If Not Exists', state, 'ifNotExists'),
     ),
     fields,
     advanced,
@@ -247,7 +247,7 @@ export async function designTable(schema, onCreated) {
           dirty();
         },
       },
-      'Add column',
+      'Add Column',
     ),
     status,
     preview,

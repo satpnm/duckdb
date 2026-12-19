@@ -18,7 +18,7 @@ export function adminDataPane(path, title, options = {}) {
     body,
   );
   if (options.extensions) {
-    const name = element('input', { 'aria-label': 'Extension name', placeholder: 'Extension name' });
+    const name = element('input', { 'aria-label': 'Extension Name', placeholder: 'Extension Name' });
     view.firstChild.append(
       name,
       ...['install', 'load'].map((action) =>
@@ -43,12 +43,12 @@ export function adminDataPane(path, title, options = {}) {
   if (options.settings) {
     const setting = element(
       'select',
-      { 'aria-label': 'Runtime setting' },
+      { 'aria-label': 'Runtime Setting' },
       ...['threads', 'memory_limit', 'max_temp_directory_size'].map((name) =>
         element('option', { value: name }, name),
       ),
     );
-    const value = element('input', { 'aria-label': 'Runtime setting value', placeholder: 'Value' });
+    const value = element('input', { 'aria-label': 'Runtime Setting Value', placeholder: 'Value' });
     view.firstChild.append(
       setting,
       value,
@@ -69,7 +69,7 @@ export function adminDataPane(path, title, options = {}) {
             }
           },
         },
-        'Apply runtime setting',
+        'Apply Runtime Setting',
       ),
     );
   }
@@ -96,12 +96,12 @@ export function adminDataPane(path, title, options = {}) {
 }
 
 export function logsPane() {
-  const files = element('select', { 'aria-label': 'Log file', onchange: () => void show() });
+  const files = element('select', { 'aria-label': 'Log File', onchange: () => void show() });
   const level = element(
     'select',
-    { 'aria-label': 'Log level', onchange: render },
+    { 'aria-label': 'Log Level', onchange: render },
     ...[
-      ['', 'Any level'],
+      ['', 'Any Level'],
       ['10', 'Trace'],
       ['20', 'Debug'],
       ['30', 'Info'],
@@ -121,7 +121,7 @@ export function logsPane() {
       { class: 'pane-toolbar' },
       files,
       level,
-      element('button', { type: 'button', onclick: () => void list() }, 'Refresh logs'),
+      element('button', { type: 'button', onclick: () => void list() }, 'Refresh Logs'),
       download,
       status,
     ),
@@ -150,7 +150,7 @@ export function logsPane() {
       try {
         const path = `/logs/${encodeURIComponent(files.value)}`;
         contents = (await api(path)).text;
-        download.append(downloadLink(`/api/v1${path}/download`, 'Download log'));
+        download.append(downloadLink(`/api/v1${path}/download`, 'Download Log'));
         status.textContent = 'Recent entries';
       } catch (error) {
         status.textContent = error.message;

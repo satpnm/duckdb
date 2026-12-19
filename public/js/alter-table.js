@@ -3,22 +3,22 @@ import { element, showDialog } from './dom.js';
 import { simpleType, typeControl } from './type-control.js';
 
 const operations = [
-  ['renameTable', 'Rename table'],
-  ['renameColumn', 'Rename column'],
-  ['addColumn', 'Add column'],
-  ['dropColumn', 'Drop column'],
-  ['changeType', 'Change column type'],
-  ['setDefault', 'Set default'],
-  ['dropDefault', 'Drop default'],
+  ['renameTable', 'Rename Table'],
+  ['renameColumn', 'Rename Column'],
+  ['addColumn', 'Add Column'],
+  ['dropColumn', 'Drop Column'],
+  ['changeType', 'Change Column Type'],
+  ['setDefault', 'Set Default'],
+  ['dropDefault', 'Drop Default'],
   ['setNotNull', 'Set NOT NULL'],
   ['dropNotNull', 'Drop NOT NULL'],
-  ['comment', 'Edit table comment'],
+  ['comment', 'Edit Table Comment'],
 ];
 
 export async function alterTable(path, table, metadata) {
   const { primitive } = await api('/types');
   const form = element('form', { class: 'dialog-body' });
-  const dialog = element('dialog', { class: 'wide-dialog', 'aria-label': 'Alter table' }, form);
+  const dialog = element('dialog', { class: 'wide-dialog', 'aria-label': 'Alter Table' }, form);
   const operation = element(
     'select',
     { onchange: draw },
@@ -27,7 +27,7 @@ export async function alterTable(path, table, metadata) {
   const fields = element('div', { class: 'operation-form' });
   const output = element('pre', { class: 'preview', tabindex: '0' });
   const error = element('p', { role: 'alert' });
-  const submit = element('button', { type: 'submit', disabled: true, class: 'primary' }, 'Apply change');
+  const submit = element('button', { type: 'submit', disabled: true, class: 'primary' }, 'Apply Change');
   const show = element('button', { type: 'button', onclick: () => void preview() }, 'Preview SQL');
   form.append(
     element('h2', {}, `Alter ${table}`),
@@ -112,7 +112,7 @@ export async function alterTable(path, table, metadata) {
     fields.replaceChildren();
     if (!['renameTable', 'addColumn', 'comment'].includes(mode))
       fields.append(element('label', {}, 'Column', choose));
-    if (['renameTable', 'renameColumn', 'addColumn'].includes(mode)) fields.append(field('name', 'New name'));
+    if (['renameTable', 'renameColumn', 'addColumn'].includes(mode)) fields.append(field('name', 'New Name'));
     if (['addColumn', 'changeType'].includes(mode))
       fields.append(
         typeControl(
@@ -124,10 +124,10 @@ export async function alterTable(path, table, metadata) {
           dirty,
         ),
       );
-    if (mode === 'setDefault') fields.append(field('expression', 'Default expression'));
+    if (mode === 'setDefault') fields.append(field('expression', 'Default Expression'));
     if (mode === 'comment') fields.append(field('comment', 'Comment'));
     if (['dropColumn', 'changeType'].includes(mode))
-      fields.append(field('confirmation', 'Type the table name to confirm'));
+      fields.append(field('confirmation', 'Type the Table Name to Confirm'));
   }
   async function preview() {
     if (!form.reportValidity()) return;
@@ -153,7 +153,7 @@ export async function alterTable(path, table, metadata) {
 }
 
 export async function removeTable(path, schema, table, truncate) {
-  const operation = truncate ? 'Truncate table' : 'Drop table';
+  const operation = truncate ? 'Truncate Table' : 'Drop Table';
   const form = element('form', { class: 'dialog-body' });
   const confirm = element('input', { required: true, autocomplete: 'off' });
   const error = element('p', { role: 'alert' });
@@ -163,7 +163,7 @@ export async function removeTable(path, schema, table, truncate) {
   form.append(
     element('h2', {}, operation),
     element('pre', { class: 'preview' }, `${operation.toUpperCase()} ${quote(schema)}.${quote(table)}`),
-    element('label', {}, 'Type the table name to confirm', confirm),
+    element('label', {}, 'Type the Table Name to Confirm', confirm),
     error,
     element(
       'div',

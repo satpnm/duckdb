@@ -23,15 +23,15 @@ export function queryTab(notify, catalogChanged, schema, initial = '') {
   const current = element(
     'button',
     { type: 'button', onclick: () => void execute(statement()) },
-    'Run statement',
+    'Run Statement',
   );
   const format = element('button', { type: 'button', onclick: () => void formatSql() }, 'Format');
   const executionMode = element(
     'select',
-    { 'aria-label': 'Execution mode' },
-    element('option', { value: 'stop' }, 'Stop on error'),
-    element('option', { value: 'continue' }, 'Continue on error'),
-    element('option', { value: 'atomic' }, 'Atomic batch'),
+    { 'aria-label': 'Execution Mode' },
+    element('option', { value: 'stop' }, 'Stop on Error'),
+    element('option', { value: 'continue' }, 'Continue on Error'),
+    element('option', { value: 'atomic' }, 'Atomic Batch'),
   );
   const explain = element(
     'button',
@@ -41,7 +41,7 @@ export function queryTab(notify, catalogChanged, schema, initial = '') {
   const analyze = element(
     'button',
     { type: 'button', onclick: () => void explainAnalyze() },
-    'Explain analyze',
+    'Explain Analyze',
   );
   const save = element(
     'button',
@@ -66,7 +66,7 @@ export function queryTab(notify, catalogChanged, schema, initial = '') {
           (await confirmation(
             'Open SQL file',
             'Replace the SQL in this tab with the selected file?',
-            'Open file',
+            'Open File',
           ))
         ) {
           replace(await candidate.text(), 'studio-file');
@@ -75,7 +75,7 @@ export function queryTab(notify, catalogChanged, schema, initial = '') {
       file.value = '';
     },
   });
-  const open = element('button', { type: 'button', onclick: () => file.click() }, 'Open file');
+  const open = element('button', { type: 'button', onclick: () => file.click() }, 'Open File');
   const download = element(
     'button',
     {
@@ -89,7 +89,7 @@ export function queryTab(notify, catalogChanged, schema, initial = '') {
   const templates = element(
     'select',
     {
-      'aria-label': 'SQL templates',
+      'aria-label': 'SQL Templates',
       onchange: async (event) => {
         const node = event.currentTarget;
         const value = node.value;
@@ -98,21 +98,21 @@ export function queryTab(notify, catalogChanged, schema, initial = '') {
           value &&
           (!source().trim() ||
             (await confirmation(
-              'Insert template',
+              'Insert Template',
               'Replace the SQL in this tab with a template?',
-              'Insert template',
+              'Insert Template',
             )))
         ) {
           replace(value, 'studio-template');
         }
       },
     },
-    element('option', { value: '' }, 'SQL templates'),
+    element('option', { value: '' }, 'SQL Templates'),
     ...[
-      ['Select rows', 'SELECT *\nFROM schema_name.table_name\nLIMIT 100;'],
-      ['Create table', 'CREATE TABLE schema_name.table_name (id BIGINT PRIMARY KEY, tags VARCHAR[]);'],
-      ['Group rows', 'SELECT category, count(*) AS total\nFROM schema_name.table_name\nGROUP BY category;'],
-      ['Explain plan', 'EXPLAIN SELECT * FROM schema_name.table_name;'],
+      ['Select Rows', 'SELECT *\nFROM schema_name.table_name\nLIMIT 100;'],
+      ['Create Table', 'CREATE TABLE schema_name.table_name (id BIGINT PRIMARY KEY, tags VARCHAR[]);'],
+      ['Group Rows', 'SELECT category, count(*) AS total\nFROM schema_name.table_name\nGROUP BY category;'],
+      ['Explain Plan', 'EXPLAIN SELECT * FROM schema_name.table_name;'],
     ].map(([label, sql]) => element('option', { value: sql }, label)),
   );
   const stop = element('button', { type: 'button', disabled: true, onclick: () => void cancel() }, 'Cancel');
@@ -297,9 +297,9 @@ export function queryTab(notify, catalogChanged, schema, initial = '') {
     if (
       sql &&
       (await confirmation(
-        'Explain analyze',
+        'Explain Analyze',
         'DuckDB will execute this statement to measure the query plan.',
-        'Execute and explain',
+        'Execute and Explain',
       ))
     ) {
       await execute(sql, 'analyze');
@@ -327,9 +327,9 @@ export function queryTab(notify, catalogChanged, schema, initial = '') {
     close: async () => {
       if (running || transaction !== 'idle') {
         const confirmed = await confirmation(
-          'Close query tab',
+          'Close Query Tab',
           'Closing this tab cancels its query and rolls back any unfinished transaction.',
-          'Close tab',
+          'Close Tab',
         );
         if (!confirmed) return false;
       }
@@ -414,7 +414,7 @@ function resultPage(columns, rows) {
   const choose = element(
     'select',
     {
-      'aria-label': 'Result page size',
+      'aria-label': 'Result Page Size',
       onchange: (event) => {
         size = Number(event.currentTarget.value);
         page = 0;

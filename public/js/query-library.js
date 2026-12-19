@@ -3,16 +3,16 @@ import { downloadText, element, showDialog } from './dom.js';
 
 export async function saveQuery(sql, notify, entry = {}) {
   const form = element('form', { class: 'dialog-body' });
-  const dialog = element('dialog', { 'aria-label': 'Save SQL query' }, form);
+  const dialog = element('dialog', { 'aria-label': 'Save SQL Query' }, form);
   const input = (name, label, value = '', required = false) =>
     element('label', {}, label, element('input', { name, value, maxlength: 200, required }));
   const error = element('p', { role: 'alert' });
-  const submit = element('button', { type: 'submit', class: 'primary' }, 'Save query');
+  const submit = element('button', { type: 'submit', class: 'primary' }, 'Save Query');
   form.append(
-    element('h2', {}, 'Save SQL query'),
+    element('h2', {}, 'Save SQL Query'),
     input('name', 'Name', entry.name, true),
     input('folder', 'Folder', entry.folder),
-    input('tags', 'Tags, comma separated', entry.tags?.join(', ')),
+    input('tags', 'Tags, Comma Separated', entry.tags?.join(', ')),
     element(
       'label',
       {},
@@ -82,16 +82,16 @@ export function queryLibraryView({ saved, openQuery, notify }) {
   const search = element('input', {
     type: 'search',
     placeholder: 'Search…',
-    'aria-label': saved ? 'Search saved queries' : 'Search query history',
+    'aria-label': saved ? 'Search Saved Queries' : 'Search Query History',
   });
   const status = element('p', { class: 'pane-message', role: 'status' });
   const filter = saved
     ? null
     : element(
         'select',
-        { 'aria-label': 'Query status' },
+        { 'aria-label': 'Query Status' },
         ...[
-          ['', 'All statuses'],
+          ['', 'All Statuses'],
           ['completed', 'Completed'],
           ['failed', 'Failed'],
         ].map(([value, name]) => element('option', { value }, name)),
@@ -102,7 +102,7 @@ export function queryLibraryView({ saved, openQuery, notify }) {
     search,
     filter,
     element('button', { type: 'button', onclick: () => void load() }, 'Refresh'),
-    !saved && element('button', { type: 'button', onclick: () => void remove() }, 'Clear history'),
+    !saved && element('button', { type: 'button', onclick: () => void remove() }, 'Clear History'),
     saved && element('button', { type: 'button', onclick: () => file.click() }, 'Import JSON'),
     saved &&
       element(
@@ -113,7 +113,7 @@ export function queryLibraryView({ saved, openQuery, notify }) {
             downloadText('saved-queries.json', JSON.stringify(current, null, 2), 'application/json');
           },
         },
-        'Export matching',
+        'Export Matching',
       ),
     file,
   );
@@ -152,7 +152,7 @@ export function queryLibraryView({ saved, openQuery, notify }) {
             element(
               'div',
               { class: 'filter-group-actions' },
-              element('button', { type: 'button', onclick: () => openQuery(entry.sql) }, 'Open in query tab'),
+              element('button', { type: 'button', onclick: () => openQuery(entry.sql) }, 'Open in Query Tab'),
               saved &&
                 element(
                   'button',
@@ -162,7 +162,7 @@ export function queryLibraryView({ saved, openQuery, notify }) {
                       if ((await saveQuery(entry.sql, notify, entry)) === 'saved') await load();
                     },
                   },
-                  'Edit details',
+                  'Edit Details',
                 ),
               element('button', { type: 'button', onclick: () => void remove(entry.id) }, 'Delete'),
             ),
@@ -175,7 +175,7 @@ export function queryLibraryView({ saved, openQuery, notify }) {
   }
 
   async function remove(id) {
-    const title = id ? 'Delete query' : 'Clear query history';
+    const title = id ? 'Delete Query' : 'Clear Query History';
     const dialog = element(
       'dialog',
       { 'aria-label': title },

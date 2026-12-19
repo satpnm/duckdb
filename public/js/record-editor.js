@@ -13,10 +13,10 @@ export function editRecord(path, columns, metadata, record, notify, duplicate = 
     included: duplicate || (!editing && metadata.primaryKey.includes(column.name)),
   }));
   const form = element('form', { class: 'dialog-body record-form' });
-  const title = editing ? 'Edit record' : duplicate ? 'Duplicate record' : 'Insert record';
+  const title = editing ? 'Edit Record' : duplicate ? 'Duplicate Record' : 'Insert Record';
   const dialog = element('dialog', { class: 'wide-dialog', 'aria-label': title }, form);
   const message = element('p', { role: 'alert' });
-  const submit = element('button', { type: 'submit', class: 'primary' }, 'Save record');
+  const submit = element('button', { type: 'submit', class: 'primary' }, 'Save Record');
   form.append(
     element('h2', {}, title),
     element('p', {}, 'Select the columns to write.'),
@@ -34,7 +34,7 @@ export function editRecord(path, columns, metadata, record, notify, duplicate = 
         { class: 'record-field' },
         element('legend', {}, column.name),
         element('code', {}, column.type),
-        element('label', { class: 'checkbox' }, include, editing ? 'Update this value' : 'Supply a value'),
+        element('label', { class: 'checkbox' }, include, editing ? 'Update This Value' : 'Supply a Value'),
         valueControl(
           column.logicalType,
           field.value,
@@ -80,15 +80,15 @@ export function editRecord(path, columns, metadata, record, notify, duplicate = 
 export function deleteRecords(path, table, keys, notify) {
   const result = { saved: false };
   const form = element('form', { class: 'dialog-body' });
-  const dialog = element('dialog', { 'aria-label': 'Delete record' }, form);
+  const dialog = element('dialog', { 'aria-label': 'Delete Record' }, form);
   const name = element('input', { required: true, autocomplete: 'off' });
   const error = element('p', { role: 'alert' });
-  const submit = element('button', { type: 'submit', class: 'danger' }, 'Delete record');
+  const submit = element('button', { type: 'submit', class: 'danger' }, 'Delete Record');
   form.append(
-    element('h2', {}, keys.length === 1 ? 'Delete record' : `Delete ${keys.length} records`),
+    element('h2', {}, keys.length === 1 ? 'Delete Record' : `Delete ${keys.length} Records`),
     element('p', {}, `Type ${table} to confirm.`),
     element('pre', { class: 'preview value-preview' }, JSON.stringify(keys, null, 2)),
-    element('label', {}, 'Table name', name),
+    element('label', {}, 'Table Name', name),
     error,
     element(
       'div',
@@ -184,7 +184,7 @@ function valueControl(type, initial, change, label, depth = 0) {
       const tag = element(
         'select',
         {
-          'aria-label': 'Union member',
+          'aria-label': 'Union Member',
           onchange: (event) => {
             set({ tag: event.currentTarget.value, value: null });
             draw();
@@ -197,7 +197,7 @@ function valueControl(type, initial, change, label, depth = 0) {
       const index = type.memberTags.indexOf(value.tag);
       editor.append(
         tag,
-        child('Member value', type.memberTypes[index], value.value, (next) =>
+        child('Member Value', type.memberTypes[index], value.value, (next) =>
           set({ tag: value.tag, value: next }),
         ),
       );
@@ -242,7 +242,7 @@ function valueControl(type, initial, change, label, depth = 0) {
                 draw();
               },
             },
-            map ? 'Add entry' : 'Add element',
+            map ? 'Add Entry' : 'Add Element',
           ),
         );
     } else if (type.values || type.typeId === 1) {

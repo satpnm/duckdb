@@ -24,8 +24,8 @@ export function showDialog(dialog) {
       {
         type: 'button',
         class: 'dialog-close',
-        'aria-label': 'Close dialog',
-        title: 'Close dialog',
+        'aria-label': 'Close Dialog',
+        title: 'Close Dialog',
         onclick: () => dialog.close('cancel'),
       },
       element('span', { class: 'fa-solid fa-xmark', 'aria-hidden': 'true' }),
@@ -58,7 +58,7 @@ export function dataGrid(columns, rows, { rowOffset, sort, inspect, rowActions, 
   const header = element(
     'tr',
     { role: 'row' },
-    numbers && element('th', { scope: 'col', class: 'row-number', 'aria-label': 'Row number' }, '#'),
+    numbers && element('th', { scope: 'col', class: 'row-number', 'aria-label': 'Row Number' }, '#'),
     ...columns.map(({ name, type }, index) =>
       element(
         'th',
@@ -205,12 +205,12 @@ export function inspectValue(column, value) {
               raw.hidden = !raw.hidden;
               tree.hidden = !raw.hidden;
               if (!raw.hidden && !raw.textContent) raw.textContent = formatted();
-              event.currentTarget.textContent = raw.hidden ? 'Raw value' : 'Tree view';
+              event.currentTarget.textContent = raw.hidden ? 'Raw Value' : 'Tree View';
             },
           },
-          'Raw value',
+          'Raw Value',
         ),
-      element('button', { type: 'button', onclick: (event) => void copy(event.currentTarget) }, 'Copy value'),
+      element('button', { type: 'button', onclick: (event) => void copy(event.currentTarget) }, 'Copy Value'),
       element('button', {}, 'Close'),
     ),
   );
@@ -252,7 +252,7 @@ function valueNode(label, value, open = false) {
     for (const key of batch) contents.append(valueNode(key, value[key]));
     offset += batch.length;
     if (offset < keys.length)
-      contents.append(element('button', { type: 'button', onclick: more }, 'Show more'));
+      contents.append(element('button', { type: 'button', onclick: more }, 'Show More'));
   }
   branch.addEventListener('toggle', () => {
     if (branch.open && !offset) more();
