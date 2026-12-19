@@ -239,10 +239,29 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await page.setViewportSize({ width: 1280, height: 820 });
     if (process.env.STUDIO_CAPTURE === 'true')
       await page.screenshot({ path: testInfo.outputPath('table-designer.png') });
+    await expect(designer.locator('.preview')).toHaveCount(0);
+    const createTable = designer.getByRole('button', { name: 'Create Table', exact: true });
+    await expect(createTable).toBeDisabled();
     await designer.getByRole('button', { name: 'Preview SQL' }).click();
-    await expect(designer.getByText(/"dimensions" INTEGER\[2\]/)).toBeVisible();
-    await expect(designer.locator('.preview')).toContainText(/DEFAULT\s*\(42\s*\)/);
-    await designer.getByRole('button', { name: 'Create Table', exact: true }).click();
+    const sqlPreview = page.getByRole('dialog', { name: 'SQL Preview' });
+    await expect(sqlPreview.getByText(/"dimensions" INTEGER\[2\]/)).toBeVisible();
+    await expect(sqlPreview.locator('.preview')).toContainText(/DEFAULT\s*\(42\s*\)/);
+    const sqlPreviewBox = await sqlPreview.boundingBox();
+    expect(sqlPreviewBox.width).toBeLessThanOrEqual(600);
+    expect(sqlPreviewBox.y).toBe(10);
+    if (process.env.STUDIO_CAPTURE === 'true')
+      await page.screenshot({ path: testInfo.outputPath('table-sql-preview.png') });
+    await sqlPreview.getByRole('button', { name: 'Close Dialog' }).click();
+    await expect(sqlPreview).not.toBeVisible();
+    await expect(designer.locator('.preview')).toHaveCount(0);
+    await expect(createTable).toBeEnabled();
+    await secondColumn.getByLabel('Array Length').fill('3');
+    await expect(createTable).toBeDisabled();
+    await secondColumn.getByLabel('Array Length').fill('2');
+    await designer.getByRole('button', { name: 'Preview SQL' }).click();
+    await expect(sqlPreview.getByText(/"dimensions" INTEGER\[2\]/)).toBeVisible();
+    await sqlPreview.getByRole('button', { name: 'Close', exact: true }).click();
+    await createTable.click();
     await page.getByRole('button', { name: 'shipments', exact: true }).click();
     await page.getByRole('button', { name: '+ Insert' }).click();
     const editor = page.getByRole('dialog', { name: 'Insert Record' });

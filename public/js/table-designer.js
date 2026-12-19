@@ -16,7 +16,6 @@ export async function designTable(schema, onCreated) {
   const form = element('form', { class: 'dialog-body table-designer' });
   const dialog = element('dialog', { class: 'table-designer-dialog', 'aria-label': 'Create Table' }, form);
   const fields = element('div', { class: 'designer-columns' });
-  const preview = element('pre', { class: 'preview', tabindex: '0' });
   const status = element('p', { role: 'alert' });
   const submit = element('button', { type: 'submit', class: 'primary', disabled: true }, 'Create Table');
   let revision = 0;
@@ -25,7 +24,6 @@ export async function designTable(schema, onCreated) {
   function dirty() {
     revision++;
     submit.disabled = true;
-    preview.textContent = '';
     status.textContent = '';
   }
 
@@ -250,7 +248,6 @@ export async function designTable(schema, onCreated) {
       'Add Column',
     ),
     status,
-    preview,
     element(
       'div',
       { class: 'actions' },
@@ -281,18 +278,47 @@ export async function designTable(schema, onCreated) {
     if (!form.reportValidity()) return;
     const expected = revision;
     prepare.disabled = true;
+    submit.disabled = true;
+    checked = -1;
     try {
       const result = await api(`${path}/preview`, { method: 'POST', body: payload() });
-      if (expected !== revision) return;
+      if (expected !== revision || !dialog.open) return;
       checked = revision;
-      preview.textContent = result.sql;
       status.textContent = '';
       submit.disabled = false;
+      showSqlPreview(result.sql);
     } catch (error) {
       status.textContent = error.message;
     } finally {
       prepare.disabled = false;
     }
+  }
+
+  function showSqlPreview(sql) {
+    const popup = element(
+      'dialog',
+      { class: 'sql-preview-dialog', 'aria-label': 'SQL Preview' },
+      element(
+        'div',
+        { class: 'dialog-body' },
+        element('pre', { class: 'preview', tabindex: '0' }, sql),
+        element(
+          'div',
+          { class: 'actions' },
+          element('button', { type: 'button', onclick: () => popup.close() }, 'Close'),
+        ),
+      ),
+    );
+    dialog.append(popup);
+    popup.addEventListener(
+      'close',
+      () => {
+        popup.remove();
+        if (dialog.open) prepare.focus();
+      },
+      { once: true },
+    );
+    showDialog(popup);
   }
 }
 

@@ -727,6 +727,9 @@ dialog::backdrop {
   width: calc(100% - 28px);
   max-width: none;
 }
+.sql-preview-dialog {
+  width: min(600px, calc(100% - 28px));
+}
 .designer-table-options {
   display: flex;
   flex-wrap: wrap;

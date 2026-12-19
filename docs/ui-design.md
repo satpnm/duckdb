@@ -25,6 +25,7 @@ Keep panel scrolling local to the explorer, grid, editor, and results. Use keybo
 - Use compact grouped column options labeled NULL, PK, UQ, and ƒx, with visible selection states and descriptive accessible labels. Expand expression inputs only when requested.
 - Use square icon buttons with descriptive accessible labels and titles for column reordering, duplication, and removal. Keep numeric type parameters and scalar collection element selectors inline when space permits.
 - Place compact legend-style labels on input and select borders in the table designer. Keep the table name and If not exists option on a shared row.
+- Show generated CREATE TABLE SQL in a compact preview dialog opened by Preview SQL.
 - Use title case for interface labels and short headings, and medium font weight (500) for legend-style labels. Preserve the original casing of identifiers, SQL, and values.
 - Position application dialogs 10px from the top of the viewport. Keep each heading and right-aligned close icon visible while the dialog body scrolls.
 - Use a restrained neutral theme with an accent for the active tab, primary actions, and selection. Support light, dark, and system themes across Monaco, scrollbars, dialogs, menus, and grids.
