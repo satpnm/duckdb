@@ -1,23 +1,25 @@
 :root {
-  --surface: #fff;
-  --panel: #f5f6f8;
-  --bar: #eef0f4;
-  --line: #cbd0dc;
-  --soft-line: #e1e5ee;
-  --ink: #192333;
-  --muted: #526071;
-  --accent: #414e9c;
-  --accent-text: #414e9c;
-  --accent-hover: #303c87;
-  --selected: #e6eafa;
-  --shell: #232738;
-  --on-shell: #f1f4fc;
+  --surface: #ffffff;
+  --panel: #f7f5fa;
+  --bar: #f0ecf5;
+  --line: #d1c8dc;
+  --soft-line: #e8e2ee;
+  --ink: #282136;
+  --muted: #665b75;
+  --accent: #674399;
+  --accent-text: #674399;
+  --accent-hover: #53327f;
+  --selected: #ede5f7;
+  --shell: #392353;
+  --on-shell: #f8f4ff;
   --green: #247248;
   --shell-green: #b2ebbe;
+  --info: #22669e;
   --danger: #a52932;
   --control: 32px;
   --radius: 2px;
   --sidebar: 235px;
+  accent-color: var(--accent);
   color-scheme: light;
   font:
     13px/1.45 'Inter Variable',
@@ -26,19 +28,20 @@
 }
 
 :root[data-theme='dark'] {
-  --surface: #212631;
-  --panel: #1c212b;
-  --bar: #292f3d;
-  --line: #465063;
-  --soft-line: #383f4e;
-  --ink: #e8ebf4;
-  --muted: #adb8cc;
-  --accent: #505eaf;
-  --accent-text: #aab7fa;
-  --accent-hover: #404d9d;
-  --selected: #333e63;
-  --shell: #161922;
+  --surface: #282236;
+  --panel: #221d30;
+  --bar: #312840;
+  --line: #58496d;
+  --soft-line: #41364f;
+  --ink: #f0eaf8;
+  --muted: #c0b3ce;
+  --accent: #7652b1;
+  --accent-text: #c4a6ff;
+  --accent-hover: #67429e;
+  --selected: #423052;
+  --shell: #20162f;
   --green: #a8ddb5;
+  --info: #86c4ff;
   --danger: #ff9ba3;
   color-scheme: dark;
 }
@@ -95,9 +98,10 @@ button:disabled {
   opacity: 0.61;
   cursor: default;
 }
-:focus-visible {
-  outline: 2px solid #6779db;
-  outline-offset: -2px;
+:focus-visible,
+:is(input, select, textarea):focus {
+  outline: 1px solid var(--accent-text);
+  outline-offset: -1px;
 }
 button.primary {
   color: #fff;
@@ -376,7 +380,7 @@ pre {
 .tab-item.pinned [role='tab']::before {
   content: '•';
   margin-right: 5px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .tab-menu {
   position: fixed;
@@ -510,7 +514,7 @@ dialog[open] {
   flex-direction: column;
 }
 dialog::backdrop {
-  background: #12192890;
+  background: #20162f90;
 }
 .dialog-header {
   display: flex;
@@ -603,7 +607,7 @@ dialog::backdrop {
   border-color: transparent;
 }
 .object-views button[aria-pressed='true'] {
-  color: var(--accent);
+  color: var(--accent-text);
   border-bottom-color: var(--accent);
 }
 .pane-message:not(:empty) {
@@ -676,7 +680,7 @@ dialog::backdrop {
   min-height: 20px;
 }
 .data-grid .cell-value {
-  color: var(--accent);
+  color: var(--accent-text);
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -860,7 +864,7 @@ dialog::backdrop {
   color: var(--ink);
 }
 .designer-options button[aria-expanded='true'] {
-  box-shadow: inset 0 -2px var(--accent);
+  box-shadow: inset 0 -1px var(--accent);
 }
 .designer-actions {
   display: flex;
@@ -897,6 +901,15 @@ dialog::backdrop {
 }
 .row-actions button:last-child {
   margin-right: 0;
+}
+.row-actions button:has(.fa-pen-to-square) {
+  color: var(--accent-text);
+}
+.row-actions button:has(.fa-copy) {
+  color: var(--info);
+}
+.row-actions button:has(.fa-trash-can) {
+  color: var(--danger);
 }
 .data-grid .row-selection {
   position: sticky;
@@ -996,7 +1009,7 @@ button.danger {
 }
 .download-link {
   display: inline-block;
-  color: var(--accent);
+  color: var(--accent-text);
   padding: 6px;
 }
 

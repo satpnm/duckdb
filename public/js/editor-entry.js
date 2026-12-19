@@ -82,7 +82,26 @@ export function createEditor(node, value, onRun, onFormat) {
 }
 
 export function applyEditorTheme(dark) {
-  editor.setTheme(dark ? 'vs-dark' : 'vs');
+  const styles = getComputedStyle(document.documentElement);
+  const color = (name) => styles.getPropertyValue(name).trim();
+  const name = dark ? 'studio-purple-dark' : 'studio-purple-light';
+  editor.defineTheme(name, {
+    base: dark ? 'vs-dark' : 'vs',
+    inherit: true,
+    rules: [],
+    colors: {
+      'editor.background': color('--surface'),
+      'editor.foreground': color('--ink'),
+      'editor.selectionBackground': color('--selected'),
+      'editor.inactiveSelectionBackground': color('--bar'),
+      'editor.lineHighlightBackground': color('--panel'),
+      'editorWidget.background': color('--panel'),
+      'editorWidget.border': color('--line'),
+      'editorSuggestWidget.selectedBackground': color('--selected'),
+      focusBorder: color('--accent-text'),
+    },
+  });
+  editor.setTheme(name);
 }
 
 export function createReadOnlyEditor(node, value) {

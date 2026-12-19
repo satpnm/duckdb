@@ -57,7 +57,12 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     ).toBeGreaterThan(0);
     await expect(page.getByLabel('Username')).toHaveCSS('border-radius', '2px');
     await page.getByLabel('Username').fill('admin');
+    await expect(page.getByLabel('Username')).toHaveCSS('outline-width', '1px');
     await page.getByLabel('Password', { exact: true }).fill(config.AUTH_PASSWORD);
+    await expect(page.getByRole('button', { name: 'Sign In' })).toHaveCSS(
+      'background-color',
+      'rgb(103, 67, 153)',
+    );
     await page.getByRole('button', { name: 'Sign In' }).click();
     await expect(page.locator('#ready-status')).toHaveText('Ready');
     const titlebar = page.locator('.titlebar');
@@ -68,6 +73,13 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await expect(titlebar.getByRole('button', { name: 'Settings' })).toBeVisible();
     await expect(titlebar.getByLabel('Schema', { exact: true })).toBeVisible();
     await expect(titlebar.getByRole('button', { name: '+ SQL Query' })).toBeVisible();
+    await expect(titlebar.getByRole('button', { name: '+ SQL Query' })).toHaveCSS(
+      'background-color',
+      'rgb(255, 255, 255)',
+    );
+    await expect(page.locator('.statusbar')).toHaveCSS('background-color', 'rgb(57, 35, 83)');
+    await titlebar.getByLabel('Schema', { exact: true }).focus();
+    await expect(titlebar.getByLabel('Schema', { exact: true })).toHaveCSS('outline-width', '1px');
     const signOut = titlebar.getByRole('button', { name: 'Sign Out (admin)', exact: true });
     await expect(signOut).toBeVisible();
     await expect(signOut).toHaveCSS('border-top-width', '0px');
@@ -104,7 +116,7 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     const tablesHeading = explorer.getByRole('heading', { name: 'Tables', exact: true });
     await expect(tablesHeading).toBeVisible();
     await expect(tablesHeading).toHaveCSS('text-transform', 'uppercase');
-    await expect(tablesHeading).toHaveCSS('color', 'rgb(65, 78, 156)');
+    await expect(tablesHeading).toHaveCSS('color', 'rgb(103, 67, 153)');
     await expect(tablesHeading).toHaveCSS('font-size', '11px');
     await expect(explorer.getByRole('button', { name: 'products', exact: true })).toHaveCSS(
       'padding-left',
@@ -139,6 +151,16 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await expect(selectionCell).toHaveCSS('vertical-align', 'middle');
     await expect(productsPanel.locator('thead th').last()).toHaveText('');
     await expect(productsPanel.locator('.row-actions input')).toHaveCount(0);
+    const recordActions = productsPanel.locator('.row-actions').first();
+    await expect(recordActions.getByRole('button', { name: 'Edit' })).toHaveCSS('color', 'rgb(103, 67, 153)');
+    await expect(recordActions.getByRole('button', { name: 'Duplicate' })).toHaveCSS(
+      'color',
+      'rgb(34, 102, 158)',
+    );
+    await expect(recordActions.getByRole('button', { name: 'Delete' })).toHaveCSS(
+      'color',
+      'rgb(165, 41, 50)',
+    );
     await selectRecord.check();
     await expect(productsPanel.getByRole('button', { name: 'Delete Selected' })).toBeEnabled();
     await selectRecord.uncheck();
@@ -252,10 +274,23 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     expect((await settings.boundingBox()).y).toBe(10);
     await page.getByLabel('Theme').selectOption('dark');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(titlebar).toHaveCSS('background-color', 'rgb(33, 38, 49)');
-    await expect(settings.locator('.dialog-header')).toHaveCSS('background-color', 'rgb(33, 38, 49)');
+    await expect(titlebar).toHaveCSS('background-color', 'rgb(40, 34, 54)');
+    await expect(settings.locator('.dialog-header')).toHaveCSS('background-color', 'rgb(40, 34, 54)');
+    await expect(sql.locator('.monaco-editor').first()).toHaveCSS('background-color', 'rgb(40, 34, 54)');
     await settings.getByRole('button', { name: 'Close Dialog' }).click();
     await expect(settings).not.toBeVisible();
+    await expect(recordActions.getByRole('button', { name: 'Edit' })).toHaveCSS(
+      'color',
+      'rgb(196, 166, 255)',
+    );
+    await expect(recordActions.getByRole('button', { name: 'Duplicate' })).toHaveCSS(
+      'color',
+      'rgb(134, 196, 255)',
+    );
+    await expect(recordActions.getByRole('button', { name: 'Delete' })).toHaveCSS(
+      'color',
+      'rgb(255, 155, 163)',
+    );
     await expect(page.getByRole('button', { name: '+ SQL Query' })).toHaveCSS('height', '32px');
     await expect(page.getByRole('button', { name: '+ SQL Query' })).toHaveCSS('border-radius', '2px');
     await expect(page.getByLabel('Schema', { exact: true })).toHaveCSS('height', '32px');
