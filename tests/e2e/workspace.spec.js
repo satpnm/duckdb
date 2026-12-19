@@ -131,6 +131,17 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     }
     const options = firstColumn.getByRole('group', { name: 'Column options' });
     expect((await options.boundingBox()).width).toBeLessThan(165);
+    const columnActions = firstColumn.getByRole('group', { name: 'Column actions' });
+    expect((await columnActions.boundingBox()).width).toBeLessThanOrEqual(140);
+    for (const label of ['Move up', 'Move down', 'Duplicate', 'Remove']) {
+      const button = columnActions.getByRole('button', { name: label });
+      await expect(button).toHaveAttribute('title', label);
+      await expect(button).toHaveCSS('width', '32px');
+      await expect(button).toHaveCSS('height', '32px');
+    }
+    await expect(columnActions.getByRole('button', { name: 'Move up' })).toBeDisabled();
+    await expect(columnActions.getByRole('button', { name: 'Move down' })).toBeDisabled();
+    await expect(columnActions.getByRole('button', { name: 'Remove' })).toBeDisabled();
     const nullable = options.getByRole('button', { name: 'Nullable' });
     await expect(nullable).toHaveAttribute('aria-pressed', 'true');
     await nullable.click();
@@ -175,12 +186,38 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     );
     await designer.getByRole('button', { name: 'Add column' }).click();
     const secondColumn = designer.getByRole('group', { name: 'Column 2' });
-    if (process.env.STUDIO_CAPTURE === 'true')
-      await page.screenshot({ path: testInfo.outputPath('table-designer.png') });
     await secondColumn.getByLabel('Column name').fill('dimensions');
     await secondColumn.getByLabel('Data type').selectOption('array');
     await secondColumn.getByLabel('Array length').fill('2');
     await secondColumn.getByLabel('Element type', { exact: true }).selectOption('INTEGER');
+    const arrayNameBox = await secondColumn.getByLabel('Column name').boundingBox();
+    for (const control of [
+      secondColumn.getByLabel('Array length'),
+      secondColumn.getByLabel('Element type', { exact: true }),
+      secondColumn.getByRole('button', { name: 'Remove' }),
+    ]) {
+      const box = await control.boundingBox();
+      expect(Math.abs(box.y - arrayNameBox.y)).toBeLessThan(2);
+    }
+    expect((await secondColumn.getByLabel('Array length').boundingBox()).width).toBeLessThan(100);
+    await secondColumn.getByRole('button', { name: 'Duplicate' }).click();
+    const thirdColumn = designer.getByRole('group', { name: 'Column 3' });
+    await expect(thirdColumn.getByLabel('Array length')).toHaveValue('2');
+    await expect(thirdColumn.getByLabel('Element type', { exact: true })).toHaveValue('INTEGER');
+    await thirdColumn.getByLabel('Column name').fill('temporary');
+    await thirdColumn.getByRole('button', { name: 'Move up' }).click();
+    await expect(secondColumn.getByLabel('Column name')).toHaveValue('temporary');
+    await secondColumn.getByRole('button', { name: 'Move down' }).click();
+    await expect(thirdColumn.getByLabel('Column name')).toHaveValue('temporary');
+    await thirdColumn.getByRole('button', { name: 'Remove' }).click();
+    await expect(thirdColumn).toHaveCount(0);
+    await page.setViewportSize({ width: 800, height: 820 });
+    expect(await secondColumn.evaluate((column) => column.scrollWidth)).toBeLessThanOrEqual(
+      await secondColumn.evaluate((column) => column.clientWidth),
+    );
+    await page.setViewportSize({ width: 1280, height: 820 });
+    if (process.env.STUDIO_CAPTURE === 'true')
+      await page.screenshot({ path: testInfo.outputPath('table-designer.png') });
     await designer.getByRole('button', { name: 'Preview SQL' }).click();
     await expect(designer.getByText(/"dimensions" INTEGER\[2\]/)).toBeVisible();
     await expect(designer.locator('.preview')).toContainText(/DEFAULT\s*\(42\s*\)/);

@@ -11,6 +11,7 @@
 - After switching the managed database to DuckDB's native external-access and extension defaults, lint, all 19 automated tests, and both browser workflows passed. The HTTP integration test reads a file outside the staging directories and checks that external access, community extensions, automatic installation, and automatic loading are enabled, with unsigned extensions disabled.
 - After widening the table designer and standardizing dialog headers, lint and both browser workflows passed. The desktop workspace test verifies single-row column controls at 1280px, wrapping at 800px, expandable expression fields, a 10px dialog top offset, a stationary header while scrolling, and dismissal through the header's close icon.
 - After compacting the column options, lint and both browser workflows passed. The workspace scenario verifies grouped controls under 165px wide, constraint toggle states, expression expansion and configuration state, and the default expression in the generated SQL.
+- After compacting the type parameters and action icons, lint and both browser workflows passed. The workspace scenario verifies 32px square icon buttons, disabled states, duplication and reordering of a typed column, removal, inline ARRAY parameters at 1280px, and wrapping without horizontal overflow at 800px.
 - The PM2 configuration passed Node's syntax check. The Compose example parsed as YAML and retains four named volumes with a 45-second stop grace period.
 
 | Acceptance workflow | Evidence |

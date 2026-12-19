@@ -770,6 +770,32 @@ dialog::backdrop {
   flex: 1 0 100%;
   min-width: 0;
 }
+.designer-column > .type-control > label:has(> input[type='number']),
+.designer-column > .type-control > .type-inline,
+.designer-column > .type-control > div.type-child:has(> .type-control > select:only-child) {
+  order: 0;
+  flex: 0 1 auto;
+}
+.designer-column .type-control label:has(> input[type='number']) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.designer-column .type-control input[type='number'] {
+  width: 86px;
+}
+.designer-column div.type-child:has(> .type-control > select:only-child) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+}
+.designer-column div.type-child:has(> .type-control > select:only-child) > .type-control > select {
+  width: 160px;
+  max-width: 100%;
+}
 .designer-options {
   display: flex;
   align-items: center;
@@ -790,6 +816,15 @@ dialog::backdrop {
 }
 .designer-options button[aria-expanded='true'] {
   box-shadow: inset 0 -2px var(--accent);
+}
+.designer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.designer-actions button {
+  width: var(--control);
+  padding: 0;
 }
 .designer-expression-fields {
   order: 2;

@@ -113,41 +113,28 @@ export async function designTable(schema, onCreated) {
           options,
           element(
             'div',
-            { class: 'filter-group-actions' },
-            element(
-              'button',
-              { type: 'button', disabled: index === 0, onclick: () => move(index, -1) },
-              'Move up',
-            ),
-            element(
-              'button',
-              { type: 'button', disabled: index === state.columns.length - 1, onclick: () => move(index, 1) },
+            { class: 'designer-actions', role: 'group', 'aria-label': 'Column actions' },
+            iconAction('fa-arrow-up', 'Move up', () => move(index, -1), index === 0),
+            iconAction(
+              'fa-arrow-down',
               'Move down',
+              () => move(index, 1),
+              index === state.columns.length - 1,
             ),
-            element(
-              'button',
-              {
-                type: 'button',
-                onclick: () => {
-                  state.columns.push(structuredClone(column));
-                  draw();
-                  dirty();
-                },
-              },
-              'Duplicate',
-            ),
-            element(
-              'button',
-              {
-                type: 'button',
-                disabled: state.columns.length <= 1,
-                onclick: () => {
-                  state.columns.splice(index, 1);
-                  draw();
-                  dirty();
-                },
-              },
+            iconAction('fa-copy', 'Duplicate', () => {
+              state.columns.push(structuredClone(column));
+              draw();
+              dirty();
+            }),
+            iconAction(
+              'fa-trash-can',
               'Remove',
+              () => {
+                state.columns.splice(index, 1);
+                draw();
+                dirty();
+              },
+              state.columns.length <= 1,
             ),
           ),
           expressions,
@@ -305,6 +292,14 @@ export async function designTable(schema, onCreated) {
       prepare.disabled = false;
     }
   }
+}
+
+function iconAction(icon, label, onclick, disabled = false) {
+  return element(
+    'button',
+    { type: 'button', title: label, 'aria-label': label, onclick, disabled },
+    element('span', { class: `fa-solid ${icon}`, 'aria-hidden': 'true' }),
+  );
 }
 
 function newColumn(name = '', type = simpleType()) {
