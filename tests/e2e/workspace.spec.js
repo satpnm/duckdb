@@ -236,10 +236,43 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await expect(secondColumn.getByLabel('Array Length').last()).toBeEnabled();
     await expect(secondColumn.getByLabel('Element Type', { exact: true }).last()).toHaveValue('VARCHAR');
     await secondColumn.getByLabel('Data Type').selectOption('decimal');
-    await expect(secondColumn.getByLabel('Array Length')).toBeDisabled();
+    const decimalParameters = secondColumn.getByLabel('Precision, Scale', { exact: true });
+    await expect(decimalParameters).toHaveValue('18, 3');
     await expect(secondColumn.getByLabel('Element Type', { exact: true })).toBeDisabled();
-    await expect(secondColumn.getByLabel('Precision')).toBeVisible();
-    await expect(secondColumn.getByLabel('Scale')).toBeVisible();
+    const decimalBox = await decimalParameters.boundingBox();
+    const arraySlotBox = await firstColumn.getByLabel('Array Length').boundingBox();
+    expect(Math.abs(decimalBox.x - arraySlotBox.x)).toBeLessThan(2);
+    expect(Math.abs(decimalBox.width - arraySlotBox.width)).toBeLessThan(2);
+    expect(
+      Math.abs(decimalBox.y - (await secondColumn.getByLabel('2. Column Name').boundingBox()).y),
+    ).toBeLessThan(2);
+    await decimalParameters.fill('3, 5');
+    expect(await decimalParameters.evaluate((input) => input.validity.valid)).toBe(false);
+    await designer.getByRole('button', { name: 'Preview SQL' }).click();
+    await expect(page.getByRole('dialog', { name: 'SQL Preview' })).toHaveCount(0);
+    await decimalParameters.fill('12, 4');
+    expect(await decimalParameters.evaluate((input) => input.validity.valid)).toBe(true);
+    if (process.env.STUDIO_CAPTURE === 'true')
+      await page.screenshot({ path: testInfo.outputPath('table-designer-decimal.png') });
+    await designer.getByRole('button', { name: 'Preview SQL' }).click();
+    const decimalPreview = page.getByRole('dialog', { name: 'SQL Preview' });
+    await expect(decimalPreview.locator('.preview')).toContainText('DECIMAL(12, 4)');
+    await decimalPreview.getByRole('button', { name: 'Close Dialog' }).click();
+    await secondColumn.getByLabel('Data Type').selectOption('map');
+    for (const label of ['Key Type', 'Value Type']) {
+      const field = secondColumn.getByLabel(label, { exact: true });
+      await expect(field).toBeEnabled();
+      expect(
+        Math.abs(
+          (await field.boundingBox()).y - (await secondColumn.getByLabel('2. Column Name').boundingBox()).y,
+        ),
+      ).toBeLessThan(2);
+    }
+    await secondColumn.getByLabel('Data Type').selectOption('named');
+    await expect(secondColumn.getByLabel('Type Schema')).toBeVisible();
+    await expect(secondColumn.getByLabel('Type Name')).toBeVisible();
+    await secondColumn.getByLabel('Data Type').selectOption('custom');
+    await expect(secondColumn.getByLabel('DuckDB Type Expression')).toBeVisible();
     await secondColumn.getByLabel('Data Type').selectOption('array');
     await expect(secondColumn.getByLabel('Array Length')).toBeEnabled();
     await expect(secondColumn.getByLabel('Element Type', { exact: true })).toBeEnabled();
@@ -259,7 +292,7 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
       const box = await control.boundingBox();
       expect(Math.abs(box.y - arrayNameBox.y)).toBeLessThan(2);
     }
-    expect((await secondColumn.getByLabel('Array Length').boundingBox()).width).toBeLessThan(100);
+    expect((await secondColumn.getByLabel('Array Length').boundingBox()).width).toBeLessThanOrEqual(100);
     for (const [firstLabel, secondLabel] of [
       ['1. Column Name', '2. Column Name'],
       ['Data Type', 'Data Type'],

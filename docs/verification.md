@@ -20,6 +20,7 @@
 - After left-aligning the row numbers and appending periods, lint and both browser workflows passed.
 - After moving the row numbers into Column Name legends, lint and both browser workflows passed. The workspace scenario verifies the numbered legends, the absence of a separate number gutter, and correct numbering after reordering and duplication.
 - After prefilling the ID primary key and moving expressions into a compact dialog, lint, all 19 automated tests, and both browser workflows passed. Native tests verify schema-local sequence binding, preview without catalog changes, existing sequence reuse, rollback on failed table creation, and IF NOT EXISTS behavior. The workspace verifies editable popup fields, generated SQL, and insertion with an automatically assigned ID.
+- After reusing the column parameter slots for DECIMAL, MAP, named, and custom types, lint and both browser workflows passed. The workspace scenario verifies inline DECIMAL precision and scale, invalid-pair rejection, valid generated SQL, aligned MAP selectors, and visibility of named/custom type inputs.
 - The PM2 configuration passed Node's syntax check. The Compose example parsed as YAML and retains four named volumes with a 45-second stop grace period.
 
 | Acceptance workflow | Evidence |

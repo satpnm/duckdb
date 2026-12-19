@@ -25,7 +25,7 @@ Keep panel scrolling local to the explorer, grid, editor, and results. Use keybo
 - Start new table definitions with a non-null `id` BIGINT primary key and `nextval('id_seq')` as its default expression. Keep the preset editable.
 - Use compact grouped column options labeled NULL, PK, UQ, and ƒx, with visible selection states and descriptive accessible labels. Open the default and generated expression inputs in a compact ƒx dialog.
 - Use square icon buttons with descriptive accessible labels and titles for column reordering, duplication, and removal. Keep numeric type parameters and scalar collection element selectors inline when space permits.
-- Reserve aligned Array Length and Element Type fields on every column row. Leave unavailable fields blank and disabled, with any additional type parameters shown beneath that row.
+- Reserve two aligned parameter fields on every column row. Use Array Length and Element Type for arrays and lists, Precision, Scale (a comma-separated pair) for DECIMAL, Key Type and Value Type for MAP, and the appropriate fields for named and custom types. Leave unavailable fields blank and disabled, with recursive and multiline type parameters shown beneath that row.
 - Use an unboxed column row with the row number in the Column Name legend (for example, `1. Column Name`). Keep expanded type parameters aligned beneath the row's fields.
 - Place compact legend-style labels on input and select borders in the table designer. Keep the table name and If not exists option on a shared row.
 - Show generated CREATE TABLE SQL in a compact preview dialog opened by Preview SQL.

@@ -93,36 +93,84 @@ export function typeControl(
   const arrayLength = () =>
     input('length', 'Array Length', { type: 'number', min: 1, max: 100000, required: true });
   const elementType = () => child('valueType', 'Element Type');
+  const typeSchema = () => input('schema', 'Type Schema', { required: true });
+  const typeName = () => input('name', 'Type Name', { required: true });
+  const typeExpression = () =>
+    input('expression', 'DuckDB Type Expression', {
+      required: true,
+      placeholder: 'Example: VARCHAR[3][]',
+    });
+
+  function decimalParameters() {
+    const message = 'Enter precision and scale separated by a comma (precision 1–38, scale 0–precision).';
+    const field = element('input', {
+      value: type.invalidParameters ?? `${type.width}, ${type.scale}`,
+      required: true,
+      title: message,
+      oninput: () => {
+        const match = /^\s*(\d+)\s*,\s*(\d+)\s*$/.exec(field.value);
+        const width = Number(match?.[1]);
+        const scale = Number(match?.[2]);
+        const valid = Boolean(match && width >= 1 && width <= 38 && scale <= width);
+        if (valid) {
+          type.width = width;
+          type.scale = scale;
+          delete type.invalidParameters;
+        } else {
+          type.invalidParameters = field.value;
+        }
+        field.setCustomValidity(valid ? '' : message);
+        dirty();
+      },
+    });
+    if (type.invalidParameters !== undefined) field.setCustomValidity(message);
+    return legendLabel('Precision, Scale', field);
+  }
 
   if (columnLayout) {
-    const lengthSlot =
-      type.kind === 'array'
-        ? arrayLength()
-        : legendLabel('Array Length', element('input', { type: 'number', disabled: true }));
-    const elementSlot = ['array', 'list'].includes(type.kind)
-      ? elementType()
-      : legendLabel(
-          'Element Type',
-          element(
-            'select',
-            { 'aria-label': 'Element Type', disabled: true },
-            element('option', { value: '' }),
-          ),
-        );
-    lengthSlot.classList.add('array-length-slot');
-    elementSlot.classList.add('element-type-slot');
-    control.append(lengthSlot, elementSlot);
+    let parameterSlot = legendLabel('Array Length', element('input', { type: 'number', disabled: true }));
+    let valueSlot = legendLabel(
+      'Element Type',
+      element('select', { 'aria-label': 'Element Type', disabled: true }, element('option', { value: '' })),
+    );
+    switch (type.kind) {
+      case 'array':
+        parameterSlot = arrayLength();
+        valueSlot = elementType();
+        break;
+      case 'list':
+        valueSlot = elementType();
+        break;
+      case 'decimal':
+        parameterSlot = decimalParameters();
+        break;
+      case 'map':
+        parameterSlot = child('keyType', 'Key Type');
+        valueSlot = child('valueType', 'Value Type');
+        break;
+      case 'named':
+        parameterSlot = typeSchema();
+        valueSlot = typeName();
+        break;
+      case 'custom':
+        valueSlot = typeExpression();
+        break;
+    }
+    parameterSlot.classList.add('type-parameter-slot');
+    valueSlot.classList.add('type-value-slot');
+    control.append(parameterSlot, valueSlot);
   }
   switch (type.kind) {
     case 'decimal':
-      details.append(
-        element(
-          'div',
-          { class: 'type-inline' },
-          input('width', 'Precision', { type: 'number', min: 1, max: 38, required: true }),
-          input('scale', 'Scale', { type: 'number', min: 0, max: 38, required: true }),
-        ),
-      );
+      if (!columnLayout)
+        details.append(
+          element(
+            'div',
+            { class: 'type-inline' },
+            input('width', 'Precision', { type: 'number', min: 1, max: 38, required: true }),
+            input('scale', 'Scale', { type: 'number', min: 0, max: 38, required: true }),
+          ),
+        );
       break;
     case 'array':
       if (!columnLayout) details.append(arrayLength(), elementType());
@@ -131,7 +179,7 @@ export function typeControl(
       if (!columnLayout) details.append(elementType());
       break;
     case 'map':
-      details.append(child('keyType', 'Key Type'), child('valueType', 'Value Type'));
+      if (!columnLayout) details.append(child('keyType', 'Key Type'), child('valueType', 'Value Type'));
       break;
     case 'enum': {
       const values = element(
@@ -212,18 +260,10 @@ export function typeControl(
       break;
     }
     case 'named':
-      details.append(
-        input('schema', 'Type Schema', { required: true }),
-        input('name', 'Type Name', { required: true }),
-      );
+      if (!columnLayout) details.append(typeSchema(), typeName());
       break;
     case 'custom':
-      details.append(
-        input('expression', 'DuckDB Type Expression', {
-          required: true,
-          placeholder: 'Example: VARCHAR[3][]',
-        }),
-      );
+      if (!columnLayout) details.append(typeExpression());
       break;
   }
   if (details.childElementCount) control.append(details);

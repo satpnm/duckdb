@@ -804,20 +804,26 @@ dialog::backdrop {
   flex: 1 1 160px;
 }
 .designer-column > .type-control > .type-details,
-.designer-column > .type-control > .element-type-slot > .type-control > .type-details {
+.designer-column
+  > .type-control
+  > :is(.type-parameter-slot, .type-value-slot)
+  > .type-control
+  > .type-details {
   order: 1;
   flex: 1 0 100%;
   min-width: 0;
 }
-.designer-column > .type-control > .array-length-slot {
-  flex: 0 0 86px;
+.designer-column > .type-control > label.type-parameter-slot,
+.designer-column > .type-control > .type-parameter-slot > .type-control > .type-selector {
+  flex: 0 0 100px;
+  max-width: 100%;
 }
-.designer-column > .type-control > div.element-type-slot,
-.designer-column > .type-control > div.element-type-slot > .type-control {
+.designer-column > .type-control > div:is(.type-parameter-slot, .type-value-slot),
+.designer-column > .type-control > div:is(.type-parameter-slot, .type-value-slot) > .type-control {
   display: contents;
 }
-.designer-column > .type-control > label.element-type-slot,
-.designer-column > .type-control > .element-type-slot > .type-control > .type-selector {
+.designer-column > .type-control > label.type-value-slot,
+.designer-column > .type-control > .type-value-slot > .type-control > .type-selector {
   flex: 0 0 160px;
   max-width: 100%;
 }
@@ -830,7 +836,10 @@ dialog::backdrop {
 .designer-column :is(.type-control, .type-details, .type-fields, .type-child, .type-inline) {
   row-gap: 14px;
 }
-.designer-column div.type-child:not(.element-type-slot):has(> .type-control > .type-selector:only-child) {
+.designer-column
+  div.type-child:not(:is(.type-parameter-slot, .type-value-slot)):has(
+    > .type-control > .type-selector:only-child
+  ) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -839,7 +848,9 @@ dialog::backdrop {
   padding: 0;
 }
 .designer-column
-  div.type-child:not(.element-type-slot):has(> .type-control > .type-selector:only-child)
+  div.type-child:not(:is(.type-parameter-slot, .type-value-slot)):has(
+    > .type-control > .type-selector:only-child
+  )
   > .type-control
   > .type-selector {
   width: 160px;
