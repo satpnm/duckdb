@@ -123,16 +123,33 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
       firstColumn.getByLabel('Nullable'),
       firstColumn.getByLabel('Primary key'),
       firstColumn.getByLabel('Unique'),
-      firstColumn.getByText('Default and generated expressions'),
+      firstColumn.getByRole('button', { name: 'Default and generated expressions' }),
       firstColumn.getByRole('button', { name: 'Remove' }),
     ]) {
       const box = await control.boundingBox();
       expect(Math.abs(box.y + box.height / 2 - nameBox.y - nameBox.height / 2)).toBeLessThan(2);
     }
-    await firstColumn.getByText('Default and generated expressions').click();
+    const options = firstColumn.getByRole('group', { name: 'Column options' });
+    expect((await options.boundingBox()).width).toBeLessThan(165);
+    const nullable = options.getByRole('button', { name: 'Nullable' });
+    await expect(nullable).toHaveAttribute('aria-pressed', 'true');
+    await nullable.click();
+    await expect(nullable).toHaveAttribute('aria-pressed', 'false');
+    await nullable.click();
+    const unique = options.getByRole('button', { name: 'Unique' });
+    await unique.click();
+    await expect(unique).toHaveAttribute('aria-pressed', 'true');
+    await unique.click();
+    const expressions = options.getByRole('button', { name: 'Default and generated expressions' });
+    await expressions.click();
+    await expect(expressions).toHaveAttribute('aria-expanded', 'true');
     await expect(firstColumn.getByLabel('Default expression')).toBeVisible();
-    await expect(firstColumn.getByLabel('Generated expression')).toBeVisible();
-    await firstColumn.getByText('Default and generated expressions').click();
+    await expect(firstColumn.getByLabel('Generated expression', { exact: true })).toBeVisible();
+    await firstColumn.getByLabel('Default expression').fill('42');
+    await expressions.click();
+    await expect(expressions).toHaveAttribute('aria-expanded', 'false');
+    await expect(expressions).toHaveAttribute('title', /configured/);
+    await expect(firstColumn.getByLabel('Default expression')).not.toBeVisible();
     await page.setViewportSize({ width: 800, height: 820 });
     await expect(firstColumn.getByRole('button', { name: 'Remove' })).toBeInViewport();
     expect(await firstColumn.evaluate((column) => column.scrollWidth)).toBeLessThanOrEqual(
@@ -151,7 +168,11 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     expect((await header.boundingBox()).y).toBe(headerBox.y);
     await page.setViewportSize({ width: 1280, height: 820 });
     await designer.getByLabel('Table name').fill('shipments');
-    await designer.getByLabel('Primary key').check();
+    await firstColumn.getByRole('button', { name: 'Primary key' }).click();
+    await expect(firstColumn.getByRole('button', { name: 'Primary key' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await designer.getByRole('button', { name: 'Add column' }).click();
     const secondColumn = designer.getByRole('group', { name: 'Column 2' });
     if (process.env.STUDIO_CAPTURE === 'true')
@@ -162,6 +183,7 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await secondColumn.getByLabel('Element type', { exact: true }).selectOption('INTEGER');
     await designer.getByRole('button', { name: 'Preview SQL' }).click();
     await expect(designer.getByText(/"dimensions" INTEGER\[2\]/)).toBeVisible();
+    await expect(designer.locator('.preview')).toContainText(/DEFAULT\s*\(42\s*\)/);
     await designer.getByRole('button', { name: 'Create table', exact: true }).click();
     await page.getByRole('button', { name: 'shipments', exact: true }).click();
     await page.getByRole('button', { name: '+ Insert' }).click();

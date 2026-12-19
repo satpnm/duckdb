@@ -61,23 +61,41 @@ export async function designTable(schema, onCreated) {
             dirty();
           },
         });
-        const flags = element(
-          'div',
-          { class: 'type-inline' },
-          check('Nullable', column, 'nullable'),
-          check('Primary key', column, 'primary'),
-          check('Unique', column, 'unique'),
-        );
         const expressions = element(
-          'details',
-          { class: 'designer-expressions' },
-          element('summary', {}, 'Default and generated expressions'),
-          element(
-            'div',
-            { class: 'designer-expression-fields' },
-            textOption('Default expression', column, 'defaultExpression'),
-            textOption('Generated expression', column, 'generated'),
-          ),
+          'div',
+          { class: 'designer-expression-fields', hidden: true },
+          textOption('Default expression', column, 'defaultExpression'),
+          textOption('Generated expression', column, 'generated'),
+        );
+        const expressionButton = element(
+          'button',
+          {
+            type: 'button',
+            'aria-label': 'Default and generated expressions',
+            'aria-expanded': 'false',
+            onclick: () => {
+              expressions.hidden = !expressions.hidden;
+              expressionButton.setAttribute('aria-expanded', String(!expressions.hidden));
+            },
+          },
+          'ƒx',
+        );
+        const updateExpressionButton = () => {
+          const configured = Boolean(column.defaultExpression.trim() || column.generated.trim());
+          expressionButton.classList.toggle('configured', configured);
+          expressionButton.title = configured
+            ? 'Default and generated expressions (configured)'
+            : 'Default and generated expressions';
+        };
+        updateExpressionButton();
+        expressions.addEventListener('input', updateExpressionButton);
+        const options = element(
+          'div',
+          { class: 'designer-options', role: 'group', 'aria-label': 'Column options' },
+          toggle('NULL', 'Nullable', column, 'nullable'),
+          toggle('PK', 'Primary key', column, 'primary'),
+          toggle('UQ', 'Unique', column, 'unique'),
+          expressionButton,
         );
         return element(
           'fieldset',
@@ -92,8 +110,7 @@ export async function designTable(schema, onCreated) {
             },
             dirty,
           ),
-          flags,
-          expressions,
+          options,
           element(
             'div',
             { class: 'filter-group-actions' },
@@ -133,6 +150,7 @@ export async function designTable(schema, onCreated) {
               'Remove',
             ),
           ),
+          expressions,
         );
       }),
     );
@@ -158,6 +176,24 @@ export async function designTable(schema, onCreated) {
         },
       }),
       label,
+    );
+  }
+
+  function toggle(text, label, column, key) {
+    return element(
+      'button',
+      {
+        type: 'button',
+        title: label,
+        'aria-label': label,
+        'aria-pressed': String(column[key]),
+        onclick: (event) => {
+          column[key] = !column[key];
+          event.currentTarget.setAttribute('aria-pressed', String(column[key]));
+          dirty();
+        },
+      },
+      text,
     );
   }
 
