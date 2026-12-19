@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { element, dataGrid, iconAction, inspectValue, downloadText, showDialog } from './dom.js';
+import { element, dataGrid, iconAction, inspectValue, downloadText, legendLabel, showDialog } from './dom.js';
 import { editVisualFilter } from './visual-filter.js';
 import { deleteRecords, editRecord } from './record-editor.js';
 import { showExport } from './transfers.js';
@@ -305,11 +305,13 @@ export function objectTab(
       total = null;
       goto(0);
     };
+    const orderField = legendLabel('ORDER BY', order);
+    orderField.classList.add('order-filter');
     const filterForm = element(
       'form',
       { class: 'filter-form', onsubmit: apply },
-      element('label', {}, element('span', {}, 'WHERE'), where),
-      element('label', {}, element('span', {}, 'ORDER BY'), order),
+      legendLabel('WHERE', where),
+      orderField,
       element('button', { type: 'submit' }, 'Apply'),
       element(
         'button',
@@ -409,13 +411,18 @@ export function objectTab(
       }
     }
 
-    function actions(row) {
-      const record = Object.fromEntries(columns.map((column, index) => [column.name, row[index]]));
-      const duplicate = iconAction('fa-copy', 'Duplicate', () => void edit(record, true));
-      if (!keyNames.length) return [duplicate];
-      const key = Object.fromEntries(keyNames.map((name) => [name, record[name]]));
+    function recordFromRow(row) {
+      return Object.fromEntries(columns.map((column, index) => [column.name, row[index]]));
+    }
+
+    function recordKey(record) {
+      return Object.fromEntries(keyNames.map((name) => [name, record[name]]));
+    }
+
+    function selectRow(row) {
+      const key = recordKey(recordFromRow(row));
       const keyId = JSON.stringify(key);
-      const chooseRow = element('input', {
+      return element('input', {
         type: 'checkbox',
         checked: selection.has(keyId),
         'aria-label': `Select record ${Object.values(key).join(', ')}`,
@@ -426,11 +433,16 @@ export function objectTab(
           bulkDelete.disabled = selection.size === 0 || selection.size > 100;
         },
       });
+    }
+
+    function actions(row) {
+      const record = recordFromRow(row);
+      const duplicate = iconAction('fa-copy', 'Duplicate', () => void edit(record, true));
+      if (!keyNames.length) return [duplicate];
       return [
-        chooseRow,
         iconAction('fa-pen-to-square', 'Edit', () => void edit(record)),
         duplicate,
-        iconAction('fa-trash-can', 'Delete', () => void removeSelected([key])),
+        iconAction('fa-trash-can', 'Delete', () => void removeSelected([recordKey(record)])),
       ];
     }
 
@@ -495,9 +507,10 @@ export function objectTab(
           indexes.map((index) => columns[index]),
           lastPage.rows.map((row) => indexes.map((index) => row[index])),
           {
-            rowOffset: offset,
             showTypes: false,
             inspect: inspectValue,
+            rowSelection:
+              writable && keyNames.length ? (_row, index) => selectRow(lastPage.rows[index]) : undefined,
             rowActions: writable ? (_row, index) => actions(lastPage.rows[index]) : undefined,
             sort: (column) => {
               const identifier = `"${column.replaceAll('"', '""')}"`;

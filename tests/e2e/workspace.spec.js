@@ -72,7 +72,15 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await page.getByRole('button', { name: 'products', exact: true }).click();
     await expect(page.getByRole('cell', { name: '["a"]', exact: true })).toBeVisible();
     const explorer = page.locator('#objects');
-    await expect(explorer.getByRole('heading', { name: 'Tables', exact: true })).toBeVisible();
+    const tablesHeading = explorer.getByRole('heading', { name: 'Tables', exact: true });
+    await expect(tablesHeading).toBeVisible();
+    await expect(tablesHeading).toHaveCSS('text-transform', 'uppercase');
+    await expect(tablesHeading).toHaveCSS('color', 'rgb(65, 78, 156)');
+    await expect(tablesHeading).toHaveCSS('font-size', '11px');
+    await expect(explorer.getByRole('button', { name: 'products', exact: true })).toHaveCSS(
+      'padding-left',
+      '6px',
+    );
     await expect(explorer.locator('details, .explorer-columns, .explorer-expand')).toHaveCount(0);
     const productsPanel = page.getByRole('tabpanel', { name: 'products', exact: true });
     await expect(
@@ -84,6 +92,28 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     const whereBox = await page.getByLabel('WHERE Expression').boundingBox();
     const orderBox = await page.getByLabel('ORDER BY Expression').boundingBox();
     expect(Math.abs(whereBox.y - orderBox.y)).toBeLessThan(2);
+    expect(whereBox.width).toBeGreaterThan(orderBox.width);
+    for (const [label, box] of [
+      ['WHERE', whereBox],
+      ['ORDER BY', orderBox],
+    ]) {
+      const caption = productsPanel.locator('.filter-form').getByText(label, { exact: true });
+      const captionBox = await caption.boundingBox();
+      expect(Math.abs(captionBox.y + captionBox.height / 2 - box.y)).toBeLessThan(2);
+      await expect(caption).toHaveCSS('font-weight', '500');
+    }
+    await expect(productsPanel.locator('.row-number')).toHaveCount(0);
+    const selectionCell = productsPanel.locator('tbody tr').first().locator('td').first();
+    const selectRecord = selectionCell.getByRole('checkbox', { name: 'Select record 1' });
+    await expect(selectRecord).toBeVisible();
+    expect((await selectionCell.boundingBox()).width).toBeLessThanOrEqual(28);
+    await expect(selectionCell).toHaveCSS('vertical-align', 'middle');
+    await expect(productsPanel.locator('thead th').last()).toHaveText('');
+    await expect(productsPanel.locator('.row-actions input')).toHaveCount(0);
+    await selectRecord.check();
+    await expect(productsPanel.getByRole('button', { name: 'Delete Selected' })).toBeEnabled();
+    await selectRecord.uncheck();
+    await expect(productsPanel.getByRole('button', { name: 'Delete Selected' })).toBeDisabled();
     const executedSql = page.locator('.executed-query code');
     await expect(executedSql).toContainText('SELECT * FROM "sales space"."products"');
     for (const label of ['Edit', 'Duplicate', 'Delete']) {

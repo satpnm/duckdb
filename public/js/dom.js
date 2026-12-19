@@ -46,7 +46,7 @@ export function showDialog(dialog) {
 export function dataGrid(
   columns,
   rows,
-  { rowOffset, sort, inspect, rowActions, layout, showTypes = true } = {},
+  { rowOffset, sort, inspect, rowSelection, rowActions, layout, showTypes = true } = {},
 ) {
   const numbers = rowOffset !== undefined;
   const widths =
@@ -57,12 +57,14 @@ export function dataGrid(
         Math.max(112, Math.min(260, 30 + 7 * Math.max(name.length, showTypes ? type.length : 0))),
     );
   const countWidth = numbers ? 60 : 0;
-  const actionWidth = rowActions ? 120 : 0;
+  const selectionWidth = rowSelection ? 28 : 0;
+  const actionWidth = rowActions ? 96 : 0;
+  const leadingWidth = countWidth + selectionWidth;
   const styles =
     widths &&
     columns.map(({ name }, index) => {
       if (!layout.frozen.has(name)) return {};
-      let left = countWidth;
+      let left = leadingWidth;
       for (let previous = 0; previous < index; previous++) {
         if (layout.frozen.has(columns[previous].name)) left += widths[previous];
       }
@@ -71,6 +73,7 @@ export function dataGrid(
   const header = element(
     'tr',
     { role: 'row' },
+    rowSelection && element('th', { scope: 'col', class: 'row-selection', 'aria-label': 'Record Selection' }),
     numbers && element('th', { scope: 'col', class: 'row-number', 'aria-label': 'Row Number' }, '#'),
     ...columns.map(({ name, type }, index) =>
       element(
@@ -126,7 +129,8 @@ export function dataGrid(
               handle.setPointerCapture(event.pointerId);
               const move = (pointer) => {
                 widths[index] = clampWidth(origin + pointer.clientX - start);
-                columnGroup.children[index + Number(numbers)].style.width = `${widths[index]}px`;
+                columnGroup.children[index + Number(numbers) + Number(Boolean(rowSelection))].style.width =
+                  `${widths[index]}px`;
                 table.style.width = `${totalWidth()}px`;
               };
               handle.addEventListener('pointermove', move);
@@ -142,12 +146,14 @@ export function dataGrid(
           }),
       ),
     ),
-    rowActions && element('th', { scope: 'col' }, 'Actions'),
+    rowActions && element('th', { scope: 'col', 'aria-label': 'Record Actions' }),
   );
-  const body = rows.map((row, index) =>
-    element(
+  const body = rows.map((row, index) => {
+    const selection = rowSelection?.(row, index);
+    return element(
       'tr',
-      {},
+      { class: selection?.checked ? 'selected-row' : undefined },
+      rowSelection && element('td', { class: 'row-selection' }, selection),
       numbers && element('td', { class: 'row-number' }, String(index + 1 + rowOffset)),
       ...row.map((value, column) => {
         const text =
@@ -162,16 +168,19 @@ export function dataGrid(
         );
       }),
       rowActions && element('td', { class: 'row-actions' }, ...rowActions(row, index)),
-    ),
-  );
+    );
+  });
   const columnGroup =
     widths &&
     element(
       'colgroup',
       {},
-      ...[...(numbers ? [countWidth] : []), ...widths, ...(rowActions ? [actionWidth] : [])].map((width) =>
-        element('col', { style: `width:${width}px` }),
-      ),
+      ...[
+        ...(rowSelection ? [selectionWidth] : []),
+        ...(numbers ? [countWidth] : []),
+        ...widths,
+        ...(rowActions ? [actionWidth] : []),
+      ].map((width) => element('col', { style: `width:${width}px` })),
     );
   const table = element(
     'table',
@@ -180,7 +189,7 @@ export function dataGrid(
     element('thead', {}, header),
     element('tbody', {}, ...body),
   );
-  const totalWidth = () => countWidth + actionWidth + widths.reduce((sum, width) => sum + width, 0);
+  const totalWidth = () => leadingWidth + actionWidth + widths.reduce((sum, width) => sum + width, 0);
   if (widths) table.style.width = `${totalWidth()}px`;
   return table;
 }

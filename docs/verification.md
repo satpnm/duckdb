@@ -23,6 +23,7 @@
 - After reusing the column parameter slots for DECIMAL, MAP, named, and custom types, lint and both browser workflows passed. The workspace scenario verifies inline DECIMAL precision and scale, invalid-pair rejection, valid generated SQL, aligned MAP selectors, and visibility of named/custom type inputs.
 - After replacing active SQLite persistence and locking with native DuckDB, lint and all 20 automated tests passed, including the Windows WAL ownership guard, legacy metadata conversion, durable query history, per-user saved queries, and transaction handling. Both browser workflows passed without the SQLite warning on clean startup. The workspace and browser API verify aligned WHERE/ORDER BY fields, actual SQL and bound parameters, and compact record action icons.
 - The simplified sidebar and table headers passed both browser workflows. The workspace verifies plain object group headings, absence of nested sidebar column lists, sequence visibility, and column-name-only table Data headers.
+- After compacting table selection and filters and reducing sidebar headings, lint and both browser workflows passed. The workspace verifies 11px uppercase accent headings, reduced object indentation, legend-label alignment, a narrower ORDER BY field, vertically centered selection cells, and a narrow first checkbox column with no row-number or visible Actions heading.
 - The PM2 configuration passed Node's syntax check. The Compose example parsed as YAML and retains four named volumes with a 45-second stop grace period.
 
 | Acceptance workflow | Evidence |

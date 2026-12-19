@@ -7,6 +7,7 @@
   --ink: #192333;
   --muted: #526071;
   --accent: #414e9c;
+  --accent-text: #414e9c;
   --accent-hover: #303c87;
   --selected: #e6eafa;
   --shell: #232738;
@@ -33,6 +34,7 @@
   --ink: #e8ebf4;
   --muted: #adb8cc;
   --accent: #505eaf;
+  --accent-text: #aab7fa;
   --accent-hover: #404d9d;
   --selected: #333e63;
   --shell: #161922;
@@ -293,9 +295,10 @@ pre {
   margin: 0 0 2px;
 }
 .explorer-group-heading {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--accent-text);
+  text-transform: uppercase;
   padding: 5px 8px;
 }
 .objects .object {
@@ -305,7 +308,7 @@ pre {
   border-left: 2px solid transparent;
   background: transparent;
   text-align: left;
-  padding: 3px 6px 3px 25px;
+  padding: 3px 6px 3px 6px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -459,6 +462,7 @@ pre {
 .data-grid th,
 .data-grid td {
   text-align: left;
+  vertical-align: middle;
   min-width: 70px;
   padding: 5px 8px;
   height: 30px;
@@ -600,17 +604,16 @@ dialog::backdrop {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
-  padding: 6px 8px;
+  gap: 12px 5px;
+  padding: 10px 8px 6px;
   border-bottom: 1px solid var(--line);
 }
-.filter-form label:not(.checkbox) {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  flex: 1 1 210px;
-  min-width: 0;
-  align-items: center;
-  color: var(--muted);
+.filter-form > .legend-label {
+  flex: 2 1 240px;
+}
+.filter-form > .order-filter {
+  flex: 1 1 140px;
+  max-width: 420px;
 }
 .filter-form input {
   font-family: 'Cascadia Code', Consolas, monospace;
@@ -734,12 +737,12 @@ dialog::backdrop {
 .designer-table-options > .legend-label {
   flex: 0 1 480px;
 }
-:is(.table-designer, .expression-dialog) .legend-label {
+:is(.table-designer, .expression-dialog, .filter-form) .legend-label {
   position: relative;
   display: grid;
   min-width: 0;
 }
-:is(.table-designer, .expression-dialog) .legend-label > span {
+:is(.table-designer, .expression-dialog, .filter-form) .legend-label > span {
   position: absolute;
   top: 0;
   left: 8px;
@@ -753,10 +756,10 @@ dialog::backdrop {
   white-space: nowrap;
   z-index: 1;
 }
-:is(.table-designer, .expression-dialog) .legend-label:focus-within > span {
+:is(.table-designer, .expression-dialog, .filter-form) .legend-label:focus-within > span {
   color: var(--ink);
 }
-:is(.table-designer, .expression-dialog) .legend-label > :is(input, select, textarea) {
+:is(.table-designer, .expression-dialog, .filter-form) .legend-label > :is(input, select, textarea) {
   width: 100%;
   min-width: 0;
 }
@@ -891,11 +894,15 @@ dialog::backdrop {
 }
 .data-grid .row-actions {
   width: 1%;
-  padding-top: 2px;
-  padding-bottom: 2px;
+  padding: 2px 6px;
+  text-align: center;
 }
 .row-actions button {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
   min-height: 24px;
+  height: 24px;
   width: 24px;
   padding: 0;
   margin-right: 4px;
@@ -903,8 +910,24 @@ dialog::backdrop {
 .row-actions button:last-child {
   margin-right: 0;
 }
-.row-actions input[type='checkbox'] {
-  margin-right: 6px;
+.data-grid .row-selection {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 28px;
+  min-width: 0;
+  max-width: 28px;
+  padding: 0;
+  text-align: center;
+  background: var(--surface);
+}
+.data-grid th.row-selection {
+  z-index: 4;
+  background: var(--bar);
+}
+.row-selection input[type='checkbox'] {
+  display: block;
+  margin-inline: auto;
 }
 .data-grid tr.selected-row td {
   background: var(--selected);
