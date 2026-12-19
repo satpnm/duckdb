@@ -1,9 +1,9 @@
 import { realpath } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import { DuckDBInstance } from '@duckdb/node-api';
 
-// SQLite holds an operating-system file lock and releases it when the process
-// exits, even after a forced stop. Keep its sidecar separate from the DuckDB WAL.
+const ownedPaths = new Set();
+
 export async function acquireFileOwnership(databasePath) {
   let canonical;
   try {
@@ -12,15 +12,42 @@ export async function acquireFileOwnership(databasePath) {
     if (error.code !== 'ENOENT') throw error;
     canonical = join(await realpath(dirname(databasePath)), basename(databasePath));
   }
-  const lock = new DatabaseSync(`${canonical}.studio-lock.sqlite`, { timeout: 0 });
+  const key = process.platform === 'win32' ? canonical.toLowerCase() : canonical;
+  if (ownedPaths.has(key))
+    throw new Error('Another DuckDB Studio instance holds the database ownership lock');
+  ownedPaths.add(key);
+  let instance;
+  let connection;
   try {
-    lock.exec('BEGIN EXCLUSIVE');
+    // A separate, empty DuckDB file keeps a native write lock without creating a WAL.
+    // The ownership lock remains held while Studio checkpoints or temporarily closes the managed file.
+    instance = await DuckDBInstance.create(`${canonical}.studio-lock.duckdb`, {
+      access_mode: 'READ_WRITE',
+      threads: '1',
+    });
+    connection = await instance.connect();
+    (await connection.run('SELECT 1')).closeSync();
   } catch (error) {
-    lock.close();
-    if (error.errcode === 5 || /database is locked/i.test(error.message)) {
-      throw new Error('Another DuckDB Studio process holds the database ownership lock', { cause: error });
+    try {
+      connection?.closeSync();
+      instance?.closeSync();
+    } finally {
+      ownedPaths.delete(key);
     }
-    throw error;
+    throw new Error('Could not acquire the database ownership lock', { cause: error });
   }
-  return () => lock.close();
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    try {
+      connection.closeSync();
+    } finally {
+      try {
+        instance.closeSync();
+      } finally {
+        ownedPaths.delete(key);
+      }
+    }
+  };
 }

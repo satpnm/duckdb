@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { element, dataGrid, inspectValue, downloadText, showDialog } from './dom.js';
+import { element, dataGrid, iconAction, inspectValue, downloadText, showDialog } from './dom.js';
 import { editVisualFilter } from './visual-filter.js';
 import { deleteRecords, editRecord } from './record-editor.js';
 import { showExport } from './transfers.js';
@@ -205,6 +205,13 @@ export function objectTab(
 
   function renderData() {
     const grid = element('div', { class: 'data-scroll' });
+    const queryText = element('code', { tabindex: '0' });
+    const executedQuery = element(
+      'div',
+      { class: 'executed-query', hidden: true },
+      element('span', {}, 'Executed SQL'),
+      queryText,
+    );
     const status = element('span', { class: 'page-status', role: 'status' });
     const where = element('input', {
       value: filters.where,
@@ -302,8 +309,8 @@ export function objectTab(
       'form',
       { class: 'filter-form', onsubmit: apply },
       element('label', {}, element('span', {}, 'WHERE'), where),
-      element('button', { type: 'submit' }, 'Apply'),
       element('label', {}, element('span', {}, 'ORDER BY'), order),
+      element('button', { type: 'submit' }, 'Apply'),
       element(
         'button',
         {
@@ -355,6 +362,7 @@ export function objectTab(
           element('button', { type: 'button', onclick: () => void select('DDL') }, 'Show DDL'),
         ),
         filterForm,
+        executedQuery,
         grid,
         element(
           'div',
@@ -403,11 +411,7 @@ export function objectTab(
 
     function actions(row) {
       const record = Object.fromEntries(columns.map((column, index) => [column.name, row[index]]));
-      const duplicate = element(
-        'button',
-        { type: 'button', onclick: () => void edit(record, true) },
-        'Duplicate',
-      );
+      const duplicate = iconAction('fa-copy', 'Duplicate', () => void edit(record, true));
       if (!keyNames.length) return [duplicate];
       const key = Object.fromEntries(keyNames.map((name) => [name, record[name]]));
       const keyId = JSON.stringify(key);
@@ -424,9 +428,9 @@ export function objectTab(
       });
       return [
         chooseRow,
-        element('button', { type: 'button', onclick: () => void edit(record) }, 'Edit'),
+        iconAction('fa-pen-to-square', 'Edit', () => void edit(record)),
         duplicate,
-        element('button', { type: 'button', onclick: () => void removeSelected([key]) }, 'Delete'),
+        iconAction('fa-trash-can', 'Delete', () => void removeSelected([key])),
       ];
     }
 
@@ -492,6 +496,7 @@ export function objectTab(
           lastPage.rows.map((row) => indexes.map((index) => row[index])),
           {
             rowOffset: offset,
+            showTypes: false,
             inspect: inspectValue,
             rowActions: writable ? (_row, index) => actions(lastPage.rows[index]) : undefined,
             sort: (column) => {
@@ -588,6 +593,12 @@ export function objectTab(
         if (insert) insert.disabled = !columns.length;
         lastPage = page;
         renderGrid();
+        if (page.query) {
+          queryText.textContent = `${page.query.sql}\nParameters: ${JSON.stringify(page.query.parameters)}`;
+          executedQuery.hidden = false;
+        } else {
+          executedQuery.hidden = true;
+        }
         const range = page.rows.length
           ? `Showing ${moneyless(offset + 1)}–${moneyless(offset + page.rows.length)}`
           : 'No rows on this page';

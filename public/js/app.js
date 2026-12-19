@@ -24,9 +24,6 @@ const groupLabels = {
   macro: 'Macros',
   type: 'Types',
 };
-const collapsedGroups = new Set();
-const expandedObjects = new Set();
-const objectColumns = new Map();
 const preferredTheme = matchMedia('(prefers-color-scheme: dark)');
 const workspace = new Workspace(highlightActiveObject);
 let schemas = [];
@@ -178,7 +175,6 @@ async function refreshExplorer(preferred = schema) {
   const received = await api('/schemas');
   if (version !== catalogVersion || requestVersion !== sessionVersion) return;
   schemas = received;
-  objectColumns.clear();
   const choices = schemas.filter((item) => byId('system-schemas').checked || !item.internal);
   schema =
     choices.find((item) => item.name === preferred)?.name ??
@@ -222,13 +218,10 @@ function renderObjects() {
     const matches = visible.filter((object) => object.kind === kind);
     if (!matches.length) return [];
     const group = element(
-      'details',
-      { open: !collapsedGroups.has(kind) },
-      element('summary', {}, `${label} (${matches.length})`),
+      'section',
+      { class: 'explorer-group', 'aria-label': label },
+      element('h3', { class: 'explorer-group-heading' }, label),
       ...matches.map((object) => explorerObject(schema, object)),
-    );
-    group.addEventListener('toggle', () =>
-      group.open ? collapsedGroups.delete(kind) : collapsedGroups.add(kind),
     );
     return [group];
   });
@@ -243,17 +236,6 @@ function renderObjects() {
 function explorerObject(schemaName, object) {
   const key = objectKey(schemaName, object);
   const pageable = ['table', 'view'].includes(object.kind);
-  const toggle = pageable
-    ? element('button', {
-        class: 'explorer-expand',
-        type: 'button',
-        onclick: () => {
-          if (expandedObjects.has(key)) expandedObjects.delete(key);
-          else expandedObjects.add(key);
-          draw();
-        },
-      })
-    : null;
   const button = element(
     'button',
     {
@@ -266,12 +248,6 @@ function explorerObject(schemaName, object) {
     },
     object.name,
   );
-  const columns = element('ul', {
-    class: 'explorer-columns',
-    hidden: true,
-    'aria-label': `Columns in ${object.name}`,
-  });
-  const item = element('div', {}, element('div', { class: 'explorer-object' }, toggle, button), columns);
   button.addEventListener('contextmenu', (event) => {
     event.preventDefault();
     menu(event.clientX, event.clientY);
@@ -283,44 +259,7 @@ function explorerObject(schemaName, object) {
       menu(box.left, box.bottom);
     }
   });
-  draw();
-  return item;
-
-  function draw() {
-    if (!toggle) return;
-    const open = expandedObjects.has(key);
-    toggle.textContent = open ? '▾' : '▸';
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', `${open ? 'Collapse' : 'Expand'} columns for ${object.name}`);
-    columns.hidden = !open;
-    if (!open) return;
-    let loading = objectColumns.get(key);
-    if (!loading) {
-      const path = `/schemas/${encodeURIComponent(schemaName)}/objects/${object.kind}/${encodeURIComponent(object.name)}`;
-      loading = api(path).then(({ columns: details, primaryKey }) =>
-        details.map(({ name, type }) => ({ name, type, primary: primaryKey.includes(name) })),
-      );
-      objectColumns.set(key, loading);
-    }
-    columns.replaceChildren(element('li', {}, 'Loading columns…'));
-    void loading
-      .then((details) =>
-        columns.replaceChildren(
-          ...details.map(({ name, type, primary }) =>
-            element(
-              'li',
-              { title: primary ? 'Primary Key' : type },
-              primary ? '⌑ ' + name : name,
-              element('code', {}, type),
-            ),
-          ),
-        ),
-      )
-      .catch((error) => {
-        objectColumns.delete(key);
-        columns.replaceChildren(element('li', {}, error.message));
-      });
-  }
+  return button;
 
   function menu(x, y) {
     const quote = (part) => `"${part.replaceAll('"', '""')}"`;

@@ -10,9 +10,9 @@ Use the mockup as the visual direction. Keep its compact proportions, dark shell
 | --- | --- |
 | Header | App mark and name, database filename, connection and read-only states, settings, theme, and account actions. |
 | Global toolbar | Schema selector, schema creation, new SQL query, refresh, and administration. |
-| Left explorer | Resizable, collapsible object tree with search, counts, active-object selection, and lazy column details. Preserve expansion across refreshes. |
+| Left explorer | Resizable and collapsible sidebar with search, active-object selection, and always-visible object lists under plain headings for each object kind. Column details are available in Structure. |
 | Workspace | Horizontal table, SQL, and operation tabs. Preserve each tab's object identity, scroll position, filters, editor state, and results. Indicate unsaved, running, and error states. |
-| Table view | Context actions and Data, Structure, Constraints, Indexes, DDL, and Statistics views. Put WHERE and ORDER BY editors above the grid and page controls below it. Use expandable typed value previews. |
+| Table view | Context actions and Data, Structure, Constraints, Indexes, DDL, and Statistics views. Keep WHERE and ORDER BY on a single row when space permits. Show the executed SQL and bound parameters above the grid, page controls below it, and compact icons for record actions. Use column names alone in Data grid headings and expandable typed value previews. |
 | SQL view | Tab-local Monaco editor, execution and transaction controls, and a resizable results pane. Show each executed statement in a separate ordered section, with independent pagination for returned rows. |
 | Status bar | Show connection, schema, active/queued queries, database/WAL size, configured memory limit, last checkpoint, and relevant operation state. |
 

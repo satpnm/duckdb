@@ -4,7 +4,7 @@
 
 Use local storage and give one Studio process exclusive control of the writable DuckDB file. Reuse that process or a supported remote connection for other writers. Avoid PM2 cluster mode, shared writable Docker replicas, network filesystems with uncertain locking, and managing the same file through a second embedded DuckDB tool.
 
-Studio holds a sibling `.studio-lock.sqlite` file lock for the writable file's canonical path. Keep the lock file in place while Studio is running. The lock releases when the process exits. This adds coordination between Studio processes. The deployed database must also be protected from external writers, particularly on Windows where the tested driver allowed a second native client to open a file in one probe.
+Studio holds a native DuckDB write lock on a sibling, empty `.studio-lock.duckdb` file for the writable file's canonical path. Keep the guard file in place while Studio is running. The operating system releases its lock when the process exits. The deployed database must also be protected from external writers. The Windows forced-termination test reproduced a native lock conflict failure when the managed file had an uncheckpointed WAL, so Studio holds the independent, unwritten guard across the entire lifecycle.
 
 Arbitrary SQL in the authenticated editor is an administrator capability. Studio uses DuckDB's native defaults for external file access and signed extensions, including automatic installation and loading of known extensions. SQL can access resources available to the operating-system account running Studio. Run the process with appropriate filesystem permissions and use separate staging directories that contain only transfer files.
 

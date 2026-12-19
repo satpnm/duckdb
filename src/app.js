@@ -150,7 +150,7 @@ export function createApp({ database, auth, sessions, events, logger, library, t
     if (database.config.LOG_SQL_STATEMENTS)
       logger.info({ queryId: result.queryId, sql: body.sql }, 'SQL executed');
     try {
-      library?.record(
+      await library?.record(
         req.session.username,
         result.queryId,
         body.sql,

@@ -21,6 +21,8 @@
 - After moving the row numbers into Column Name legends, lint and both browser workflows passed. The workspace scenario verifies the numbered legends, the absence of a separate number gutter, and correct numbering after reordering and duplication.
 - After prefilling the ID primary key and moving expressions into a compact dialog, lint, all 19 automated tests, and both browser workflows passed. Native tests verify schema-local sequence binding, preview without catalog changes, existing sequence reuse, rollback on failed table creation, and IF NOT EXISTS behavior. The workspace verifies editable popup fields, generated SQL, and insertion with an automatically assigned ID.
 - After reusing the column parameter slots for DECIMAL, MAP, named, and custom types, lint and both browser workflows passed. The workspace scenario verifies inline DECIMAL precision and scale, invalid-pair rejection, valid generated SQL, aligned MAP selectors, and visibility of named/custom type inputs.
+- After replacing active SQLite persistence and locking with native DuckDB, lint and all 20 automated tests passed, including the Windows WAL ownership guard, legacy metadata conversion, durable query history, per-user saved queries, and transaction handling. Both browser workflows passed without the SQLite warning on clean startup. The workspace and browser API verify aligned WHERE/ORDER BY fields, actual SQL and bound parameters, and compact record action icons.
+- The simplified sidebar and table headers passed both browser workflows. The workspace verifies plain object group headings, absence of nested sidebar column lists, sequence visibility, and column-name-only table Data headers.
 - The PM2 configuration passed Node's syntax check. The Compose example parsed as YAML and retains four named volumes with a 45-second stop grace period.
 
 | Acceptance workflow | Evidence |
@@ -49,7 +51,7 @@ The final Chrome run rendered one 100-row page from a two-million-row table in 2
 
 ## Runtime considerations
 
-- Node.js 24.11.1 reports built-in SQLite as experimental. Studio uses it for the local ownership lock and query metadata. DuckDB remains the data engine.
+- Normal Studio startup and operation use native DuckDB for the ownership guard and metadata without loading Node's experimental SQLite module. An existing legacy SQLite metadata file is read once during upgrade, and the source is preserved.
 - Docker, Docker Compose, and Nginx binaries were unavailable on the Windows validation host. Their configuration examples need a deployment smoke test on a host with those runtimes.
 - External users connecting directly to the managed DuckDB file can bypass Studio's application ownership lock. Keep the database under one writable owner.
 - DuckDB 2.0.1 reported that `ALTER SCHEMA` is unsupported in a native probe. Temporary tables live in their SQL tab session. Excel sources require the DuckDB Excel extension.

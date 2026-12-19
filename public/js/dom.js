@@ -15,6 +15,14 @@ export function legendLabel(label, control) {
   return element('label', { class: 'legend-label' }, element('span', {}, label), control);
 }
 
+export function iconAction(icon, label, onclick, disabled = false) {
+  return element(
+    'button',
+    { type: 'button', title: label, 'aria-label': label, onclick, disabled },
+    element('span', { class: `fa-solid ${icon}`, 'aria-hidden': 'true' }),
+  );
+}
+
 export function showDialog(dialog) {
   if (!dialog.querySelector(':scope > .dialog-header')) {
     const heading =
@@ -35,16 +43,21 @@ export function showDialog(dialog) {
   dialog.showModal();
 }
 
-export function dataGrid(columns, rows, { rowOffset, sort, inspect, rowActions, layout } = {}) {
+export function dataGrid(
+  columns,
+  rows,
+  { rowOffset, sort, inspect, rowActions, layout, showTypes = true } = {},
+) {
   const numbers = rowOffset !== undefined;
   const widths =
     layout &&
     columns.map(
       ({ name, type }) =>
-        layout.widths.get(name) ?? Math.max(112, Math.min(260, 30 + 7 * Math.max(name.length, type.length))),
+        layout.widths.get(name) ??
+        Math.max(112, Math.min(260, 30 + 7 * Math.max(name.length, showTypes ? type.length : 0))),
     );
   const countWidth = numbers ? 60 : 0;
-  const actionWidth = rowActions ? 212 : 0;
+  const actionWidth = rowActions ? 120 : 0;
   const styles =
     widths &&
     columns.map(({ name }, index) => {
@@ -86,8 +99,8 @@ export function dataGrid(columns, rows, { rowOffset, sort, inspect, rowActions, 
               name,
             )
           : name,
-        type ? element('br') : null,
-        type ? element('code', {}, type) : null,
+        showTypes && type ? element('br') : null,
+        showTypes && type ? element('code', {}, type) : null,
         widths &&
           element('span', {
             class: 'column-resize',

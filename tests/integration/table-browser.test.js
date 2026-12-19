@@ -51,6 +51,9 @@ test('catalog and table browser preserve quoted identities, typed values, page b
       order: 'id DESC',
     });
     assert.equal(bounded.hasNext, true);
+    assert.match(bounded.query.sql, /SELECT \* FROM "sales data"\."daily ""log"""/);
+    assert.match(bounded.query.sql, /ORDER BY id DESC/);
+    assert.deepEqual(bounded.query.parameters, [3, 0]);
     assert.deepEqual(bounded.rows, [
       ['9007199254740999', '9007199254740999.95', [null], [40, 41]],
       ['3', '300.00', [], [30, 31]],
@@ -88,6 +91,7 @@ test('catalog and table browser preserve quoted identities, typed values, page b
       visual.rows.map((row) => row[0]),
       ['9007199254740999', '2'],
     );
+    assert.deepEqual(visual.query.parameters, ['1', '2', '9007199254740999', 3, 0]);
     assert.deepEqual(await browser.count('sales data', 'daily "log"', '', undefined, filter), { count: '2' });
     for (const where of [
       'TRUE); DROP TABLE "sales data"."daily ""log"""; SELECT (TRUE',

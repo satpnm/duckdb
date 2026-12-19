@@ -66,17 +66,15 @@ export class DatabaseManager {
       max_temp_directory_size: config.DUCKDB_MAX_TEMP_DIRECTORY_SIZE,
       allow_persistent_secrets: 'false',
     };
+    // An unowned WAL can indicate a missing primary database. Keep it for recovery.
+    if (!(await fileExists(config.DUCKDB_PATH)) && (await fileExists(`${config.DUCKDB_PATH}.wal`))) {
+      throw new Error('Found a WAL without its database file. Restore the original database before starting');
+    }
     const releaseOwnership = config.DUCKDB_READ_ONLY
       ? () => {}
       : await acquireFileOwnership(config.DUCKDB_PATH);
     let instance;
     try {
-      // An unowned WAL can indicate a missing primary database. Keep it for recovery.
-      if (!(await fileExists(config.DUCKDB_PATH)) && (await fileExists(`${config.DUCKDB_PATH}.wal`))) {
-        throw new Error(
-          'Found a WAL without its database file. Restore the original database before starting',
-        );
-      }
       instance = await openNativeInstance(config, options);
     } catch (error) {
       releaseOwnership();

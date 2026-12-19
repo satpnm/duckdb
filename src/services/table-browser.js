@@ -86,7 +86,8 @@ export class TableBrowser {
       const statement =
         `SELECT * FROM ${target}${conditions}${order ? ` ORDER BY ${order}\n` : ''}` +
         ` LIMIT $${bindings.length + 1} OFFSET $${bindings.length + 2}`;
-      const result = await connection.stream(statement, [...bindings, limit + 1, offset]);
+      const parameters = [...bindings, limit + 1, offset];
+      const result = await connection.stream(statement, parameters);
       try {
         const page = await readBoundedResult(result, {
           maxRows: limit + 1,
@@ -99,6 +100,7 @@ export class TableBrowser {
           hasNext: page.rows.length > limit || page.truncated,
           limit,
           offset,
+          query: { sql: statement, parameters },
         };
       } finally {
         result.closeSync();

@@ -71,10 +71,35 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await expect(page.getByText('Statement 3', { exact: false })).toBeVisible();
     await page.getByRole('button', { name: 'products', exact: true }).click();
     await expect(page.getByRole('cell', { name: '["a"]', exact: true })).toBeVisible();
+    const explorer = page.locator('#objects');
+    await expect(explorer.getByRole('heading', { name: 'Tables', exact: true })).toBeVisible();
+    await expect(explorer.locator('details, .explorer-columns, .explorer-expand')).toHaveCount(0);
+    const productsPanel = page.getByRole('tabpanel', { name: 'products', exact: true });
+    await expect(
+      productsPanel
+        .getByRole('columnheader', { name: /^id\b/ })
+        .getByRole('button', { name: 'id', exact: true }),
+    ).toBeVisible();
+    await expect(productsPanel.locator('thead th code')).toHaveCount(0);
+    const whereBox = await page.getByLabel('WHERE Expression').boundingBox();
+    const orderBox = await page.getByLabel('ORDER BY Expression').boundingBox();
+    expect(Math.abs(whereBox.y - orderBox.y)).toBeLessThan(2);
+    const executedSql = page.locator('.executed-query code');
+    await expect(executedSql).toContainText('SELECT * FROM "sales space"."products"');
+    for (const label of ['Edit', 'Duplicate', 'Delete']) {
+      const button = page
+        .getByRole('row')
+        .filter({ has: page.getByRole('cell', { name: '["a"]', exact: true }) })
+        .getByRole('button', { name: label, exact: true });
+      await expect(button).toHaveCSS('width', '24px');
+      await expect(button).toHaveAttribute('title', label);
+    }
     await page.getByLabel('WHERE Expression').fill('id > 1');
     await page.getByRole('button', { name: 'Apply', exact: true }).click();
     await expect(page.getByRole('cell', { name: '["a"]', exact: true })).toHaveCount(0);
     await expect(page.getByRole('cell', { name: '["b"]', exact: true })).toBeVisible();
+    await expect(executedSql).toContainText('id > 1');
+    await expect(executedSql).toContainText('Parameters: [101,0]');
     if (process.env.STUDIO_CAPTURE === 'true')
       await page.screenshot({ path: testInfo.outputPath('table-workspace.png') });
     await page.getByRole('button', { name: 'Visual Filters', exact: true }).click();
@@ -84,6 +109,7 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await visual.getByLabel('Value').fill('2');
     await visual.getByRole('button', { name: 'Apply Filters' }).click();
     await expect(page.getByRole('cell', { name: '["b"]', exact: true })).toBeVisible();
+    await expect(executedSql).toContainText('Parameters: ["2",101,0]');
     await page.getByRole('button', { name: '["b"]', exact: true }).click();
     await expect(page.getByRole('dialog', { name: 'Inspect tags' })).toBeVisible();
     await page
@@ -356,6 +382,8 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await sqlPreview.getByRole('button', { name: 'Close', exact: true }).click();
     await createTable.click();
     await page.getByRole('button', { name: 'shipments', exact: true }).click();
+    await expect(explorer.getByRole('heading', { name: 'Sequences', exact: true })).toBeVisible();
+    await expect(explorer.getByRole('button', { name: 'id_seq', exact: true })).toBeVisible();
     await page.getByRole('button', { name: '+ Insert' }).click();
     const editor = page.getByRole('dialog', { name: 'Insert Record' });
     const id = editor.getByRole('group', { name: 'id', exact: true });

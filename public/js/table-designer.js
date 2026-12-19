@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { element, legendLabel, showDialog } from './dom.js';
+import { element, iconAction, legendLabel, showDialog } from './dom.js';
 import { simpleType, typeControl } from './type-control.js';
 
 const defaultIdExpression = "nextval('id_seq')";
@@ -348,14 +348,6 @@ export async function designTable(schema, onCreated) {
     );
     showDialog(popup);
   }
-}
-
-function iconAction(icon, label, onclick, disabled = false) {
-  return element(
-    'button',
-    { type: 'button', title: label, 'aria-label': label, onclick, disabled },
-    element('span', { class: `fa-solid ${icon}`, 'aria-hidden': 'true' }),
-  );
 }
 
 function newColumn(name = '', type = simpleType()) {

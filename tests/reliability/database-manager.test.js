@@ -110,7 +110,7 @@ test('read-only startup serves existing tables and automatic checkpoints follow 
 });
 
 test(
-  'ownership lock is respected and forced termination recovers only committed writes',
+  'native DuckDB ownership guard is respected and forced termination recovers only committed writes',
   { timeout: 15000 },
   async (t) => {
     const config = await fixture(t);
@@ -118,7 +118,7 @@ test(
     import { DuckDBInstance } from '@duckdb/node-api';
     import { acquireFileOwnership } from './src/database/file-ownership.js';
     const release = await acquireFileOwnership(process.argv[1]);
-    const db = await DuckDBInstance.create(process.argv[1], { wal_autocheckpoint_entries: '0' });
+    const db = await DuckDBInstance.create(process.argv[1], { access_mode: 'READ_WRITE', wal_autocheckpoint_entries: '0' });
     const con = await db.connect();
     for (const stmt of ['CREATE TABLE recovery (i INTEGER)', 'CHECKPOINT', 'INSERT INTO recovery VALUES (7)',
       'BEGIN TRANSACTION', 'INSERT INTO recovery VALUES (8)']) {

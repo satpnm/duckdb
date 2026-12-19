@@ -34,7 +34,7 @@ Sessions last 12 hours and use an automatically generated key. HTTPS requests re
 | `QUERY_HISTORY_ENABLED`, `QUERY_HISTORY_LIMIT`, `QUERY_HISTORY_RETENTION_DAYS` | Enable per-user SQL history, cap stored entries, and expire them. SQL history may contain sensitive text. |
 | `IMPORT_DIRECTORY`, `EXPORT_DIRECTORY`, `MAX_UPLOAD_SIZE_MB`, `TEMP_FILE_RETENTION_HOURS` | Dedicated transfer staging directories, upload size, and expiry for tracked transfers and stale Studio staging files. |
 | `AUTO_BACKUP_ENABLED`, `BACKUP_DIRECTORY`, `BACKUP_INTERVAL_HOURS`, `BACKUP_RETENTION_DAYS`, `BACKUP_VERIFY_ENABLED` | Scheduled physical backups, destination, cadence, retention, and verification on creation. |
-| `APP_METADATA_DIRECTORY` | Persistent SQLite store for query history and saved queries. |
+| `APP_METADATA_DIRECTORY` | Separate persistent DuckDB metadata file for query history and saved queries. Use a separate directory for each running Studio instance. The first upgraded startup converts legacy metadata read-only. |
 | `LOG_LEVEL`, `LOG_DIRECTORY`, `LOG_RETENTION_DAYS`, `LOG_SQL_STATEMENTS` | Log verbosity, daily log destination, expiry, and explicit opt-in to record SQL statements in logs. |
 
 ## Restore from a backup

@@ -289,15 +289,14 @@ pre {
   overflow: auto;
   padding-bottom: 8px;
 }
-.objects details {
+.explorer-group {
   margin: 0 0 2px;
 }
-.objects summary {
-  cursor: pointer;
+.explorer-group-heading {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
   padding: 5px 8px;
-}
-.objects summary:hover {
-  background: var(--bar);
 }
 .objects .object {
   width: 100%;
@@ -317,37 +316,6 @@ pre {
 .objects .object::before {
   content: '▦';
   margin-right: 7px;
-  color: var(--muted);
-}
-.explorer-object {
-  display: flex;
-  align-items: stretch;
-}
-.explorer-expand {
-  width: 24px;
-  min-height: 30px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-.explorer-object .object {
-  padding-left: 5px;
-}
-.explorer-columns {
-  list-style: none;
-  margin: 0;
-  padding: 0 8px 4px 32px;
-}
-.explorer-columns li {
-  min-height: 26px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  overflow: hidden;
-  white-space: nowrap;
-}
-.explorer-columns code {
-  font-size: 11px;
   color: var(--muted);
 }
 .splitter {
@@ -629,20 +597,46 @@ dialog::backdrop {
   padding: 7px;
 }
 .filter-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 5px;
   padding: 6px 8px;
   border-bottom: 1px solid var(--line);
 }
 .filter-form label:not(.checkbox) {
   display: grid;
-  grid-template-columns: 65px minmax(0, 1fr);
+  grid-template-columns: max-content minmax(0, 1fr);
+  flex: 1 1 210px;
+  min-width: 0;
   align-items: center;
   color: var(--muted);
 }
 .filter-form input {
   font-family: 'Cascadia Code', Consolas, monospace;
+  width: 100%;
+  min-width: 0;
+}
+.executed-query {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+}
+.executed-query > span {
+  flex: none;
+}
+.executed-query > code {
+  flex: 1;
+  min-width: 0;
+  max-height: 80px;
+  white-space: pre;
+  overflow: auto;
+  color: var(--ink);
+  font-size: 12px;
 }
 .data-scroll {
   flex: 1;
@@ -902,8 +896,12 @@ dialog::backdrop {
 }
 .row-actions button {
   min-height: 24px;
-  padding: 0 6px;
+  width: 24px;
+  padding: 0;
   margin-right: 4px;
+}
+.row-actions button:last-child {
+  margin-right: 0;
 }
 .row-actions input[type='checkbox'] {
   margin-right: 6px;

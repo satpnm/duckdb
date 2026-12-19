@@ -47,7 +47,7 @@ export async function startServer(config = readConfig(), suppliedLogger) {
     await once(server, 'listening');
   } catch (error) {
     backups.stop();
-    library?.close();
+    await library?.close();
     await database.close(false);
     await logging.close();
     throw error;
@@ -79,7 +79,7 @@ export async function startServer(config = readConfig(), suppliedLogger) {
       } finally {
         clearTimeout(deadline);
         server.closeAllConnections();
-        library.close();
+        await library.close();
         await logging.close();
       }
     })();
