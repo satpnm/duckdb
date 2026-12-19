@@ -17,11 +17,12 @@ Align the process manager or container stop grace period with `SHUTDOWN_TIMEOUT_
 
 ## Configuration reference
 
+Sessions last 12 hours and use an automatically generated key. HTTPS requests receive Secure cookies and HTTPS security headers. A TLS-terminating proxy must overwrite `X-Forwarded-Proto` with the original scheme, as the provided Nginx example does. Users sign in again after a restart.
+
 | Variables | Purpose |
 | --- | --- |
 | `APP_NAME`, `NODE_ENV`, `HOST`, `PORT`, `ASSET_CDN_ORIGIN` | Application title, runtime mode, listen address, TCP port, and optional trusted HTTPS origin for Tailwind and Font Awesome assets. |
 | `AUTH_USERNAME`, `AUTH_PASSWORD` | Admin login credentials. The server hashes the configured password in memory on startup. |
-| `SESSION_MAX_AGE_HOURS`, `SESSION_SECURE_COOKIE` | Session lifetime and HTTPS-only cookie handling. The server generates its session key at startup. Users sign in again after a restart. |
 | `DUCKDB_PATH`, `DUCKDB_DEFAULT_SCHEMA` | Local database file and initial schema selection. Relative paths resolve against the process working directory. |
 | `DUCKDB_READ_ONLY`, `DUCKDB_CREATE_IF_MISSING` | Read-only opening mode and opt-in file creation. |
 | `DUCKDB_MEMORY_LIMIT`, `DUCKDB_THREADS`, `DUCKDB_TEMP_DIRECTORY`, `DUCKDB_MAX_TEMP_DIRECTORY_SIZE` | DuckDB memory, workers, spill path, and spill budget. Native and Node allocations add to the configured engine limit. |

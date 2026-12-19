@@ -36,8 +36,6 @@ const schema = z
     ),
     AUTH_USERNAME: z.string().min(1).default('admin'),
     AUTH_PASSWORD: z.string().min(1),
-    SESSION_MAX_AGE_HOURS: integer(12, 1, 168),
-    SESSION_SECURE_COOKIE: flag(true),
     DUCKDB_PATH: path('./data/database.duckdb'),
     DUCKDB_MEMORY_LIMIT: size('2GB'),
     DUCKDB_THREADS: integer(4, 1, 256),

@@ -17,6 +17,7 @@ import { registerAdmin } from './http/admin-routes.js';
 import { OperationError } from './services/transfers.js';
 import { DesignError } from './services/type-designer.js';
 import { fail, ok } from './http/respond.js';
+import { requestUsesHttps } from './http/request-security.js';
 
 const assets = fileURLToPath(new URL('../public/', import.meta.url));
 const fontAwesome = new URL('../node_modules/@fortawesome/fontawesome-free/', import.meta.url);
@@ -32,17 +33,19 @@ export function createApp({ database, auth, sessions, events, logger, library, t
   const app = express();
   const cdn = database.config.ASSET_CDN_ORIGIN;
   app.disable('x-powered-by');
-  app.use(
+  const securityHeaders = (secure) =>
     helmet({
-      strictTransportSecurity: database.config.SESSION_SECURE_COOKIE,
+      strictTransportSecurity: secure,
       contentSecurityPolicy: {
         directives: {
-          ...(database.config.SESSION_SECURE_COOKIE ? {} : { upgradeInsecureRequests: null }),
+          ...(secure ? {} : { upgradeInsecureRequests: null }),
           ...(cdn ? { styleSrc: ["'self'", "'unsafe-inline'", cdn], fontSrc: ["'self'", 'data:', cdn] } : {}),
         },
       },
-    }),
-  );
+    });
+  const httpHeaders = securityHeaders(false);
+  const httpsHeaders = securityHeaders(true);
+  app.use((req, res, next) => (requestUsesHttps(req) ? httpsHeaders : httpHeaders)(req, res, next));
   app.use((req, res, next) => {
     req.requestId = randomUUID();
     res.set('X-Request-ID', req.requestId);

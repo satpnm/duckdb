@@ -14,7 +14,6 @@ test(
     const dir = await mkdtemp(join(tmpdir(), 'duckdb-studio-operations-'));
     const config = readConfig({
       AUTH_PASSWORD: 'disposable operations password',
-      SESSION_SECURE_COOKIE: 'false',
       DUCKDB_CREATE_IF_MISSING: 'true',
       AUTO_CHECKPOINT_ENABLED: 'false',
       DUCKDB_PATH: join(dir, 'operations.duckdb'),

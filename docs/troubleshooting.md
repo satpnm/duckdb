@@ -4,7 +4,7 @@
 | --- | --- |
 | Startup reports a missing database | Check `DUCKDB_PATH` and the working directory. Enable `DUCKDB_CREATE_IF_MISSING` only for a new database. Preserve an existing WAL if startup reports one without the main file. |
 | Ownership lock or DuckDB lock conflict | Close other Studio processes and any external DuckDB owner for the file. Wait for the owner to stop cleanly and retry. |
-| Login starts successfully but the studio returns to sign-in | For local HTTP on loopback, check `SESSION_SECURE_COOKIE=false`. On an HTTPS deployment, verify the browser is visiting the HTTPS endpoint. |
+| Login starts successfully but the studio returns to sign-in | Verify the browser URL and, when using a TLS-terminating proxy, ensure it forwards the original scheme with `X-Forwarded-Proto`. |
 | SQL tab is busy or a query cannot start | Allow the operation to finish, cancel it, or close an idle tab to free its session. Queue and connection limits are set in the [deployment configuration](deployment.md#configuration-reference). |
 | An explicit transaction needs rollback | Use Rollback in its SQL tab. Close the tab to cancel active work and roll back when the session disconnects. |
 | Import or export reports file access denied | Give the service account access to its configured staging directories, keep them dedicated to transfers, and avoid symlinks to private files. Excel additionally needs an explicitly installed and loaded extension. |

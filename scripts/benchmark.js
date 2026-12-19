@@ -11,7 +11,6 @@ import { startServer } from '../src/server.js';
 const directory = await mkdtemp(join(tmpdir(), 'duckdb-studio-benchmark-'));
 const config = readConfig({
   AUTH_PASSWORD: 'disposable benchmark password',
-  SESSION_SECURE_COOKIE: 'false',
   DUCKDB_CREATE_IF_MISSING: 'true',
   AUTO_CHECKPOINT_ENABLED: 'false',
   DUCKDB_PATH: join(directory, 'bench.duckdb'),

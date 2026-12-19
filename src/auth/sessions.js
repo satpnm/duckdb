@@ -1,7 +1,9 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { hashPassword, verifyPassword } from './password.js';
+import { requestUsesHttps } from '../http/request-security.js';
 
 const cookie = 'studio_session';
+const sessionLifetimeMs = 12 * 60 * 60 * 1000;
 const token = () => randomBytes(32).toString('base64url');
 
 export class AuthSessions {
@@ -13,13 +15,6 @@ export class AuthSessions {
     this.config = config;
     this.passwordHash = passwordHash;
     this.onClose = onClose;
-    this.maxAge = config.SESSION_MAX_AGE_HOURS * 3600000;
-    this.cookieOptions = {
-      path: '/',
-      httpOnly: true,
-      sameSite: 'strict',
-      secure: config.SESSION_SECURE_COOKIE,
-    };
   }
 
   static async create(config, onClose = async () => {}) {
@@ -29,6 +24,15 @@ export class AuthSessions {
 
   #key(value) {
     return createHmac('sha256', this.#secret).update(value).digest('hex');
+  }
+
+  #cookieOptions(req) {
+    return {
+      path: '/',
+      httpOnly: true,
+      sameSite: 'strict',
+      secure: requestUsesHttps(req),
+    };
   }
 
   read(req) {
@@ -59,10 +63,10 @@ export class AuthSessions {
     await this.logout(req, res);
     const value = token();
     const id = this.#key(value);
-    const expiresAt = now + this.maxAge;
+    const expiresAt = now + sessionLifetimeMs;
     const session = { id, username: this.config.AUTH_USERNAME, csrf: token(), expiresAt };
     this.#sessions.set(id, session);
-    res.cookie(cookie, value, { ...this.cookieOptions, maxAge: this.maxAge });
+    res.cookie(cookie, value, { ...this.#cookieOptions(req), maxAge: sessionLifetimeMs });
     return { status: 200, session };
   }
 
@@ -76,7 +80,7 @@ export class AuthSessions {
 
   async logout(req, res) {
     const session = this.read(req);
-    res.clearCookie(cookie, this.cookieOptions);
+    res.clearCookie(cookie, this.#cookieOptions(req));
     if (session) await this.#remove(session.id);
   }
 

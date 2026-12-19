@@ -15,7 +15,6 @@ test(
     t.after(() => rm(directory, { recursive: true, force: true }));
     const config = readConfig({
       AUTH_PASSWORD: 'disposable HTTP fixture password',
-      SESSION_SECURE_COOKIE: 'false',
       DUCKDB_PATH: join(directory, 'integration.duckdb'),
       DUCKDB_TEMP_DIRECTORY: join(directory, 'temp'),
       DUCKDB_CREATE_IF_MISSING: 'true',
@@ -29,24 +28,38 @@ test(
     const runtime = await startServer({ ...config, PORT: 0 });
     t.after(() => runtime.stop());
     const base = `http://127.0.0.1:${runtime.server.address().port}/api/v1`;
-    const send = (path, method = 'GET', body, auth) =>
+    const send = (path, method = 'GET', body, auth, extraHeaders) =>
       fetch(base + path, {
         method,
         headers: {
           ...(body ? { 'Content-Type': 'application/json' } : {}),
           ...(auth ? { Cookie: auth.cookie, 'X-CSRF-Token': auth.csrf } : {}),
+          ...extraHeaders,
         },
         body: body ? JSON.stringify(body) : undefined,
       });
-    const login = async () => {
-      const response = await send('/auth/login', 'POST', {
-        username: 'admin',
-        password: config.AUTH_PASSWORD,
-      });
+    const login = async (https = false) => {
+      const response = await send(
+        '/auth/login',
+        'POST',
+        {
+          username: 'admin',
+          password: config.AUTH_PASSWORD,
+        },
+        undefined,
+        https ? { 'X-Forwarded-Proto': 'https' } : undefined,
+      );
       assert.equal(response.status, 200);
       const cookie = response.headers.getSetCookie().at(-1);
       assert.match(cookie, /HttpOnly/);
       assert.match(cookie, /SameSite=Strict/);
+      assert.match(cookie, /Max-Age=43200/);
+      assert.equal(/; Secure(?:;|$)/.test(cookie), https);
+      assert.equal(response.headers.has('Strict-Transport-Security'), https);
+      assert.equal(
+        response.headers.get('Content-Security-Policy').includes('upgrade-insecure-requests'),
+        https,
+      );
       return { cookie: cookie.split(';')[0], csrf: (await response.json()).data.csrf };
     };
 
@@ -55,6 +68,11 @@ test(
       assert.equal((await send('/events')).status, 401);
       const first = await login();
       const second = await login();
+      const secure = await login(true);
+      assert.equal(
+        (await send('/auth/logout', 'POST', {}, secure, { 'X-Forwarded-Proto': 'https' })).status,
+        200,
+      );
       assert.notEqual(first.cookie, second.cookie);
       assert.equal((await send('/query-sessions', 'POST', {}, { ...first, csrf: 'wrong' })).status, 403);
       const opened = await send('/query-sessions', 'POST', {}, first);

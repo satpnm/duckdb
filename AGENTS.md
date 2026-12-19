@@ -20,5 +20,6 @@ DuckDB Studio is a self-hosted, browser-based administration and SQL development
 - Use HTML, CSS, Tailwind CSS, Font Awesome, vanilla JavaScript ES modules, and Monaco. Use 36px default controls, square corners, thin scrollbars, and light, dark, and system themes. Render database values as text.
 - Ship working controls with real database operations and truthful state. Explain unsupported operations. Confirm destructive admin actions and keep sensitive values out of logs, browser storage, and version control.
 - Configure the admin login with `AUTH_USERNAME` and `AUTH_PASSWORD`. Derive the password hash and generate a cryptographically random, in-memory session key at startup.
+- Use an internal 12-hour session lifetime and automatically enable Secure cookies for HTTPS. Support the original scheme forwarded by a TLS-terminating proxy.
 - Permit unlimited successive login attempts without lockouts. Keep password verification concurrency bounded.
 - Run the checks that exist for changed areas and record the results. Mark a phase complete only with verification evidence. Treat examples in the brief and UI reference as illustrative data.
