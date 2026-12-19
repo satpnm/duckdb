@@ -139,7 +139,7 @@ export async function designTable(schema, onCreated) {
         return element(
           'div',
           { class: 'designer-column', role: 'group', 'aria-label': `Column ${index + 1}` },
-          element('span', { class: 'designer-row-number', 'aria-hidden': 'true' }, String(index + 1)),
+          element('span', { class: 'designer-row-number', 'aria-hidden': 'true' }, `${index + 1}.`),
           columnFields,
         );
       }),

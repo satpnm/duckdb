@@ -25,7 +25,7 @@ Keep panel scrolling local to the explorer, grid, editor, and results. Use keybo
 - Use compact grouped column options labeled NULL, PK, UQ, and ƒx, with visible selection states and descriptive accessible labels. Expand expression inputs only when requested.
 - Use square icon buttons with descriptive accessible labels and titles for column reordering, duplication, and removal. Keep numeric type parameters and scalar collection element selectors inline when space permits.
 - Reserve aligned Array Length and Element Type fields on every column row. Leave unavailable fields blank and disabled, with any additional type parameters shown beneath that row.
-- Use an unboxed column row with an aligned number gutter on the left. Keep expanded parameters and expressions aligned beneath the row's fields.
+- Use an unboxed column row with left-aligned numbers followed by periods in the left gutter. Keep expanded parameters and expressions aligned beneath the row's fields.
 - Place compact legend-style labels on input and select borders in the table designer. Keep the table name and If not exists option on a shared row.
 - Show generated CREATE TABLE SQL in a compact preview dialog opened by Preview SQL.
 - Use title case for interface labels and short headings, and medium font weight (500) for legend-style labels. Preserve the original casing of identifiers, SQL, and values.

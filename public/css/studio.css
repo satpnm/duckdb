@@ -794,7 +794,7 @@ dialog::backdrop {
 }
 .designer-row-number {
   display: grid;
-  place-items: center;
+  place-items: center start;
   height: var(--control);
   font-variant-numeric: tabular-nums;
   font-weight: 500;

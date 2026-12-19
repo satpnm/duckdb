@@ -120,7 +120,8 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     }
     const nameBox = await firstColumn.getByLabel('Column Name').boundingBox();
     const firstNumber = firstColumn.locator('.designer-row-number');
-    await expect(firstNumber).toHaveText('1');
+    await expect(firstNumber).toHaveText('1.');
+    await expect(firstNumber).toHaveCSS('justify-items', 'start');
     await expect(firstColumn).toHaveCSS('border-top-width', '0px');
     const numberBox = await firstNumber.boundingBox();
     expect(numberBox.x + numberBox.width).toBeLessThan(nameBox.x);
@@ -215,7 +216,7 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     );
     await designer.getByRole('button', { name: 'Add Column' }).click();
     const secondColumn = designer.getByRole('group', { name: 'Column 2' });
-    await expect(secondColumn.locator('.designer-row-number')).toHaveText('2');
+    await expect(secondColumn.locator('.designer-row-number')).toHaveText('2.');
     await secondColumn.getByLabel('Column Name').fill('dimensions');
     await secondColumn.getByLabel('Data Type').selectOption('list');
     await expect(secondColumn.getByLabel('Array Length')).toBeDisabled();
@@ -257,7 +258,7 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     }
     await secondColumn.getByRole('button', { name: 'Duplicate' }).click();
     const thirdColumn = designer.getByRole('group', { name: 'Column 3' });
-    await expect(thirdColumn.locator('.designer-row-number')).toHaveText('3');
+    await expect(thirdColumn.locator('.designer-row-number')).toHaveText('3.');
     await expect(thirdColumn.getByLabel('Array Length')).toHaveValue('2');
     await expect(thirdColumn.getByLabel('Element Type', { exact: true })).toHaveValue('INTEGER');
     await thirdColumn.getByLabel('Column Name').fill('temporary');
