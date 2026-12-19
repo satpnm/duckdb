@@ -6,7 +6,7 @@ Use local storage and give one Studio process exclusive control of the writable 
 
 Studio holds a sibling `.studio-lock.sqlite` file lock for the writable file's canonical path. Keep the lock file in place while Studio is running. The lock releases when the process exits. This adds coordination between Studio processes. The deployed database must also be protected from external writers, particularly on Windows where the tested driver allowed a second native client to open a file in one probe.
 
-Arbitrary SQL in the authenticated editor is an administrator capability. Run the process with filesystem permissions limited to its database and dedicated application paths. Keep external access and extension installation disabled unless the deployment requires them. With global external access disabled, Studio permits DuckDB to access specifically configured transfer staging directories. Use separate staging directories that contain only transfer files.
+Arbitrary SQL in the authenticated editor is an administrator capability. Studio uses DuckDB's native defaults for external file access and signed extensions, including automatic installation and loading of known extensions. SQL can access resources available to the operating-system account running Studio. Run the process with appropriate filesystem permissions and use separate staging directories that contain only transfer files.
 
 ## WAL, transactions, and checkpoints
 

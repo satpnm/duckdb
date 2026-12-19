@@ -15,7 +15,7 @@ DuckDB Studio is a self-hosted DuckDB workspace with a schema explorer, SQL tabs
 
 - Open a schema and table to browse filtered pages, inspect normalized DDL, check constraints, and expand nested cell values. Exact row counts run when requested. Use the table designer for fixed ARRAY, variable LIST, STRUCT, MAP, ENUM, UNION, custom type expressions, and ordinary DuckDB types.
 - Use independent Monaco tabs for SQL, explicit transactions, multi-statement results, formatting, explain plans, history, and saved queries. SQL settings, temporary objects, and active transactions belong to the tab connection. Statements are extracted by DuckDB.
-- Import CSV, TSV, JSON, NDJSON, or Parquet. Excel import requires an available, explicitly loaded DuckDB extension. Export table data to CSV, TSV, JSON, NDJSON, or Parquet.
+- Import CSV, TSV, JSON, NDJSON, or Parquet. Excel import uses the DuckDB Excel extension, which DuckDB can load when needed. Export table data to CSV, TSV, JSON, NDJSON, or Parquet.
 - Open Administration to view resource and checkpoint status. Physical backups require a quiescent database and closed SQL sessions. Preparing a restore creates a verified replacement file for a controlled restart.
 
 ## Verify

@@ -490,7 +490,7 @@ function openAdministration() {
         }),
     ],
     ['Checkpoints', () => adminDataPane('/checkpoint/history', 'Checkpoint history')],
-    ['Extensions', () => adminDataPane('/extensions', 'Extensions', { extensions: info?.extensionsEnabled })],
+    ['Extensions', () => adminDataPane('/extensions', 'Extensions', { extensions: true })],
     ['Active queries', () => adminDataPane('/query/active', 'Active queries')],
     ['Logs', logsPane],
   ].map(([title, pane]) =>

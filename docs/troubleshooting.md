@@ -7,7 +7,7 @@
 | Login starts successfully but the studio returns to sign-in | Verify the browser URL and, when using a TLS-terminating proxy, ensure it forwards the original scheme with `X-Forwarded-Proto`. |
 | SQL tab is busy or a query cannot start | Allow the operation to finish, cancel it, or close an idle tab to free its session. Queue and connection limits are set in the [deployment configuration](deployment.md#configuration-reference). |
 | An explicit transaction needs rollback | Use Rollback in its SQL tab. Close the tab to cancel active work and roll back when the session disconnects. |
-| Import or export reports file access denied | Give the service account access to its configured staging directories, keep them dedicated to transfers, and avoid symlinks to private files. Excel additionally needs an explicitly installed and loaded extension. |
+| Import or export reports file access denied | Give the service account access to the files and its configured staging directories, keep staging directories dedicated to transfers, and avoid symlinks to private files. Excel requires the DuckDB Excel extension to be available. |
 | Checkpoint or backup defers | Finish active operations and commit or roll back isolated transactions. Close SQL tabs before a physical backup. |
 | A large response stops at a row or byte limit | Narrow the SQL query or use native table export. The UI marks bounded results that reached a configured limit. |
 | Unable to edit or delete one row | Use a primary key or a non-null unique key. Refresh after a concurrent change before retrying an update. |

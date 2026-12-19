@@ -1,12 +1,13 @@
 import { z } from 'zod';
 import { qualifiedName } from '../database/identifiers.js';
-import { extensionCatalogSql } from '../database/database-manager.js';
 import { identifier } from './catalog-routes.js';
 import { OperationError } from '../services/transfers.js';
 import { logs, logPath, logTail } from '../services/logger.js';
 import { ok } from './respond.js';
 
 const extensionName = z.string().regex(/^[a-z][a-z0-9_]{0,63}$/i);
+const extensionCatalogSql = `SELECT extension_name AS name, loaded, installed, description,
+  extension_version AS version FROM duckdb_extensions() ORDER BY loaded DESC, installed DESC, name`;
 const runtimeSetting = z.discriminatedUnion('name', [
   z.object({ name: z.literal('threads'), value: z.number().int().min(1).max(256) }),
   z.object({
@@ -68,22 +69,10 @@ export function registerAdmin(api, database) {
     const table = qualifiedName(identifier.parse(req.params.schema), identifier.parse(req.params.name));
     ok(req, res, await lookup('SELECT * FROM pragma_storage_info($1) LIMIT 1000', [table]));
   });
-  api.get('/extensions', async (req, res) =>
-    ok(
-      req,
-      res,
-      config.DUCKDB_ENABLE_EXTERNAL_ACCESS ? await lookup(extensionCatalogSql) : database.startupExtensions,
-    ),
-  );
+  api.get('/extensions', async (req, res) => ok(req, res, await lookup(extensionCatalogSql)));
   for (const action of ['install', 'load']) {
     api.post(`/extensions/${action}`, async (req, res) => {
       const name = extensionName.parse(req.body?.name);
-      if (!config.DUCKDB_ALLOW_EXTENSION_INSTALLATION || !config.DUCKDB_ENABLE_EXTERNAL_ACCESS) {
-        throw new OperationError(
-          403,
-          'Enable extension administration and external access in server configuration to use this operation',
-        );
-      }
       try {
         await lookup(`${action.toUpperCase()} ${name}`);
       } catch (error) {

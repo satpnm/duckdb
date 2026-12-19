@@ -7,9 +7,6 @@ import { duckDBDialect } from './duckdb-dialect.js';
 import { acquireFileOwnership } from './file-ownership.js';
 import { QueryQueueError, QueryScheduler } from './query-scheduler.js';
 
-export const extensionCatalogSql = `SELECT extension_name AS name, loaded, installed, description,
-  extension_version AS version FROM duckdb_extensions() ORDER BY loaded DESC, installed DESC, name`;
-const extensionCatalog = new WeakMap();
 async function validateFile(config) {
   try {
     if (!(await stat(config.DUCKDB_PATH)).isFile())
@@ -67,10 +64,6 @@ export class DatabaseManager {
       memory_limit: config.DUCKDB_MEMORY_LIMIT,
       temp_directory: config.DUCKDB_TEMP_DIRECTORY,
       max_temp_directory_size: config.DUCKDB_MAX_TEMP_DIRECTORY_SIZE,
-      allow_unsigned_extensions: String(config.DUCKDB_ALLOW_UNSIGNED_EXTENSIONS),
-      allow_community_extensions: String(config.DUCKDB_ALLOW_EXTENSION_INSTALLATION),
-      autoinstall_known_extensions: 'false',
-      autoload_known_extensions: 'false',
       allow_persistent_secrets: 'false',
     };
     const releaseOwnership = config.DUCKDB_READ_ONLY
@@ -115,9 +108,6 @@ export class DatabaseManager {
       sessions: this.sessionConnections.size,
       readOnly: this.config.DUCKDB_READ_ONLY,
     };
-  }
-  get startupExtensions() {
-    return extensionCatalog.get(this.instance) ?? [];
   }
   async withConnection(operation, signal) {
     const lease = await this.acquire(signal);
@@ -294,28 +284,11 @@ export class DatabaseManager {
 }
 
 async function openNativeInstance(config, options) {
-  const directories = await stagingDirectories(config);
+  await stagingDirectories(config);
   const instance = await DuckDBInstance.create(config.DUCKDB_PATH, options);
   try {
     const connection = await instance.connect();
     try {
-      if (!config.DUCKDB_ENABLE_EXTERNAL_ACCESS) {
-        // The extension catalog inspects DuckDB's extension directory even when
-        // listing built-ins. Capture it before closing external access.
-        try {
-          const listed = await connection.run(extensionCatalogSql);
-          try {
-            extensionCatalog.set(instance, await listed.getRowObjectsJson());
-          } finally {
-            listed.closeSync();
-          }
-        } catch {
-          extensionCatalog.set(instance, []);
-        }
-        const values = directories.map((path) => "'" + path.replaceAll("'", "''") + "'");
-        (await connection.run(`SET allowed_directories = [${values.join(', ')}]`)).closeSync();
-        (await connection.run('SET enable_external_access = false')).closeSync();
-      }
       (
         await connection.run("SET allowed_configs = ['threads', 'memory_limit', 'max_temp_directory_size']")
       ).closeSync();
@@ -362,7 +335,6 @@ async function stagingDirectories(config) {
       'Import and export staging directories must be separate from the database, backup, log, temporary and metadata paths',
     );
   }
-  return canonical;
 }
 
 function contains(parent, child) {

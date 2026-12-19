@@ -136,12 +136,27 @@ test(
 
       const csv = join(directory, 'private.csv');
       await writeFile(csv, 'id\n42\n');
-      await assert.rejects(
-        sql`SELECT * FROM read_csv(${csv})`.execute(runtime.database.kysely),
-        /permission|access/i,
+      const { rows: fileRows } = await sql`SELECT id::INTEGER AS id FROM read_csv(${csv})`.execute(
+        runtime.database.kysely,
       );
+      assert.deepEqual(fileRows, [{ id: 42 }]);
+      const { rows: settings } = await sql`SELECT
+        current_setting('enable_external_access') AS external_access,
+        current_setting('allow_community_extensions') AS community_extensions,
+        current_setting('allow_unsigned_extensions') AS unsigned_extensions,
+        current_setting('autoinstall_known_extensions') AS auto_install,
+        current_setting('autoload_known_extensions') AS auto_load`.execute(runtime.database.kysely);
+      assert.deepEqual(settings, [
+        {
+          external_access: true,
+          community_extensions: true,
+          unsigned_extensions: false,
+          auto_install: true,
+          auto_load: true,
+        },
+      ]);
       await assert.rejects(
-        sql`SET enable_external_access = true`.execute(runtime.database.kysely),
+        sql`SET lock_configuration = false`.execute(runtime.database.kysely),
         /lock|cannot/i,
       );
     } finally {

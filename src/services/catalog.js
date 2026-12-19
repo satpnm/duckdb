@@ -24,9 +24,6 @@ export class Catalog {
       defaultSchema: this.database.config.DUCKDB_DEFAULT_SCHEMA,
       pageSize: this.database.config.DEFAULT_PAGE_SIZE,
       maxPageSize: this.database.config.MAX_PAGE_SIZE,
-      extensionsEnabled:
-        this.database.config.DUCKDB_ENABLE_EXTERNAL_ACCESS &&
-        this.database.config.DUCKDB_ALLOW_EXTENSION_INSTALLATION,
       ...this.database.status,
       checkpoint: this.database.checkpoints.status,
     };

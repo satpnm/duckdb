@@ -8,6 +8,7 @@
 - After automating the session key and removing the failed-login lockout, lint and all 19 automated tests passed. The HTTP integration tests confirm successful sign-in immediately after ten incorrect passwords and invalidation of previous sessions after restart.
 - After internalizing the session duration and protocol-sensitive cookie settings, lint, all 19 automated tests, and both browser workflows passed. The HTTP tests verify the 12-hour cookie lifetime and HTTP versus forwarded HTTPS cookie and security headers.
 - After removing CDN configuration, lint, all 19 automated tests, and both browser workflows passed. The workspace test blocks external network requests and verifies the locally served Tailwind stylesheet, Font Awesome stylesheets, and icon font.
+- After switching the managed database to DuckDB's native external-access and extension defaults, lint, all 19 automated tests, and both browser workflows passed. The HTTP integration test reads a file outside the staging directories and checks that external access, community extensions, automatic installation, and automatic loading are enabled, with unsigned extensions disabled.
 - The PM2 configuration passed Node's syntax check. The Compose example parsed as YAML and retains four named volumes with a 45-second stop grace period.
 
 | Acceptance workflow | Evidence |
@@ -39,4 +40,4 @@ The final Chrome run rendered one 100-row page from a two-million-row table in 2
 - Node.js 24.11.1 reports built-in SQLite as experimental. Studio uses it for the local ownership lock and query metadata. DuckDB remains the data engine.
 - Docker, Docker Compose, and Nginx binaries were unavailable on the Windows validation host. Their configuration examples need a deployment smoke test on a host with those runtimes.
 - External users connecting directly to the managed DuckDB file can bypass Studio's application ownership lock. Keep the database under one writable owner.
-- DuckDB 2.0.1 reported that `ALTER SCHEMA` is unsupported in a native probe. Temporary tables live in their SQL tab session. Use an approved, explicitly loaded extension for Excel sources.
+- DuckDB 2.0.1 reported that `ALTER SCHEMA` is unsupported in a native probe. Temporary tables live in their SQL tab session. Excel sources require the DuckDB Excel extension.

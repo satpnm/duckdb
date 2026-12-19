@@ -9,7 +9,7 @@ Update the table as work proceeds. Use Pending, In progress, Completed, Blocked,
 | 3. Browsing | Completed | Live catalog structure and DDL, server pages, raw and visual filters, sorting, and typed value inspection. The scale test renders 100 rows from a table containing two million rows. |
 | 4. Design and editing | Completed | Create and alter workflows, recursive types, nested value editors, and transactional record operations. Integration tests exercise exact numbers, fixed dimensions, nested NULLs, conflict checks, and rollback. |
 | 5. SQL development | Completed | Monaco, metadata completion, statement extraction, bounded results, transaction controls, native cancellation, execution plans, and persistent query library. The reliability and browser tests verify the core flows. |
-| 6. Operations | Completed | File import, rejection reports, filtered and selected export, physical backup, checksum verification, restore staging, and administration tools. Integration tests cover session-scoped files and native access restrictions. |
+| 6. Operations | Completed | File import, rejection reports, filtered and selected export, physical backup, checksum verification, restore staging, and administration tools. Integration tests cover session-scoped transfers and native external access. |
 | 7. Production hardening | Completed | Clean package install, asset build, security and dependency checks, automated and browser tests, large-data benchmarks, and deployment examples. Runtime and deployment validation limits are documented below. |
 
 ## Phase 1 compatibility and reliability gate
