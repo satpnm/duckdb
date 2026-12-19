@@ -11,6 +11,8 @@ playwright-report/
 /backups/
 /logs/
 /public/generated/
+tmp/
+output/
 *.duckdb
 *.duckdb.wal
 *.studio-lock.sqlite*
