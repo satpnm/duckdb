@@ -18,8 +18,7 @@
     "pretest:e2e": "npm run build",
     "test:reliability": "node --test tests/reliability/*.test.js",
     "test:performance": "node scripts/benchmark.js",
-    "lint": "prettier --check --single-quote --print-width 110 \"src/**/*.js\" \"public/js/**/*.js\" \"public/css/*.css\" public/index.html \"scripts/*.js\" \"tests/**/*.js\" playwright.config.js ecosystem.config.cjs package.json",
-    "generate-password-hash": "node scripts/password-hash.js"
+    "lint": "prettier --check --single-quote --print-width 110 \"src/**/*.js\" \"public/js/**/*.js\" \"public/css/*.css\" public/index.html \"scripts/*.js\" \"tests/**/*.js\" playwright.config.js ecosystem.config.cjs package.json"
   },
   "dependencies": {
     "@duckdb/node-api": "2.0.1-r.1",

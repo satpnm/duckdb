@@ -4,6 +4,7 @@
 
 - `npm ci`, `npm run lint`, and `npm run build` passed with the pinned dependencies. The asset build checks that the Monaco bundle uses the patched DOMPurify package.
 - `npm test` passed 19 unit, integration, and reliability tests. `npm run test:e2e` passed two Chrome workflows against disposable databases. `npm audit --omit=dev` reported zero known advisories at verification time.
+- After simplifying the login configuration to require `AUTH_PASSWORD`, lint and all 19 automated tests passed again, including authentication and missing-password validation.
 - The PM2 configuration passed Node's syntax check. The Compose example parsed as YAML and retains four named volumes with a 45-second stop grace period.
 
 | Acceptance workflow | Evidence |

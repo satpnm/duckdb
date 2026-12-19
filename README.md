@@ -6,7 +6,7 @@ DuckDB Studio is a self-hosted DuckDB workspace with a schema explorer, SQL tabs
 
 1. Run `npm ci` and `npm run build`.
 2. Copy [.env.example](.env.example) to `.env`. Set `DUCKDB_PATH` to an existing local DuckDB file. For a fresh database, set `DUCKDB_CREATE_IF_MISSING=true` explicitly.
-3. Set `AUTH_PASSWORD_HASH` to the output of `npm run --silent generate-password-hash`, with the password supplied through standard input. Set `SESSION_SECRET` to a random value of at least 32 characters. For example, generate it with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
+3. Set `AUTH_PASSWORD` to your desired login password. Set `SESSION_SECRET` to a random value of at least 32 characters. For example, generate it with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
 4. For HTTP development over loopback, set `SESSION_SECURE_COOKIE=false`. Use `true` on HTTPS deployments.
 5. Run `npm start` and open [DuckDB Studio locally](http://127.0.0.1:8080). Sign in with the username and password configured above.
 

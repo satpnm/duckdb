@@ -20,7 +20,7 @@ Align the process manager or container stop grace period with `SHUTDOWN_TIMEOUT_
 | Variables | Purpose |
 | --- | --- |
 | `APP_NAME`, `NODE_ENV`, `HOST`, `PORT`, `ASSET_CDN_ORIGIN` | Application title, runtime mode, listen address, TCP port, and optional trusted HTTPS origin for Tailwind and Font Awesome assets. |
-| `AUTH_USERNAME`, `AUTH_PASSWORD_HASH`, `AUTH_PASSWORD` | Admin credentials. Prefer the generated scrypt hash. The plaintext fallback is hashed on startup. |
+| `AUTH_USERNAME`, `AUTH_PASSWORD` | Admin login credentials. The server hashes the configured password in memory on startup. |
 | `SESSION_SECRET`, `SESSION_MAX_AGE_HOURS`, `SESSION_SECURE_COOKIE` | Cookie token hashing key, session lifetime, and HTTPS-only cookie handling. Changing the secret invalidates sessions. |
 | `LOGIN_MAX_ATTEMPTS`, `LOGIN_LOCKOUT_MINUTES` | Failed sign-in allowance per direct peer and lockout duration. |
 | `DUCKDB_PATH`, `DUCKDB_DEFAULT_SCHEMA` | Local database file and initial schema selection. Relative paths resolve against the process working directory. |

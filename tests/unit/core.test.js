@@ -12,6 +12,8 @@ test('environment validation rejects inconsistent limits, weak session keys, and
     AUTH_PASSWORD: 'unit test password',
     SESSION_SECRET: 'unit test session secret fixture value',
   };
+  assert.throws(() => readConfig({ ...credentials, AUTH_PASSWORD: undefined }), /AUTH_PASSWORD/);
+  assert.throws(() => readConfig({ ...credentials, AUTH_PASSWORD: '' }), /AUTH_PASSWORD/);
   assert.throws(() => readConfig({ ...credentials, SESSION_SECRET: 'short' }), /SESSION_SECRET/);
   assert.throws(
     () => readConfig({ ...credentials, DEFAULT_PAGE_SIZE: '200', MAX_PAGE_SIZE: '100' }),

@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { hashPassword, validPasswordHash, verifyPassword } from './password.js';
+import { hashPassword, verifyPassword } from './password.js';
 
 const cookie = 'studio_session';
 const token = () => randomBytes(32).toString('base64url');
@@ -24,9 +24,7 @@ export class AuthSessions {
   }
 
   static async create(config, onClose = async () => {}) {
-    const passwordHash = config.AUTH_PASSWORD_HASH ?? (await hashPassword(config.AUTH_PASSWORD));
-    if (!validPasswordHash(passwordHash))
-      throw new Error('AUTH_PASSWORD_HASH must be a DuckDB Studio scrypt hash');
+    const passwordHash = await hashPassword(config.AUTH_PASSWORD);
     return new AuthSessions(config, passwordHash, onClose);
   }
 

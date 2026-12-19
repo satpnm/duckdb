@@ -17,10 +17,6 @@ const path = (value) =>
     .min(1)
     .default(value)
     .transform((value) => resolve(value));
-const optionalSecret = z.preprocess(
-  (value) => (value === '' ? undefined : value),
-  z.string().min(1).optional(),
-);
 const schema = z
   .object({
     APP_NAME: z.string().min(1).default('DuckDB Studio'),
@@ -39,8 +35,7 @@ const schema = z
         .optional(),
     ),
     AUTH_USERNAME: z.string().min(1).default('admin'),
-    AUTH_PASSWORD: optionalSecret,
-    AUTH_PASSWORD_HASH: optionalSecret,
+    AUTH_PASSWORD: z.string().min(1),
     SESSION_SECRET: z.string().min(32),
     SESSION_MAX_AGE_HOURS: integer(12, 1, 168),
     SESSION_SECURE_COOKIE: flag(true),
@@ -96,13 +91,6 @@ const schema = z
     LOG_SQL_STATEMENTS: flag(false),
   })
   .superRefine((config, ctx) => {
-    if (!config.AUTH_PASSWORD_HASH && !config.AUTH_PASSWORD) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['AUTH_PASSWORD_HASH'],
-        message: 'Configure a password hash or explicit password',
-      });
-    }
     if (config.DEFAULT_PAGE_SIZE > config.MAX_PAGE_SIZE) {
       ctx.addIssue({ code: 'custom', path: ['DEFAULT_PAGE_SIZE'], message: 'Must be at most MAX_PAGE_SIZE' });
     }
