@@ -36,12 +36,6 @@
     <main id="studio" class="studio" hidden>
       <header class="titlebar">
         <span class="brand-mark" role="img" aria-label="DuckDB Studio">D</span>
-        <span class="spacer"></span>
-        <button id="preferences" class="title-button" aria-label="Settings" title="Settings">
-          <span aria-hidden="true" class="fa-solid fa-gear"></span>
-        </button>
-      </header>
-      <div class="global-toolbar">
         <button
           id="toggle-explorer"
           class="icon-button"
@@ -63,7 +57,10 @@
         <button id="administration" type="button">Administration</button>
         <span class="spacer"></span>
         <span id="account"></span><button id="logout" type="button">Sign Out</button>
-      </div>
+        <button id="preferences" class="title-button" aria-label="Settings" title="Settings">
+          <span aria-hidden="true" class="fa-solid fa-gear"></span>
+        </button>
+      </header>
       <div id="workspace" class="workspace">
         <aside id="explorer" aria-label="Database Explorer">
           <div class="explorer-heading">

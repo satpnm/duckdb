@@ -52,11 +52,15 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await page.getByRole('button', { name: 'Sign In' }).click();
     await expect(page.locator('#ready-status')).toHaveText('Ready');
     const titlebar = page.locator('.titlebar');
-    await expect(titlebar).toHaveText('D');
     await expect(titlebar.getByRole('img', { name: 'DuckDB Studio' })).toBeVisible();
     await expect(titlebar.getByRole('button', { name: 'Settings' })).toBeVisible();
+    await expect(titlebar.getByLabel('Schema', { exact: true })).toBeVisible();
+    await expect(titlebar.getByRole('button', { name: '+ SQL Query' })).toBeVisible();
+    await expect(titlebar.getByRole('button', { name: 'Sign Out' })).toBeVisible();
+    await expect(titlebar).toHaveCSS('height', '44px');
     await expect(titlebar).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await expect(titlebar).toHaveCSS('border-bottom-width', '1px');
+    await expect(page.locator('#studio > .global-toolbar')).toHaveCount(0);
     await page.getByRole('button', { name: '+ Schema' }).click();
     await page.getByLabel('Schema Name').fill('sales space');
     await expect(page.getByText('CREATE SCHEMA "sales space"')).toBeVisible();

@@ -180,7 +180,7 @@ pre {
   display: grid;
   height: 100dvh;
   overflow: hidden;
-  grid-template-rows: 44px auto minmax(0, 1fr) 30px;
+  grid-template-rows: auto minmax(0, 1fr) 30px;
 }
 .titlebar,
 .statusbar {
@@ -191,6 +191,10 @@ pre {
   padding: 0 10px;
 }
 .titlebar {
+  flex-wrap: wrap;
+  gap: 7px;
+  min-height: 44px;
+  padding: 5px 9px;
   color: var(--ink);
   background: var(--surface);
   border-bottom: 1px solid var(--line);
@@ -222,16 +226,7 @@ pre {
 #checkpoint-status {
   color: var(--shell-green);
 }
-.global-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 7px;
-  min-height: 43px;
-  padding: 5px 9px;
-  border-bottom: 1px solid var(--line);
-}
-.global-toolbar label,
+.titlebar label,
 #account {
   color: var(--muted);
 }
@@ -985,11 +980,11 @@ button.danger {
   .statusbar {
     gap: 8px;
   }
-  .global-toolbar .spacer,
+  .titlebar .spacer,
   #account {
     display: none;
   }
-  .global-toolbar select {
+  .titlebar select {
     max-width: 130px;
   }
 }
