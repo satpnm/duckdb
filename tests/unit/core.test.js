@@ -7,14 +7,12 @@ import { ResultCache } from '../../src/database/result-cache.js';
 import { sqlStatementSpans } from '../../public/js/sql-statements.js';
 import { hashPassword, verifyPassword } from '../../src/auth/password.js';
 
-test('environment validation rejects inconsistent limits, weak session keys, and invalid CDN origins', () => {
+test('environment validation rejects inconsistent limits, missing passwords, and invalid CDN origins', () => {
   const credentials = {
     AUTH_PASSWORD: 'unit test password',
-    SESSION_SECRET: 'unit test session secret fixture value',
   };
   assert.throws(() => readConfig({ ...credentials, AUTH_PASSWORD: undefined }), /AUTH_PASSWORD/);
   assert.throws(() => readConfig({ ...credentials, AUTH_PASSWORD: '' }), /AUTH_PASSWORD/);
-  assert.throws(() => readConfig({ ...credentials, SESSION_SECRET: 'short' }), /SESSION_SECRET/);
   assert.throws(
     () => readConfig({ ...credentials, DEFAULT_PAGE_SIZE: '200', MAX_PAGE_SIZE: '100' }),
     /DEFAULT_PAGE_SIZE/,

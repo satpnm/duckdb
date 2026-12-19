@@ -17,7 +17,6 @@ test('design and edit nested values through exact, safely keyed transactional mu
   t.after(() => rm(directory, { recursive: true, force: true }));
   const config = readConfig({
     AUTH_PASSWORD: 'disposable fixture password',
-    SESSION_SECRET: 'disposable fixture session secret',
     DUCKDB_PATH: join(directory, 'designer.duckdb'),
     DUCKDB_TEMP_DIRECTORY: join(directory, 'temp'),
     DUCKDB_CREATE_IF_MISSING: 'true',

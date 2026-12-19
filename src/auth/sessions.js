@@ -6,7 +6,7 @@ const token = () => randomBytes(32).toString('base64url');
 
 export class AuthSessions {
   #sessions = new Map();
-  #attempts = new Map();
+  #secret = randomBytes(32);
   #pending = 0;
 
   constructor(config, passwordHash, onClose) {
@@ -14,7 +14,6 @@ export class AuthSessions {
     this.passwordHash = passwordHash;
     this.onClose = onClose;
     this.maxAge = config.SESSION_MAX_AGE_HOURS * 3600000;
-    this.window = config.LOGIN_LOCKOUT_MINUTES * 60000;
     this.cookieOptions = {
       path: '/',
       httpOnly: true,
@@ -29,7 +28,7 @@ export class AuthSessions {
   }
 
   #key(value) {
-    return createHmac('sha256', this.config.SESSION_SECRET).update(value).digest('hex');
+    return createHmac('sha256', this.#secret).update(value).digest('hex');
   }
 
   read(req) {
@@ -45,17 +44,7 @@ export class AuthSessions {
 
   async login(req, res, credentials) {
     const now = Date.now();
-    this.#pruneAttempts(now);
-    const ip = req.ip ?? req.socket.remoteAddress ?? 'unknown';
-    const current = this.#attempts.get(ip);
-    if (
-      (current?.count ?? 0) >= this.config.LOGIN_MAX_ATTEMPTS ||
-      this.#pending >= 4 ||
-      (this.#attempts.size >= 2048 && !current)
-    ) {
-      return { status: 429, retryAfter: Math.ceil((current ? current.resetAt - now : this.window) / 1000) };
-    }
-    this.#attempts.set(ip, { count: (current?.count ?? 0) + 1, resetAt: now + this.window });
+    if (this.#pending >= 4) return { status: 429, retryAfter: 1 };
     this.#pending++;
     let verified;
     try {
@@ -65,7 +54,6 @@ export class AuthSessions {
     }
     if (!verified || this.#key(credentials.username) !== this.#key(this.config.AUTH_USERNAME))
       return { status: 401 };
-    this.#attempts.delete(ip);
     if (this.#sessions.size >= 256) await this.sweep();
     if (this.#sessions.size >= 256) return { status: 503 };
     await this.logout(req, res);
@@ -94,7 +82,6 @@ export class AuthSessions {
 
   async sweep() {
     const now = Date.now();
-    this.#pruneAttempts(now);
     await Promise.all(
       [...this.#sessions.values()]
         .filter((session) => session.expiresAt <= now)
@@ -104,11 +91,5 @@ export class AuthSessions {
 
   async #remove(id) {
     if (this.#sessions.delete(id)) await this.onClose(id);
-  }
-
-  #pruneAttempts(now) {
-    for (const [ip, attempt] of this.#attempts) {
-      if (attempt.resetAt <= now) this.#attempts.delete(ip);
-    }
   }
 }

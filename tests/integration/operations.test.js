@@ -14,7 +14,6 @@ test(
     const dir = await mkdtemp(join(tmpdir(), 'duckdb-studio-operations-'));
     const config = readConfig({
       AUTH_PASSWORD: 'disposable operations password',
-      SESSION_SECRET: 'disposable operations session secret',
       SESSION_SECURE_COOKIE: 'false',
       DUCKDB_CREATE_IF_MISSING: 'true',
       AUTO_CHECKPOINT_ENABLED: 'false',
@@ -216,6 +215,7 @@ test(
       );
       await runtime.stop();
       runtime = await startServer({ ...config, PORT: 0 });
+      assert.equal((await send('/auth/session')).status, 401);
       credentials = await login();
       assert.equal((await json(await send('/saved-queries')))[0].name, 'Count incoming');
       assert.equal((await json(await send('/query/history')))[0].sql, 'SELECT count(*) FROM incoming');

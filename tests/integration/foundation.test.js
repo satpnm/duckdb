@@ -15,7 +15,6 @@ test(
     t.after(() => rm(directory, { recursive: true, force: true }));
     const config = readConfig({
       AUTH_PASSWORD: 'disposable HTTP fixture password',
-      SESSION_SECRET: 'disposable HTTP fixture session secret',
       SESSION_SECURE_COOKIE: 'false',
       DUCKDB_PATH: join(directory, 'integration.duckdb'),
       DUCKDB_TEMP_DIRECTORY: join(directory, 'temp'),
@@ -24,7 +23,6 @@ test(
       IMPORT_DIRECTORY: join(directory, 'imports'),
       EXPORT_DIRECTORY: join(directory, 'exports'),
       BACKUP_DIRECTORY: join(directory, 'backups'),
-      LOGIN_MAX_ATTEMPTS: '3',
       LOG_LEVEL: 'silent',
       AUTO_CHECKPOINT_ENABLED: 'false',
     });
@@ -107,7 +105,7 @@ test(
       assert.equal((await send('/auth/logout', 'POST', {}, second)).status, 200);
       assert.equal((await send('/auth/session', 'GET', undefined, second)).status, 401);
 
-      for (let index = 0; index < config.LOGIN_MAX_ATTEMPTS; index++) {
+      for (let index = 0; index < 10; index++) {
         assert.equal(
           (await send('/auth/login', 'POST', { username: 'admin', password: 'wrong' })).status,
           401,
@@ -115,7 +113,7 @@ test(
       }
       assert.equal(
         (await send('/auth/login', 'POST', { username: 'admin', password: config.AUTH_PASSWORD })).status,
-        429,
+        200,
       );
 
       const csv = join(directory, 'private.csv');

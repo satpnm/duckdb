@@ -17,7 +17,6 @@ async function fixture(t, extra = {}) {
   t.after(() => rm(directory, { recursive: true, force: true }));
   return readConfig({
     AUTH_PASSWORD: 'disposable fixture password',
-    SESSION_SECRET: 'disposable fixture session secret',
     DUCKDB_PATH: join(directory, 'working file.duckdb'),
     DUCKDB_TEMP_DIRECTORY: join(directory, 'temporary files'),
     DUCKDB_CREATE_IF_MISSING: 'true',

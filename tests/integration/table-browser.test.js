@@ -14,7 +14,6 @@ test('catalog and table browser preserve quoted identities, typed values, page b
   t.after(() => rm(directory, { recursive: true, force: true }));
   const config = readConfig({
     AUTH_PASSWORD: 'disposable fixture password',
-    SESSION_SECRET: 'disposable fixture session secret',
     DUCKDB_PATH: join(directory, 'catalog.duckdb'),
     DUCKDB_TEMP_DIRECTORY: join(directory, 'temp'),
     DUCKDB_CREATE_IF_MISSING: 'true',

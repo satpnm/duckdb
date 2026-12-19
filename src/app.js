@@ -81,7 +81,7 @@ export function createApp({ database, auth, sessions, events, logger, library, t
     if (result.status === 200) return ok(req, res, sessionInfo(result.session));
     if (result.status === 429) {
       res.set('Retry-After', String(result.retryAfter));
-      return fail(res, 429, 'LOGIN_LIMIT', 'Too many login attempts. Try again later.');
+      return fail(res, 429, 'LOGIN_BUSY', 'Login is busy. Try again in a moment.');
     }
     if (result.status === 503) return fail(res, 503, 'SESSION_LIMIT', 'Session capacity reached');
     return fail(res, 401, 'INVALID_CREDENTIALS', 'Invalid username or password');

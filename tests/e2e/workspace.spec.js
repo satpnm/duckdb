@@ -12,7 +12,6 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
   const directory = await mkdtemp(join(tmpdir(), 'duckdb-studio-playwright-'));
   const config = readConfig({
     AUTH_PASSWORD: 'disposable browser fixture password',
-    SESSION_SECRET: 'disposable browser fixture session secret',
     SESSION_SECURE_COOKIE: 'false',
     DUCKDB_PATH: join(directory, 'browser.duckdb'),
     DUCKDB_TEMP_DIRECTORY: join(directory, 'tmp'),
@@ -166,7 +165,6 @@ test('browser renders bounded pages on a two-million-row fixture', async ({ page
   const directory = await mkdtemp(join(tmpdir(), 'duckdb-studio-browser-scale-'));
   const config = readConfig({
     AUTH_PASSWORD: 'disposable browser scale password',
-    SESSION_SECRET: 'disposable browser scale session secret',
     SESSION_SECURE_COOKIE: 'false',
     DUCKDB_CREATE_IF_MISSING: 'true',
     AUTO_CHECKPOINT_ENABLED: 'false',

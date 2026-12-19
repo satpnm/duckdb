@@ -13,7 +13,7 @@ For CDN delivery, publish the generated Tailwind stylesheet at `/generated/utili
 | Docker Compose | Populate `.env` and run `docker compose up -d --build`. Compose uses named volumes, runs as the container's `node` account, and publishes the port on the host's loopback interface. Do not scale this service against one writable database. |
 | Nginx | Adapt `deploy/nginx.conf` to your hostname and certificate. Publish the HTTPS endpoint and keep the upstream private. The example allows the default upload size, streams request bodies, and disables buffering for SSE. |
 
-Align the process manager or container stop grace period with `SHUTDOWN_TIMEOUT_SECONDS`. If the proxy is on another host or container, route it over a private network and configure the upstream address accordingly. The built-in login throttle uses the direct peer address. With a single reverse proxy, supplement it with client-based abuse controls at the proxy if needed.
+Align the process manager or container stop grace period with `SHUTDOWN_TIMEOUT_SECONDS`. If the proxy is on another host or container, route it over a private network and configure the upstream address accordingly. Failed login attempts have no cumulative limit or lockout. The server permits up to four concurrent password checks.
 
 ## Configuration reference
 
@@ -21,8 +21,7 @@ Align the process manager or container stop grace period with `SHUTDOWN_TIMEOUT_
 | --- | --- |
 | `APP_NAME`, `NODE_ENV`, `HOST`, `PORT`, `ASSET_CDN_ORIGIN` | Application title, runtime mode, listen address, TCP port, and optional trusted HTTPS origin for Tailwind and Font Awesome assets. |
 | `AUTH_USERNAME`, `AUTH_PASSWORD` | Admin login credentials. The server hashes the configured password in memory on startup. |
-| `SESSION_SECRET`, `SESSION_MAX_AGE_HOURS`, `SESSION_SECURE_COOKIE` | Cookie token hashing key, session lifetime, and HTTPS-only cookie handling. Changing the secret invalidates sessions. |
-| `LOGIN_MAX_ATTEMPTS`, `LOGIN_LOCKOUT_MINUTES` | Failed sign-in allowance per direct peer and lockout duration. |
+| `SESSION_MAX_AGE_HOURS`, `SESSION_SECURE_COOKIE` | Session lifetime and HTTPS-only cookie handling. The server generates its session key at startup. Users sign in again after a restart. |
 | `DUCKDB_PATH`, `DUCKDB_DEFAULT_SCHEMA` | Local database file and initial schema selection. Relative paths resolve against the process working directory. |
 | `DUCKDB_READ_ONLY`, `DUCKDB_CREATE_IF_MISSING` | Read-only opening mode and opt-in file creation. |
 | `DUCKDB_MEMORY_LIMIT`, `DUCKDB_THREADS`, `DUCKDB_TEMP_DIRECTORY`, `DUCKDB_MAX_TEMP_DIRECTORY_SIZE` | DuckDB memory, workers, spill path, and spill budget. Native and Node allocations add to the configured engine limit. |
