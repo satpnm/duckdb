@@ -15,6 +15,7 @@
 - After adding legend-style input labels and compacting the table options, lint and both browser workflows passed. The workspace scenario verifies that the labels align with the control borders and the table name and If not exists checkbox share a row.
 - After standardizing interface labels and short headings in title case, lint and both browser workflows passed. The workspace scenario verifies 500-weight legend labels and the updated accessible control names.
 - After moving the Create Table SQL preview to a dialog, lint and both browser workflows passed. The workspace scenario verifies the absence of an inline preview, generated SQL in the compact dialog, both dismissal controls, and renewed validation after editing a column.
+- After reserving Array Length and Element Type on all column rows, lint and both browser workflows passed. The workspace scenario verifies identical field positions and widths, empty disabled slots for scalar and DECIMAL types, correct ARRAY and LIST controls, and editable nested collection types.
 - The PM2 configuration passed Node's syntax check. The Compose example parsed as YAML and retains four named volumes with a 45-second stop grace period.
 
 | Acceptance workflow | Evidence |

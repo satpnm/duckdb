@@ -114,6 +114,10 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await page.getByRole('button', { name: 'Create Table', exact: true }).click();
     const designer = page.getByRole('dialog', { name: 'Create Table' });
     const firstColumn = designer.getByRole('group', { name: 'Column 1' });
+    for (const label of ['Array Length', 'Element Type']) {
+      await expect(firstColumn.getByLabel(label, { exact: true })).toBeDisabled();
+      await expect(firstColumn.getByLabel(label, { exact: true })).toHaveValue('');
+    }
     const nameBox = await firstColumn.getByLabel('Column Name').boundingBox();
     const modalBox = await designer.boundingBox();
     expect(modalBox.width).toBeGreaterThan(1230);
@@ -136,6 +140,8 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     }
     for (const control of [
       firstColumn.getByLabel('Data Type'),
+      firstColumn.getByLabel('Array Length'),
+      firstColumn.getByLabel('Element Type', { exact: true }),
       firstColumn.getByLabel('Nullable'),
       firstColumn.getByLabel('Primary Key'),
       firstColumn.getByLabel('Unique'),
@@ -203,7 +209,21 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
     await designer.getByRole('button', { name: 'Add Column' }).click();
     const secondColumn = designer.getByRole('group', { name: 'Column 2' });
     await secondColumn.getByLabel('Column Name').fill('dimensions');
+    await secondColumn.getByLabel('Data Type').selectOption('list');
+    await expect(secondColumn.getByLabel('Array Length')).toBeDisabled();
+    await expect(secondColumn.getByLabel('Array Length')).toHaveValue('');
+    await expect(secondColumn.getByLabel('Element Type', { exact: true })).toBeEnabled();
+    await secondColumn.getByLabel('Element Type', { exact: true }).selectOption('array');
+    await expect(secondColumn.getByLabel('Array Length').last()).toBeEnabled();
+    await expect(secondColumn.getByLabel('Element Type', { exact: true }).last()).toHaveValue('VARCHAR');
+    await secondColumn.getByLabel('Data Type').selectOption('decimal');
+    await expect(secondColumn.getByLabel('Array Length')).toBeDisabled();
+    await expect(secondColumn.getByLabel('Element Type', { exact: true })).toBeDisabled();
+    await expect(secondColumn.getByLabel('Precision')).toBeVisible();
+    await expect(secondColumn.getByLabel('Scale')).toBeVisible();
     await secondColumn.getByLabel('Data Type').selectOption('array');
+    await expect(secondColumn.getByLabel('Array Length')).toBeEnabled();
+    await expect(secondColumn.getByLabel('Element Type', { exact: true })).toBeEnabled();
     await secondColumn.getByLabel('Array Length').fill('2');
     await secondColumn.getByLabel('Element Type', { exact: true }).selectOption('INTEGER');
     for (const label of ['Array Length', 'Element Type']) {
@@ -221,6 +241,12 @@ test('sign in, manage a schema, use independent tabs, filter a table and switch 
       expect(Math.abs(box.y - arrayNameBox.y)).toBeLessThan(2);
     }
     expect((await secondColumn.getByLabel('Array Length').boundingBox()).width).toBeLessThan(100);
+    for (const label of ['Column Name', 'Data Type', 'Array Length', 'Element Type']) {
+      const firstBox = await firstColumn.getByLabel(label, { exact: true }).boundingBox();
+      const secondBox = await secondColumn.getByLabel(label, { exact: true }).boundingBox();
+      expect(Math.abs(firstBox.x - secondBox.x)).toBeLessThan(2);
+      expect(Math.abs(firstBox.width - secondBox.width)).toBeLessThan(2);
+    }
     await secondColumn.getByRole('button', { name: 'Duplicate' }).click();
     const thirdColumn = designer.getByRole('group', { name: 'Column 3' });
     await expect(thirdColumn.getByLabel('Array Length')).toHaveValue('2');

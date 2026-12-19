@@ -765,9 +765,14 @@ dialog::backdrop {
   width: 100%;
   min-width: 0;
 }
+.table-designer .legend-label > :is(input, select):disabled {
+  background: var(--panel);
+  color: var(--muted);
+}
 .designer-columns,
 .designer-column,
 .type-control,
+.type-details,
 .type-fields,
 .type-child {
   display: grid;
@@ -798,16 +803,23 @@ dialog::backdrop {
 .designer-column > .type-control > .type-selector {
   flex: 1 1 160px;
 }
-.designer-column > .type-control > :not(.type-selector) {
+.designer-column > .type-control > .type-details,
+.designer-column > .type-control > .element-type-slot > .type-control > .type-details {
   order: 1;
   flex: 1 0 100%;
   min-width: 0;
 }
-.designer-column > .type-control > label:has(> input[type='number']),
-.designer-column > .type-control > .type-inline,
-.designer-column > .type-control > div.type-child:has(> .type-control > .type-selector:only-child) {
-  order: 0;
-  flex: 0 1 auto;
+.designer-column > .type-control > .array-length-slot {
+  flex: 0 0 86px;
+}
+.designer-column > .type-control > div.element-type-slot,
+.designer-column > .type-control > div.element-type-slot > .type-control {
+  display: contents;
+}
+.designer-column > .type-control > label.element-type-slot,
+.designer-column > .type-control > .element-type-slot > .type-control > .type-selector {
+  flex: 0 0 160px;
+  max-width: 100%;
 }
 .designer-column .type-control label:has(> input[type='number']) {
   width: 86px;
@@ -815,10 +827,10 @@ dialog::backdrop {
 .designer-column .type-inline input[type='number'] {
   width: 100%;
 }
-.designer-column :is(.type-control, .type-fields, .type-child, .type-inline) {
+.designer-column :is(.type-control, .type-details, .type-fields, .type-child, .type-inline) {
   row-gap: 14px;
 }
-.designer-column div.type-child:has(> .type-control > .type-selector:only-child) {
+.designer-column div.type-child:not(.element-type-slot):has(> .type-control > .type-selector:only-child) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -827,7 +839,7 @@ dialog::backdrop {
   padding: 0;
 }
 .designer-column
-  div.type-child:has(> .type-control > .type-selector:only-child)
+  div.type-child:not(.element-type-slot):has(> .type-control > .type-selector:only-child)
   > .type-control
   > .type-selector {
   width: 160px;

@@ -35,7 +35,13 @@ function model(kind) {
   }
 }
 
-export function typeControl(type, choices, update, dirty, depth = 0, label = 'Data Type') {
+export function typeControl(
+  type,
+  choices,
+  update,
+  dirty,
+  { depth = 0, label = 'Data Type', columnLayout = false } = {},
+) {
   const selection = type.kind === 'scalar' ? type.name : type.kind;
   const select = element(
     'select',
@@ -44,7 +50,7 @@ export function typeControl(type, choices, update, dirty, depth = 0, label = 'Da
       onchange: (event) => {
         const value = event.currentTarget.value;
         const next = choices.includes(value) ? simpleType(value) : model(value);
-        control.replaceWith(typeControl(next, choices, update, dirty, depth, label));
+        control.replaceWith(typeControl(next, choices, update, dirty, { depth, label, columnLayout }));
         update(next);
         dirty();
       },
@@ -56,6 +62,7 @@ export function typeControl(type, choices, update, dirty, depth = 0, label = 'Da
   const selector = legendLabel(label, select);
   selector.classList.add('type-selector');
   const control = element('div', { class: 'type-control' }, selector);
+  const details = element('div', { class: 'type-details' });
   const input = (key, name, options = {}) =>
     legendLabel(
       name,
@@ -80,13 +87,35 @@ export function typeControl(type, choices, update, dirty, depth = 0, label = 'Da
           type[key] = value;
         },
         dirty,
-        depth + 1,
-        name,
+        { depth: depth + 1, label: name },
       ),
     );
+  const arrayLength = () =>
+    input('length', 'Array Length', { type: 'number', min: 1, max: 100000, required: true });
+  const elementType = () => child('valueType', 'Element Type');
+
+  if (columnLayout) {
+    const lengthSlot =
+      type.kind === 'array'
+        ? arrayLength()
+        : legendLabel('Array Length', element('input', { type: 'number', disabled: true }));
+    const elementSlot = ['array', 'list'].includes(type.kind)
+      ? elementType()
+      : legendLabel(
+          'Element Type',
+          element(
+            'select',
+            { 'aria-label': 'Element Type', disabled: true },
+            element('option', { value: '' }),
+          ),
+        );
+    lengthSlot.classList.add('array-length-slot');
+    elementSlot.classList.add('element-type-slot');
+    control.append(lengthSlot, elementSlot);
+  }
   switch (type.kind) {
     case 'decimal':
-      control.append(
+      details.append(
         element(
           'div',
           { class: 'type-inline' },
@@ -96,16 +125,13 @@ export function typeControl(type, choices, update, dirty, depth = 0, label = 'Da
       );
       break;
     case 'array':
-      control.append(
-        input('length', 'Array Length', { type: 'number', min: 1, max: 100000, required: true }),
-        child('valueType', 'Element Type'),
-      );
+      if (!columnLayout) details.append(arrayLength(), elementType());
       break;
     case 'list':
-      control.append(child('valueType', 'Element Type'));
+      if (!columnLayout) details.append(elementType());
       break;
     case 'map':
-      control.append(child('keyType', 'Key Type'), child('valueType', 'Value Type'));
+      details.append(child('keyType', 'Key Type'), child('valueType', 'Value Type'));
       break;
     case 'enum': {
       const values = element(
@@ -119,7 +145,7 @@ export function typeControl(type, choices, update, dirty, depth = 0, label = 'Da
         },
         type.values.join('\n'),
       );
-      control.append(legendLabel('Labels, One per Line', values));
+      details.append(legendLabel('Labels, One per Line', values));
       break;
     }
     case 'struct':
@@ -149,8 +175,7 @@ export function typeControl(type, choices, update, dirty, depth = 0, label = 'Da
                   field.type = value;
                 },
                 dirty,
-                depth + 1,
-                'Field Type',
+                { depth: depth + 1, label: 'Field Type' },
               ),
               element(
                 'button',
@@ -169,7 +194,7 @@ export function typeControl(type, choices, update, dirty, depth = 0, label = 'Da
         );
       };
       draw();
-      control.append(
+      details.append(
         fields,
         element(
           'button',
@@ -187,13 +212,13 @@ export function typeControl(type, choices, update, dirty, depth = 0, label = 'Da
       break;
     }
     case 'named':
-      control.append(
+      details.append(
         input('schema', 'Type Schema', { required: true }),
         input('name', 'Type Name', { required: true }),
       );
       break;
     case 'custom':
-      control.append(
+      details.append(
         input('expression', 'DuckDB Type Expression', {
           required: true,
           placeholder: 'Example: VARCHAR[3][]',
@@ -201,5 +226,6 @@ export function typeControl(type, choices, update, dirty, depth = 0, label = 'Da
       );
       break;
   }
+  if (details.childElementCount) control.append(details);
   return control;
 }

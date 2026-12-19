@@ -107,6 +107,7 @@ export async function designTable(schema, onCreated) {
               column.type = value;
             },
             dirty,
+            { columnLayout: true },
           ),
           options,
           element(
