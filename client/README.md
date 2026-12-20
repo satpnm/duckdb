@@ -29,11 +29,11 @@ const db = new Kysely({
 const products = await db.selectFrom('products').selectAll().execute();
 console.log(products);
 
-// Call when the application shuts down.
+// In a one-time script, close after the final query.
 await db.destroy();
 ```
 
-Create one Kysely instance per application, and reuse it. Its driver acquires isolated connections for queries, transactions, and explicit `db.connection()` blocks. It authenticates independently from the browser. On a later acquisition after a server restart or auth expiry, the driver signs in again. An interrupted SQL operation is never automatically replayed.
+Create one Kysely instance per application and reuse it. `db.destroy()` closes the instance, releases remote connections and signs out its Studio session. In a one-time script, call it in `finally` after your work finishes. In Express or another long-running app, reuse `db` for every request and call `db.destroy()` once during application shutdown. The driver releases individual query connections automatically and acquires isolated connections for queries, transactions, and explicit `db.connection()` blocks. It authenticates independently from the browser. On a later acquisition after a server restart or auth expiry, the driver signs in again. An interrupted SQL operation is never automatically replayed.
 
 ## Transactions and streaming
 

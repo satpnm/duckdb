@@ -65,6 +65,13 @@ try {
 node --env-file=.env example.js
 ```
 
-In a long-running application, reuse the exported `db` and call `db.destroy()` during shutdown. Use Kysely's ordinary query builder, `db.transaction()` for atomic operations, and `.stream()` for large queries. The Studio service owns the database file and manages all connections.
+## 4. When to close the connection
+
+`await db.destroy()` closes the Kysely instance, releases its remote connections and signs out its Studio session.
+
+- **One-time scripts:** Call `db.destroy()` in `finally` after the final query.
+- **Express and long-running apps:** Reuse the same `db` instance for every request. Call `db.destroy()` once during application shutdown. Individual query connections are released automatically, so calling it after each query is unnecessary.
+
+Use Kysely's ordinary query builder, `db.transaction()` for atomic operations, and `.stream()` for large queries. The Studio service owns the database file and manages all connections.
 
 For more details on supported data types, transactions, streaming and errors, see the [client reference](../client/README.md).
