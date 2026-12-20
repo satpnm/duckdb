@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
+import * as fs from 'node:fs/promises';
+import * as path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { Kysely, sql } from 'kysely';
+import { FileMigrationProvider, Migrator } from 'kysely/migration';
 import { DuckDBRemoteDialect } from './util/duckdb-dialect.js';
 
 const config = {
@@ -135,7 +139,7 @@ try {
   assert.equal(special.infinity, Infinity);
   assert.deepEqual(special.empty, Buffer.alloc(0));
   await assert.rejects(sql.raw('SELECT 1; SELECT 2').execute(db), /exactly one/);
-  await assert.rejects(sql`SELECT * FROM range(20)`.execute(db), /row limit/);
+  await assert.rejects(sql`SELECT * FROM range(51)`.execute(db), /row limit/);
   await assert.rejects(sql`SELECT repeat('x', 2000000) AS large`.execute(db), /size limit/);
 
   const streamed = [];
@@ -170,6 +174,149 @@ try {
     }),
   );
   assert.equal((await sql`SELECT 42 AS answer`.execute(other)).rows[0].answer, 42);
+
+  const migrations = () => ({
+    '001_items': {
+      async up(connection) {
+        await connection.schema
+          .createTable('items')
+          .addColumn('id', 'integer', (col) => col.primaryKey())
+          .execute();
+        await connection.insertInto('items').values({ id: 1 }).execute();
+      },
+      async down(connection) {
+        await connection.schema.dropTable('items').execute();
+      },
+    },
+  });
+  const alpha = migrations();
+  const beta = migrations();
+  const migrator = (client, schema, steps) =>
+    new Migrator({
+      db: client.withSchema(schema),
+      migrationTableSchema: schema,
+      provider: {
+        async getMigrations() {
+          return steps;
+        },
+      },
+    });
+  const alphaMigrator = migrator(db, 'app_alpha', alpha);
+  const betaMigrator = migrator(other, 'app_beta', beta);
+  const assertSuccess = (result) => {
+    assert.equal(result.error, undefined, String(result.error));
+    assert.ok(result.results.every(({ status }) => status === 'Success'));
+    return result;
+  };
+  assertSuccess(await alphaMigrator.migrateToLatest());
+  assertSuccess(await betaMigrator.migrateToLatest());
+  for (const schema of ['app_alpha', 'app_beta']) {
+    assert.deepEqual(await other.withSchema(schema).selectFrom('items').selectAll().execute(), [{ id: 1 }]);
+    assert.deepEqual(
+      (await other.withSchema(schema).selectFrom('kysely_migration').select('name').execute()).map(
+        ({ name }) => name,
+      ),
+      ['001_items'],
+    );
+  }
+  assert.deepEqual(assertSuccess(await alphaMigrator.migrateToLatest()).results, []);
+
+  let entered;
+  let resume;
+  const started = new Promise((resolve) => {
+    entered = resolve;
+  });
+  const continueMigration = new Promise((resolve) => {
+    resume = resolve;
+  });
+  alpha['002_extra'] = {
+    async up(connection) {
+      await connection.schema.createTable('extra').addColumn('id', 'integer').execute();
+      entered();
+      await continueMigration;
+    },
+    async down(connection) {
+      await connection.schema.dropTable('extra').execute();
+    },
+  };
+  beta['002_extra'] = {
+    async up(connection) {
+      await connection.schema.createTable('extra').addColumn('id', 'integer').execute();
+    },
+    async down(connection) {
+      await connection.schema.dropTable('extra').execute();
+    },
+  };
+  const migrating = alphaMigrator.migrateToLatest();
+  try {
+    await Promise.race([
+      started,
+      migrating.then((result) => {
+        throw result.error ?? new Error('Migration finished before the read check');
+      }),
+    ]);
+    assert.deepEqual(await other.withSchema('app_alpha').selectFrom('items').selectAll().execute(), [
+      { id: 1 },
+    ]);
+    const competing = await migrator(other, 'app_alpha', alpha).migrateToLatest();
+    assert.match(competing.error?.message, /Migrations are already running/);
+    assertSuccess(await betaMigrator.migrateToLatest());
+  } finally {
+    resume();
+    assertSuccess(await migrating);
+  }
+  assert.deepEqual(assertSuccess(await alphaMigrator.migrateToLatest()).results, []);
+  assertSuccess(await alphaMigrator.migrateDown());
+  await assert.rejects(
+    other.withSchema('app_alpha').selectFrom('extra').selectAll().execute(),
+    /does not exist/i,
+  );
+  assert.deepEqual(await other.withSchema('app_beta').selectFrom('extra').selectAll().execute(), []);
+  assertSuccess(await alphaMigrator.migrateToLatest());
+  alpha['003_failure'] = {
+    async up(connection) {
+      await connection.schema.createTable('failed_migration').addColumn('id', 'integer').execute();
+      throw new Error('migration rollback sentinel');
+    },
+  };
+  assert.match((await alphaMigrator.migrateToLatest()).error?.message, /migration rollback sentinel/);
+  await assert.rejects(
+    other.withSchema('app_alpha').selectFrom('failed_migration').selectAll().execute(),
+    /does not exist/i,
+  );
+  delete alpha['003_failure'];
+  assertSuccess(await alphaMigrator.migrateToLatest());
+
+  const migrationFolder = path.join(import.meta.dirname, 'migrations');
+  await fs.mkdir(migrationFolder);
+  await fs.writeFile(
+    path.join(migrationFolder, '001_create_events.js'),
+    `
+    export async function up(db) {
+      await db.schema.createTable('events').addColumn('id', 'integer', col => col.primaryKey()).execute();
+    }
+    export async function down(db) {
+      await db.schema.dropTable('events').execute();
+    }
+  `,
+  );
+  const files = new Migrator({
+    db: db.withSchema('app_files'),
+    migrationTableSchema: 'app_files',
+    provider: new FileMigrationProvider({
+      fs,
+      path,
+      migrationFolder,
+      import: (filePath) => import(pathToFileURL(filePath).href),
+    }),
+  });
+  assertSuccess(await files.migrateToLatest());
+  assert.deepEqual(await other.withSchema('app_files').selectFrom('events').selectAll().execute(), []);
+  assertSuccess(await files.migrateDown());
+  await assert.rejects(
+    other.withSchema('app_files').selectFrom('events').selectAll().execute(),
+    /does not exist/i,
+  );
   console.log('Independent Kysely client verified');
 } finally {
   await Promise.all([db.destroy(), other.destroy(), invalid.destroy()]);

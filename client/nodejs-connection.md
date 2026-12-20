@@ -74,4 +74,6 @@ node --env-file=.env example.js
 
 Use Kysely's ordinary query builder, `db.transaction()` for atomic operations, and `.stream()` for large queries. The Studio service owns the database file and manages all connections.
 
+For Kysely migrations, assign each writing application its own schema. Set both `db.withSchema('inventory')` and `migrationTableSchema: 'inventory'` in its Migrator. See the [migration example](README.md#migrations-for-application-schemas).
+
 For more details on supported data types, transactions, streaming and errors, see the [client reference](README.md).

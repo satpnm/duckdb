@@ -12,6 +12,18 @@ const statement = z
   .strict();
 
 export function registerRemoteRoutes(api, sessions, events) {
+  api.post('/query-sessions/:id/migration-lock', (req, res) => {
+    const { schema } = z
+      .object({ schema: z.string().min(1).max(256) })
+      .strict()
+      .parse(req.body);
+    sessions.acquireMigrationLock(req.session.id, req.params.id, schema);
+    ok(req, res, {});
+  });
+  api.delete('/query-sessions/:id/migration-lock', (req, res) => {
+    sessions.releaseMigrationLock(req.session.id, req.params.id);
+    ok(req, res, {});
+  });
   api.post('/remote/connections', async (req, res) => {
     const owner = req.session.id;
     const controller = new AbortController();

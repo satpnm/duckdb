@@ -13,6 +13,21 @@ export class DuckDBAdapter extends DialectAdapterBase {
   async releaseMigrationLock() {}
 }
 
+class RemoteDuckDBAdapter extends DuckDBAdapter {
+  async acquireMigrationLock(db, options) {
+    // Acquiring before BEGIN ensures that the migration sees the committed
+    // history of the previous owner of this schema's lock.
+    if (db.isTransaction) throw new Error('Run the remote Migrator outside an existing transaction');
+    await db
+      .getExecutor()
+      .provideConnection((connection) => connection.acquireMigrationLock(options.lockTableSchema ?? 'main'));
+  }
+
+  async releaseMigrationLock(db) {
+    await db.getExecutor().provideConnection((connection) => connection.releaseMigrationLock());
+  }
+}
+
 export function createDuckDBIntrospector(db) {
   return {
     async getSchemas() {
@@ -136,7 +151,7 @@ export class DuckDBRemoteDialect {
   }
 
   createAdapter() {
-    return new DuckDBAdapter();
+    return new RemoteDuckDBAdapter();
   }
   createQueryCompiler() {
     return new PostgresQueryCompiler();
@@ -289,6 +304,7 @@ class RemoteConnection {
   #session;
   #id;
   #closeTask;
+  #migrationLocked = false;
 
   constructor(transport, session, id) {
     this.#transport = transport;
@@ -367,6 +383,30 @@ class RemoteConnection {
 
   async killSession() {
     await this.close();
+  }
+
+  async acquireMigrationLock(schema) {
+    await this.#transport.request(`query-sessions/${this.#id}/migration-lock`, {
+      method: 'POST',
+      body: { schema },
+      session: this.#session,
+    });
+    this.#migrationLocked = true;
+  }
+
+  async releaseMigrationLock() {
+    if (!this.#migrationLocked) return;
+    this.#migrationLocked = false;
+    try {
+      await this.#transport.request(`query-sessions/${this.#id}/migration-lock`, {
+        method: 'DELETE',
+        session: this.#session,
+      });
+    } catch {
+      // Closing the owned session also releases its lock, after rolling back
+      // any unfinished transaction. Preserve the migration's original result.
+      await this.close();
+    }
   }
 
   close() {

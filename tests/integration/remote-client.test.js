@@ -27,7 +27,7 @@ test(
       BACKUP_DIRECTORY: join(directory, 'backups'),
       LOG_LEVEL: 'silent',
       AUTO_CHECKPOINT_ENABLED: 'false',
-      MAX_QUERY_RESULT_ROWS: '15',
+      MAX_QUERY_RESULT_ROWS: '50',
       MAX_QUERY_RESULT_SIZE_MB: '1',
       MAX_QUERY_SESSIONS: '3',
       QUERY_TIMEOUT_SECONDS: '5',
@@ -70,9 +70,30 @@ test(
         [1, 2].map(() => send('/remote/connections', { method: 'POST', auth: second })),
       );
       for (const response of more) assert.equal(response.status, 201);
+      const [secondId, thirdId] = await Promise.all(
+        more.map(async (response) => (await response.json()).data.id),
+      );
       const full = await send('/remote/connections', { method: 'POST', auth: first });
       assert.equal(full.status, 503);
       assert.equal((await full.json()).error.code, 'SESSION_LIMIT');
+      const lock = (sessionId, auth, schema) =>
+        send(`/query-sessions/${sessionId}/migration-lock`, {
+          method: 'POST',
+          auth,
+          body: { schema },
+        });
+      assert.equal((await lock(id, first, 'Alpha')).status, 200);
+      assert.equal((await lock(id, second, 'Alpha')).status, 404);
+      assert.equal((await lock(secondId, second, 'alpha')).status, 409);
+      assert.equal((await lock(thirdId, second, 'beta')).status, 200);
+      assert.equal(
+        (await send(`/query-sessions/${id}/migration-lock`, { method: 'DELETE', auth: second })).status,
+        404,
+      );
+      assert.equal(
+        (await send(`/query-sessions/${thirdId}/migration-lock`, { method: 'DELETE', auth: second })).status,
+        200,
+      );
       assert.equal(
         (
           await send(`/query-sessions/${id}/remote`, {
@@ -94,6 +115,7 @@ test(
         400,
       );
       assert.equal((await send(`/query-sessions/${id}`, { method: 'DELETE', auth: first })).status, 200);
+      assert.equal((await lock(secondId, second, 'alpha')).status, 200);
       await send('/auth/logout', { method: 'POST', auth: first });
       await send('/auth/logout', { method: 'POST', auth: second });
       assert.equal(runtime.database.status.sessions, 0);
@@ -140,6 +162,7 @@ test(
       const abandoned = await login();
       const lease = (await (await send('/remote/connections', { method: 'POST', auth: abandoned })).json())
         .data.id;
+      assert.equal((await lock(lease, abandoned, 'main')).status, 200);
       const executeRemote = async (sql, parameters = []) => {
         const response = await send(`/query-sessions/${lease}/remote`, {
           method: 'POST',
@@ -153,10 +176,20 @@ test(
       await executeRemote('BEGIN');
       await executeRemote('INSERT INTO products (id, name) VALUES ($1, $2)', [777, 'abandoned']);
       assert.equal(runtime.database.status.openTransactions, 1);
+      assert.equal(
+        (await send(`/query-sessions/${lease}/migration-lock`, { method: 'DELETE', auth: abandoned })).status,
+        409,
+      );
       assert.equal(await runtime.database.checkpoints.run(), 'deferred');
       assert.equal((await send('/auth/logout', { method: 'POST', auth: abandoned })).status, 200);
       assert.equal(runtime.database.status.sessions, 0);
       assert.equal(runtime.database.status.openTransactions, 0);
+      const replacement = await login();
+      const replacementId = (
+        await (await send('/remote/connections', { method: 'POST', auth: replacement })).json()
+      ).data.id;
+      assert.equal((await lock(replacementId, replacement, 'MAIN')).status, 200);
+      await send('/auth/logout', { method: 'POST', auth: replacement });
       assert.equal(await runtime.database.checkpoints.run(), 'completed');
       assert.deepEqual(
         (await sql`SELECT id FROM products WHERE id = 777`.execute(runtime.database.kysely)).rows,

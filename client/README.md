@@ -52,6 +52,61 @@ Use `.withSchema('schema_name')` when accessing a schema other than the connecti
 
 Buffered `.execute()` respects the server's query result row and byte limits, raising an explicit error if exceeded. Use `.stream()` for larger result sets. Each stream frame is byte-bounded, and query deadlines and shared admission limits apply to both modes. Use Kysely's abort signal or stop consuming a stream to request cancellation. The driver and server clean up disconnected leases, with idle expiration as a fallback. Large mutations with `RETURNING` can have committed before a result-delivery or cancellation error occurs. Check the database state before retrying.
 
+## Migrations for application schemas
+
+Give each writing application its own schema and migration history. Use the same schema for both `db.withSchema()` and `migrationTableSchema` so its migrations and ordinary queries target the correct tables. Other trusted applications can read those tables through `.withSchema(schema)`.
+
+Create `migrations/001_create_items.js` in your application.
+
+```js
+export async function up(db) {
+  await db.schema.createTable('items')
+    .addColumn('id', 'integer', (col) => col.primaryKey())
+    .addColumn('name', 'varchar', (col) => col.notNull())
+    .execute();
+}
+
+export async function down(db) {
+  await db.schema.dropTable('items').execute();
+}
+```
+
+Create `migrate.js` beside the `migrations` directory. The explicit file URL importer supports Windows and other operating systems.
+
+```js
+import * as fs from 'node:fs/promises';
+import * as path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { FileMigrationProvider, Migrator } from 'kysely/migration';
+import { db } from './config/db.js';
+
+const schema = 'inventory';
+const migrator = new Migrator({
+  db: db.withSchema(schema),
+  migrationTableSchema: schema,
+  provider: new FileMigrationProvider({
+    fs,
+    path,
+    migrationFolder: path.join(import.meta.dirname, 'migrations'),
+    import: (filePath) => import(pathToFileURL(filePath).href),
+  }),
+});
+
+try {
+  const { error, results } = await migrator.migrateToLatest();
+  if (error) throw error;
+  console.log(results);
+} finally {
+  await db.destroy();
+}
+```
+
+```sh
+node --env-file=.env migrate.js
+```
+
+Kysely creates the specified schema and migration bookkeeping tables when needed. Run the Migrator with its default transaction handling, outside an existing transaction. Studio grants a schema-scoped migration lock before the migration transaction starts. Concurrent migrations in different schemas use independent locks, and a competing migration in the same schema receives a conflict response. The lock is released after the migration finishes or its owning connection is closed or expired. DuckDB's ordinary concurrent-query and transaction-conflict behavior still applies.
+
 ## JavaScript values
 
 | DuckDB type | Client value |
@@ -69,4 +124,4 @@ Buffered `.execute()` respects the server's query result row and byte limits, ra
 
 Accepted bind parameters include null, booleans, strings, numbers, bigint, JavaScript Date, Buffer/Uint8Array, arrays, plain objects and Map. Use bigint or an exact string for large numeric values, and exact strings for decimal and high-precision temporal values. A bound `Date` represents a UTC instant with millisecond precision. DuckDB infers scalar casts, and the server uses concrete prepared parameter types for nested collections. Provide explicit casts for ambiguous collection parameters, including empty arrays. For advanced nested scalar types that require special native wrappers, use DuckDB constructor expressions with individually bound scalar values. Use JSON text when storing serialized JSON containing bigint or other values JavaScript's JSON serializer does not accept directly.
 
-The dialect supports normal CRUD, DDL, queries, streaming, and transactions. Custom isolation/access-mode options, savepoints, Kysely migration locking, and multiple statements in one compiled query are unsupported. Explicit migrations can be run as SQL within a controlled transaction. A client receives the same privileged SQL access as the configured Studio administrator; use loopback for applications on the same server, or HTTPS for a trusted remote deployment.
+The dialect supports normal CRUD, DDL, queries, streaming, transactions, and schema-scoped Kysely migrations. Custom isolation/access-mode options, savepoints, and multiple statements in one compiled query are unsupported. Each client receives the same privileged SQL access as the configured Studio administrator. Schema selection and read-only query usage are conventions for trusted applications. Use loopback for applications on the same server, or HTTPS for a trusted remote deployment.

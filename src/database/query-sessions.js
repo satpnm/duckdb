@@ -30,6 +30,7 @@ export class SessionError extends Error {
 
 export class QuerySessions {
   #sessions = new Map();
+  #migrationLocks = new Map();
   #closing = false;
 
   constructor(database, onEvent = () => {}, authorized = () => true) {
@@ -80,6 +81,40 @@ export class QuerySessions {
 
   describe(session) {
     return { id: session.id, transaction: session.transaction, activeQuery: session.active?.id ?? null };
+  }
+
+  acquireMigrationLock(owner, id, schema) {
+    const session = this.get(owner, id);
+    if (this.#closing) throw new SessionError(503, 'The application is shutting down');
+    if (session.active || session.transaction !== 'idle')
+      throw new SessionError(409, 'Acquire the migration lock before starting a transaction');
+    if (session.migrationSchema)
+      throw new SessionError(409, 'This connection already holds a migration lock');
+    // DuckDB identifiers are case insensitive. All migration runners in the
+    // same schema share a lock regardless of their migration table names.
+    const key = schema.toLowerCase();
+    if (this.#migrationLocks.has(key))
+      throw new SessionError(
+        409,
+        `Migrations are already running in schema ${schema}; retry after they finish`,
+      );
+    this.#migrationLocks.set(key, session.id);
+    session.migrationSchema = key;
+    session.lastUsed = Date.now();
+  }
+
+  releaseMigrationLock(owner, id) {
+    const session = this.get(owner, id);
+    if (session.active || session.transaction !== 'idle')
+      throw new SessionError(409, 'Finish the migration transaction before releasing its lock');
+    this.#releaseMigrationLock(session);
+    session.lastUsed = Date.now();
+  }
+
+  #releaseMigrationLock(session) {
+    if (this.#migrationLocks.get(session.migrationSchema) === session.id)
+      this.#migrationLocks.delete(session.migrationSchema);
+    session.migrationSchema = undefined;
   }
 
   run(owner, id, sql, { stopOnError = true, atomic = false, explain } = {}) {
@@ -236,6 +271,7 @@ export class QuerySessions {
           await session.active.promise.catch(() => {});
         }
         this.database.closeSessionConnection(session.connection);
+        this.#releaseMigrationLock(session);
       } finally {
         this.cache.clear(session.owner, session.id);
         this.#sessions.delete(session.id);
