@@ -1,26 +1,22 @@
 # DuckDB Studio Client
 
-JavaScript Kysely dialect for a running DuckDB Studio service, using its configured HTTP(S) port and existing admin credentials. It uses Node.js 24 and Kysely 0.29.10-compatible releases.
+Standalone JavaScript Kysely dialect for a running DuckDB Studio service, using its configured HTTP(S) port and existing admin credentials. It uses Node.js 24 and Kysely 0.29.10-compatible releases.
 
 ## Install and connect
 
-From the Studio checkout, create a local npm package tarball.
+Copy `client/duckdb-dialect.js` from the Studio checkout into the `util` folder of your Node.js application.
+
+From the other Node.js application's directory, install Kysely.
 
 ```sh
-npm pack ./client
+npm install kysely@0.29.10
 ```
 
-From the other Node.js application's directory, install Kysely and the tarball (adjust the path to the Studio checkout).
-
-```sh
-npm install kysely@0.29.10 /path/to/duckdb/duckdb-studio-client-0.1.0.tgz
-```
-
-Use the configured `PORT`, `AUTH_USERNAME` and `AUTH_PASSWORD` from the running service. Pass the password through the client application's environment.
+Use the configured `PORT`, `AUTH_USERNAME` and `AUTH_PASSWORD` from the running service. Pass the password through the client application's environment. For a connection module at `config/db.js`, import the utility with the relative path below.
 
 ```js
 import { Kysely } from 'kysely';
-import { DuckDBRemoteDialect } from 'duckdb-studio-client';
+import { DuckDBRemoteDialect } from '../util/duckdb-dialect.js';
 
 const db = new Kysely({
   dialect: new DuckDBRemoteDialect({

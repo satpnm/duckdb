@@ -11,7 +11,7 @@ Update the table as work proceeds. Use Pending, In progress, Completed, Blocked,
 | 5. SQL development | Completed | Monaco, metadata completion, statement extraction, bounded results, transaction controls, native cancellation, execution plans, and persistent query library. The reliability and browser tests verify the core flows. |
 | 6. Operations | Completed | File import, rejection reports, filtered and selected export, physical backup, checksum verification, restore staging, and administration tools. Integration tests cover session-scoped transfers and native external access. |
 | 7. Production hardening | Completed | Clean package install, asset build, security and dependency checks, automated and browser tests, large-data benchmarks, and deployment examples. Runtime and deployment validation limits are documented below. |
-| 8. Remote database service | Completed | Authenticated remote Kysely client over the configured Studio port. See [remote Kysely implementation](remote-kysely-implementation.md) and [verification results](verification.md) for independent Node.js process tests, bounded streaming, transactions, standalone package installation, and restart recovery. |
+| 8. Remote database service | Completed | Authenticated remote Kysely client over the configured Studio port. See [remote Kysely implementation](remote-kysely-implementation.md) and [verification results](verification.md) for independent Node.js process tests, bounded streaming, transactions, standalone utility use, and restart recovery. |
 
 ## Phase 1 compatibility and reliability gate
 

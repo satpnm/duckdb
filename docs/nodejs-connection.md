@@ -1,19 +1,15 @@
 # Connect a Node.js application to DuckDB Studio
 
-DuckDB Studio serves Kysely clients through the same configured HTTP(S) address as the web UI. Start Studio with `npm start` on the server. Use Node.js 24 and the standalone `duckdb-studio-client` package in your application.
+DuckDB Studio serves Kysely clients through the same configured HTTP(S) address as the web UI. Start Studio with `npm start` on the server. Use Node.js 24 and the standalone `duckdb-dialect.js` utility in your application.
 
 ## 1. Install the client
 
-From the Studio repository, build the npm package if you need a fresh copy.
+Copy [duckdb-dialect.js](../client/duckdb-dialect.js) from the Studio repository's `client` folder into your Node.js application's `util` folder.
+
+From your Node.js application's directory, install Kysely.
 
 ```sh
-npm pack ./client
-```
-
-From your other Node.js application's directory, install Kysely and the generated `.tgz` file. Replace the example path with the location of the package. The `npm pack` command above writes the tarball to the Studio checkout's root. On the development machine, a ready-made copy is also available in the Studio project's `dist` folder.
-
-```sh
-npm install kysely@0.29.10 "C:/path/to/duckdb/duckdb-studio-client-0.1.0.tgz"
+npm install kysely@0.29.10
 ```
 
 ## 2. Configure the connection
@@ -36,11 +32,11 @@ For direct private-network access, configure Studio with `HOST=0.0.0.0`, restart
 
 ## 3. Create the Kysely connection
 
-Set `"type": "module"` in the client application's `package.json`. Create `db.js`.
+Set `"type": "module"` in the client application's `package.json`. Create `config/db.js` alongside the `util` folder.
 
 ```js
 import { Kysely } from 'kysely';
-import { DuckDBRemoteDialect } from 'duckdb-studio-client';
+import { DuckDBRemoteDialect } from '../util/duckdb-dialect.js';
 
 export const db = new Kysely({
   dialect: new DuckDBRemoteDialect({
@@ -55,7 +51,7 @@ Create `example.js` to verify the connection and read an existing table called `
 
 ```js
 import { sql } from 'kysely';
-import { db } from './db.js';
+import { db } from './config/db.js';
 
 try {
   console.log((await sql`SELECT 1 AS connected`.execute(db)).rows);

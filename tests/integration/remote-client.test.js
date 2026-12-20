@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { sql, Kysely } from 'kysely';
-import { DuckDBRemoteDialect } from '../../client/index.js';
+import { DuckDBRemoteDialect } from '../../client/duckdb-dialect.js';
 import { readConfig } from '../../src/config/env.js';
 import { startServer } from '../../src/server.js';
 
@@ -98,15 +98,32 @@ test(
       await send('/auth/logout', { method: 'POST', auth: second });
       assert.equal(runtime.database.status.sessions, 0);
 
-      const child = spawn(
-        process.execPath,
-        [fileURLToPath(new URL('./remote-client-worker.js', import.meta.url))],
-        {
-          env: { ...process.env, REMOTE_FIXTURE_URL: url, REMOTE_FIXTURE_PASSWORD: config.AUTH_PASSWORD },
-          stdio: ['ignore', 'pipe', 'pipe'],
-          windowsHide: true,
-        },
+      // Use the same copy-and-import workflow as a standalone Node.js application.
+      const clientDirectory = join(directory, 'client-app');
+      const utilDirectory = join(clientDirectory, 'util');
+      const modulesDirectory = join(clientDirectory, 'node_modules');
+      await mkdir(utilDirectory, { recursive: true });
+      await mkdir(modulesDirectory);
+      await writeFile(join(clientDirectory, 'package.json'), JSON.stringify({ type: 'module' }));
+      await copyFile(
+        fileURLToPath(new URL('../../client/duckdb-dialect.js', import.meta.url)),
+        join(utilDirectory, 'duckdb-dialect.js'),
       );
+      await copyFile(
+        fileURLToPath(new URL('./remote-client-worker.js', import.meta.url)),
+        join(clientDirectory, 'worker.js'),
+      );
+      await symlink(
+        fileURLToPath(new URL('../../node_modules/kysely', import.meta.url)),
+        join(modulesDirectory, 'kysely'),
+        process.platform === 'win32' ? 'junction' : 'dir',
+      );
+      const child = spawn(process.execPath, [join(clientDirectory, 'worker.js')], {
+        cwd: clientDirectory,
+        env: { ...process.env, REMOTE_FIXTURE_URL: url, REMOTE_FIXTURE_PASSWORD: config.AUTH_PASSWORD },
+        stdio: ['ignore', 'pipe', 'pipe'],
+        windowsHide: true,
+      });
       let output = '';
       child.stdout.on('data', (data) => (output += data));
       child.stderr.on('data', (data) => (output += data));

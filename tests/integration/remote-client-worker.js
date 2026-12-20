@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { Kysely, sql } from 'kysely';
-import { DuckDBRemoteDialect } from '../../client/index.js';
+import { DuckDBRemoteDialect } from './util/duckdb-dialect.js';
 
 const config = {
   url: process.env.REMOTE_FIXTURE_URL,

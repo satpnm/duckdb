@@ -15,7 +15,7 @@ The pinned npm dependencies provide frontend assets. The build compiles Tailwind
 
 Align the process manager or container stop grace period with `SHUTDOWN_TIMEOUT_SECONDS`. If the proxy is on another host or container, route it over a private network and configure the upstream address accordingly. Failed login attempts have no cumulative limit or lockout. The server permits up to four concurrent password checks.
 
-The [remote Kysely client](../client/README.md) connects to this same configured port with the Studio administrator credentials. Install the packed client in each external Node.js application. Use loopback for applications on the same server, and keep the reverse proxy's streaming responses unbuffered. Remote leases are included in the existing query-session limit and are subject to the same transaction, checkpoint, and backup coordination as browser SQL sessions.
+The [remote Kysely client](../client/README.md) connects to this same configured port with the Studio administrator credentials. Copy the standalone `client/duckdb-dialect.js` utility into each external Node.js application and install Kysely. Use loopback for applications on the same server, and keep the reverse proxy's streaming responses unbuffered. Remote leases are included in the existing query-session limit and are subject to the same transaction, checkpoint, and backup coordination as browser SQL sessions.
 
 ## Configuration reference
 

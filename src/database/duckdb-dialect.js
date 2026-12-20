@@ -1,6 +1,6 @@
 import { ResultReturnType, StatementType } from '@duckdb/node-api';
 import { CompiledQuery, PostgresQueryCompiler } from 'kysely';
-import { createDuckDBIntrospector, DuckDBAdapter } from '../../client/dialect-core.js';
+import { createDuckDBIntrospector, DuckDBAdapter } from '../../client/duckdb-dialect.js';
 class ManagedConnection {
   lease;
   onCommit;

@@ -6,8 +6,7 @@
   "exports": "./index.js",
   "files": [
     "index.js",
-    "dialect-core.js",
-    "protocol.js",
+    "duckdb-dialect.js",
     "README.md"
   ],
   "engines": {

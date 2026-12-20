@@ -18,7 +18,7 @@ flowchart LR
 ## Connection contract
 
 - Keep the existing `.env` `HOST`, `PORT`, `AUTH_USERNAME`, and `AUTH_PASSWORD`. The client authenticates with those credentials using its own server-side cookie session and CSRF token. Keep both tokens in client memory and sign out on client destruction. Use HTTPS if the client connects over an untrusted network.
-- Provide a standalone JavaScript ES module package with Kysely as its peer dependency. Expose `DuckDBRemoteDialect({ url, username, password })`. The package must be installable from the repository's client package directory or a packed npm tarball, and must not require the native DuckDB driver in the client application.
+- Provide a standalone JavaScript ES module `client/duckdb-dialect.js` with Kysely as its only dependency. Expose `DuckDBRemoteDialect({ url, username, password })`. Other Node.js apps can copy the single file into their utility directory and import it directly.
 - Acquire an owned server query session when Kysely acquires a connection. Release the server session when that lease ends. Keep the same server session throughout an explicit Kysely transaction or `db.connection()` callback. Concurrent leases use separate native connections admitted by the shared scheduler.
 - Allow authentication renewal before acquiring a new session after expiry. Never automatically replay an SQL statement when execution may already have occurred. Release or expire abandoned sessions and roll back outstanding transactions.
 
@@ -34,7 +34,7 @@ flowchart LR
 ## Verification and rollout
 
 1. Verify the installed native driver and Kysely versions. Quack was tested with DuckDB v2.0.1 in disposable instances, but both connected and attached remote modes failed on bound Kysely insert parameters. The authenticated HTTP dialect will retain native parameter binding on the server.
-2. Add server transport, standalone client package, and deployment instructions. Keep the current UI and existing API compatible.
+2. Add server transport, a standalone client utility, and deployment instructions. Keep the current UI and existing API compatible.
 3. Test with a separate Node.js process against a temporary Studio server: authentication, bound CRUD, exact BIGINT and decimal, nested values, streaming, concurrent leases, transaction visibility/rollback, query errors, cancellation, result bounds, connection teardown, and data persistence after restart. Test invalid credentials and session ownership.
 4. Run repository lint, automated tests and browser workflows. Record the evidence and limitations in the implementation plan and verification notes. Commit and push the completed implementation.
 
@@ -42,7 +42,7 @@ flowchart LR
 
 ```js
 import { Kysely } from 'kysely';
-import { DuckDBRemoteDialect } from 'duckdb-studio-client';
+import { DuckDBRemoteDialect } from '../util/duckdb-dialect.js';
 
 const db = new Kysely({
   dialect: new DuckDBRemoteDialect({
@@ -60,4 +60,4 @@ try {
 }
 ```
 
-The [client package](../client/README.md) implements this contract and includes installation, transaction, streaming and data type examples. The packed npm artifact can be installed in an independent application with Kysely as its only peer dependency. See [verification](verification.md) for the integration and packaging results.
+The [standalone client utility](../client/duckdb-dialect.js) implements this contract. See the [client reference](../client/README.md) for installation, transactions, streaming and data type examples and [verification](verification.md) for the independent application results.
