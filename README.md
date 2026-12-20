@@ -13,7 +13,7 @@ DuckDB Studio is a self-hosted DuckDB workspace with a schema explorer, SQL tabs
 
 ## Connect other Node.js applications
 
-The Studio service accepts remote Kysely connections on the same configured HTTP(S) port. Follow the [Node.js connection guide](docs/nodejs-connection.md) to copy the standalone dialect utility into your app and connect using `DuckDBRemoteDialect`. All applications share one managed DuckDB instance, its transaction lifecycle, query scheduler, and checkpoint coordination. See the [client reference](client/README.md) for advanced usage.
+The Studio service accepts remote Kysely connections on the same configured HTTP(S) port. Follow the [Node.js connection guide](client/nodejs-connection.md) ([PDF](client/nodejs-connection.pdf)) to copy the standalone dialect utility into your app and connect using `DuckDBRemoteDialect`. All applications share one managed DuckDB instance, its transaction lifecycle, query scheduler, and checkpoint coordination. See the [client reference](client/README.md) for advanced usage.
 
 ## Workspaces
 
