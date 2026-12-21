@@ -6,13 +6,9 @@ playwright-report/
 .env
 .env.*
 !.env.example
-/data/
-/storage/
-/backups/
-/logs/
+/var/
 /public/generated/
 tmp/
 output/
 *.duckdb
 *.duckdb.wal
-*.studio-lock.sqlite*

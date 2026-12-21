@@ -6,24 +6,31 @@ services:
     environment:
       HOST: 0.0.0.0
       PORT: "8080"
-      DUCKDB_PATH: ${DUCKDB_PATH:-/app/data/database.duckdb}
-      DUCKDB_TEMP_DIRECTORY: /app/data/tmp
-      IMPORT_DIRECTORY: /app/data/imports
-      EXPORT_DIRECTORY: /app/data/exports
-      APP_METADATA_DIRECTORY: /app/storage
-      BACKUP_DIRECTORY: /app/backups
-      LOG_DIRECTORY: /app/logs
+      DUCKDB_PATH: ${DUCKDB_PATH:-/app/var/data/database.duckdb}
+      DUCKDB_TEMP_DIRECTORY: /app/var/data/tmp
+      DUCKDB_ALLOWED_DIRECTORIES: ${DUCKDB_ALLOWED_DIRECTORIES:-/app/var/files}
+      IMPORT_DIRECTORY: /app/var/imports
+      EXPORT_DIRECTORY: /app/var/exports
+      APP_METADATA_DIRECTORY: /app/var/storage
+      BACKUP_DIRECTORY: /app/var/backups
+      LOG_DIRECTORY: /app/var/logs
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
-      - database:/app/data
-      - metadata:/app/storage
-      - backups:/app/backups
-      - logs:/app/logs
+      - database:/app/var/data
+      - imports:/app/var/imports
+      - exports:/app/var/exports
+      - files:/app/var/files
+      - metadata:/app/var/storage
+      - backups:/app/var/backups
+      - logs:/app/var/logs
     stop_grace_period: 45s
     restart: unless-stopped
 volumes:
   database:
+  imports:
+  exports:
+  files:
   metadata:
   backups:
   logs:

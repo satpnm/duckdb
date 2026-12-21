@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, realpath, stat } from 'node:fs/promises';
+import { mkdir, realpath } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DuckDBInstance } from '@duckdb/node-api';
 import { acquireFileOwnership } from '../database/file-ownership.js';
@@ -18,7 +18,7 @@ export class QueryLibrary {
       instance = await DuckDBInstance.create(path, { access_mode: 'READ_WRITE', threads: '1' });
       connection = await instance.connect();
       const library = new QueryLibrary(instance, connection, config, releaseOwnership);
-      await library.#initialize(directory);
+      await library.#initialize();
       return library;
     } catch (error) {
       try {
@@ -39,7 +39,7 @@ export class QueryLibrary {
     this.pending = Promise.resolve();
   }
 
-  async #initialize(directory) {
+  async #initialize() {
     await this.#execute(`
       CREATE TABLE IF NOT EXISTS query_history (
         id VARCHAR PRIMARY KEY, username VARCHAR NOT NULL, sql_text VARCHAR NOT NULL,
@@ -51,46 +51,7 @@ export class QueryLibrary {
         description VARCHAR NOT NULL, tags_json VARCHAR NOT NULL, sql_text VARCHAR NOT NULL,
         created_at BIGINT NOT NULL, updated_at BIGINT NOT NULL
       );
-      CREATE TABLE IF NOT EXISTS metadata_migrations (name VARCHAR PRIMARY KEY);
     `);
-    const migration = 'legacy-query-library';
-    if ((await this.#rows('SELECT name FROM metadata_migrations WHERE name = ?', [migration])).length) return;
-    const legacy = join(directory, 'studio.sqlite');
-    await this.#transaction(async () => {
-      if (await exists(legacy)) {
-        // Only installations upgrading from the old store need this one-time, read-only conversion.
-        const { DatabaseSync } = await import('node:sqlite');
-        const source = new DatabaseSync(legacy, { readOnly: true });
-        try {
-          source.exec('BEGIN');
-          for (const row of source.prepare('SELECT * FROM query_history').iterate()) {
-            await this.#execute(
-              'INSERT INTO query_history VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING',
-              [row.id, row.username, row.sql_text, row.status, row.duration_ms, row.executed_at],
-            );
-          }
-          for (const row of source.prepare('SELECT * FROM saved_query').iterate()) {
-            await this.#execute(
-              'INSERT INTO saved_query VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING',
-              [
-                row.id,
-                row.username,
-                row.name,
-                row.folder,
-                row.description,
-                row.tags_json,
-                row.sql_text,
-                row.created_at,
-                row.updated_at,
-              ],
-            );
-          }
-        } finally {
-          source.close();
-        }
-      }
-      await this.#execute('INSERT INTO metadata_migrations VALUES (?)', [migration]);
-    });
   }
 
   #enqueue(operation) {
@@ -265,15 +226,5 @@ async function canonicalPath(path) {
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
     return path;
-  }
-}
-
-async function exists(path) {
-  try {
-    await stat(path);
-    return true;
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-    return false;
   }
 }
