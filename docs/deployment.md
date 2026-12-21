@@ -26,12 +26,14 @@ Sessions last 12 hours and use an automatically generated key. HTTPS requests re
 | `APP_NAME`, `NODE_ENV`, `HOST`, `PORT` | Application title, runtime mode, listen address, and TCP port. |
 | `AUTH_USERNAME`, `AUTH_PASSWORD` | Admin login credentials. The server hashes the configured password in memory on startup. |
 | `DUCKDB_PATH`, `DUCKDB_DEFAULT_SCHEMA` | Local database file and initial schema selection. Relative paths resolve against the process working directory. |
+| `DUCKDB_EXTERNAL_ACCESS`, `DUCKDB_ALLOWED_DIRECTORIES` | External access is off by default. List comma-separated folders that queries may read and write; they must not overlap application or data-management paths. Restart to apply. |
+| `QUERY_SESSION_IDLE_MINUTES` | Close SQL sessions idle this long (default 30), rolling back open transactions and dropping temporary tables. |
 | `DUCKDB_READ_ONLY`, `DUCKDB_CREATE_IF_MISSING` | Read-only opening mode and opt-in file creation. |
 | `DUCKDB_MEMORY_LIMIT`, `DUCKDB_THREADS`, `DUCKDB_TEMP_DIRECTORY`, `DUCKDB_MAX_TEMP_DIRECTORY_SIZE` | DuckDB memory, workers, spill path, and spill budget. Native and Node allocations add to the configured engine limit. |
 | `AUTO_CHECKPOINT_ENABLED`, `CHECKPOINT_INTERVAL_SECONDS`, `CHECKPOINT_AFTER_WRITE`, `CHECKPOINT_WRITE_THRESHOLD`, `CHECKPOINT_DEBOUNCE_SECONDS` | Automatic checkpoint enablement, cadence, committed-write scheduling, immediate threshold, and write debounce. |
 | `CHECKPOINT_ON_SHUTDOWN`, `CHECKPOINT_MAX_RETRIES`, `CHECKPOINT_RETRY_DELAY_SECONDS`, `SHUTDOWN_TIMEOUT_SECONDS` | Final checkpoint, retry limits, retry delay, and graceful shutdown budget. |
 | `QUERY_TIMEOUT_SECONDS`, `MAX_CONCURRENT_QUERIES`, `MAX_QUEUED_QUERIES`, `MAX_QUERY_SESSIONS` | Query or transfer execution timeout, active and queued work capacities, and isolated SQL connection capacity. |
-| `MAX_QUERY_RESULT_ROWS`, `MAX_QUERY_RESULT_SIZE_MB`, `MAX_SESSION_RESULT_CACHE_MB`, `MAX_TOTAL_RESULT_CACHE_MB`, `QUERY_RESULT_RETENTION_MINUTES` | Bound fetched result rows and response bytes, per-authenticated-session and process result caches, expiry, and idle SQL-session retention. |
+| `MAX_QUERY_RESULT_ROWS`, `MAX_QUERY_RESULT_SIZE_MB`, `MAX_SESSION_RESULT_CACHE_MB`, `MAX_TOTAL_RESULT_CACHE_MB`, `QUERY_RESULT_RETENTION_MINUTES` | Bound fetched result rows and response bytes, per-authenticated-session and process result caches, and expiry. |
 | `DEFAULT_PAGE_SIZE`, `MAX_PAGE_SIZE` | Default and maximum table page sizes. |
 | `QUERY_HISTORY_ENABLED`, `QUERY_HISTORY_LIMIT`, `QUERY_HISTORY_RETENTION_DAYS` | Enable per-user SQL history, cap stored entries, and expire them. SQL history may contain sensitive text. |
 | `IMPORT_DIRECTORY`, `EXPORT_DIRECTORY`, `MAX_UPLOAD_SIZE_MB`, `TEMP_FILE_RETENTION_HOURS` | Dedicated transfer staging directories, upload size, and expiry for tracked transfers and stale Studio staging files. |

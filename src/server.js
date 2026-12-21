@@ -53,7 +53,7 @@ export async function startServer(config = readConfig(), suppliedLogger) {
     throw error;
   }
   const maintenance = setInterval(() => {
-    const cutoff = Date.now() - config.QUERY_RESULT_RETENTION_MINUTES * 60000;
+    const cutoff = Date.now() - config.QUERY_SESSION_IDLE_MINUTES * 60000;
     void Promise.all([auth.sweep(), sessions.expireIdle(cutoff), transfers.cleanup()]).catch((error) => {
       logger.warn({ errorType: error.name }, 'Session maintenance failed');
     });

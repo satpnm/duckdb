@@ -1,11 +1,17 @@
 import { lstat, mkdir, realpath, stat } from 'node:fs/promises';
-import { dirname, isAbsolute, relative, sep } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { DuckDBInstance } from '@duckdb/node-api';
 import { Kysely } from 'kysely';
 import { CheckpointManager } from './checkpoint-manager.js';
 import { duckDBDialect } from './duckdb-dialect.js';
 import { acquireFileOwnership } from './file-ownership.js';
 import { QueryQueueError, QueryScheduler } from './query-scheduler.js';
+import { sqlString } from '../services/type-designer.js';
+
+export const extensionCatalogSql = `SELECT extension_name AS name, loaded, installed, description,
+  extension_version AS version FROM duckdb_extensions() ORDER BY loaded DESC, installed DESC, name`;
+const applicationRoot = fileURLToPath(new URL('../../', import.meta.url));
 
 async function validateFile(config) {
   try {
@@ -106,6 +112,10 @@ export class DatabaseManager {
       sessions: this.sessionConnections.size,
       readOnly: this.config.DUCKDB_READ_ONLY,
     };
+  }
+  // DuckDB cannot list extensions once external access is off, so use the startup snapshot.
+  get extensionCatalog() {
+    return this.instance?.extensionCatalog;
   }
   async withConnection(operation, signal) {
     const lease = await this.acquire(signal);
@@ -286,11 +296,13 @@ export class DatabaseManager {
 }
 
 async function openNativeInstance(config, options) {
-  await stagingDirectories(config);
+  const directories = await stagingDirectories(config);
   const instance = await DuckDBInstance.create(config.DUCKDB_PATH, options);
   try {
     const connection = await instance.connect();
     try {
+      if (!config.DUCKDB_EXTERNAL_ACCESS)
+        instance.extensionCatalog = await restrictExternalAccess(connection, directories);
       (
         await connection.run("SET allowed_configs = ['threads', 'memory_limit', 'max_temp_directory_size']")
       ).closeSync();
@@ -303,6 +315,53 @@ async function openNativeInstance(config, options) {
     instance.closeSync();
     throw error;
   }
+}
+
+// Queries can only reach the database itself and the listed directories.
+// DuckDB checks the final path, so this holds however the SQL builds it.
+async function restrictExternalAccess(connection, directories) {
+  // Extensions cannot be loaded after access is disabled, so load Excel import support first.
+  await loadExcel(connection);
+  const extensions = await connection.run(extensionCatalogSql);
+  const catalog = await extensions.getRowObjectsJson();
+  extensions.closeSync();
+  const list = directories.map((path) => sqlString(`${path.replaceAll('\\', '/').replace(/\/$/, '')}/`));
+  (await connection.run(`SET allowed_directories = [${list.join(', ')}]`)).closeSync();
+  (await connection.run('SET enable_external_access = false')).closeSync();
+  return catalog;
+}
+
+async function loadExcel(connection) {
+  for (const statements of [['LOAD excel'], ['INSTALL excel', 'LOAD excel']]) {
+    try {
+      for (const statement of statements) (await connection.run(statement)).closeSync();
+      return;
+    } catch {
+      // Without the extension (for example offline on first start) only Excel import is unavailable.
+    }
+  }
+}
+
+async function allowedDirectories(config, sensitive) {
+  const root = await realpath(applicationRoot);
+  const code = ['src', 'public', 'client', 'scripts', 'node_modules'].map((name) => join(root, name));
+  const protectedPaths = [...sensitive, ...code];
+  const workingFiles = [root, await realpath(process.cwd()), resolve('.env')];
+  const allowed = [];
+  for (const path of config.DUCKDB_ALLOWED_DIRECTORIES) {
+    await mkdir(path, { recursive: true });
+    const canonical = await realpath(path);
+    if (
+      workingFiles.some((target) => contains(canonical, target)) ||
+      protectedPaths.some((target) => contains(canonical, target) || contains(target, canonical))
+    ) {
+      throw new Error(
+        `DUCKDB_ALLOWED_DIRECTORIES entry ${path} overlaps the application, database, backup, log, temporary or metadata paths`,
+      );
+    }
+    allowed.push(path, canonical);
+  }
+  return allowed;
 }
 
 async function stagingDirectories(config) {
@@ -337,6 +396,8 @@ async function stagingDirectories(config) {
       'Import and export staging directories must be separate from the database, backup, log, temporary and metadata paths',
     );
   }
+  if (config.DUCKDB_EXTERNAL_ACCESS) return [];
+  return [...new Set([...staging, ...canonical, ...(await allowedDirectories(config, sensitive))])];
 }
 
 function contains(parent, child) {

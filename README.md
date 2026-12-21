@@ -7,7 +7,7 @@ DuckDB Studio is a self-hosted DuckDB workspace with a schema explorer, SQL tabs
 1. Run `npm ci` and `npm run build`.
 2. Copy [.env.example](.env.example) to `.env`. Set `DUCKDB_PATH` to an existing local DuckDB file. For a fresh database, set `DUCKDB_CREATE_IF_MISSING=true` explicitly.
 3. Set `AUTH_PASSWORD` to your desired login password. The server automatically generates a secure session key at startup.
-4. Run `npm start` and open [DuckDB Studio locally](http://127.0.0.1:8080). Sign in with the username and password configured above. Sessions last 12 hours, and HTTPS automatically enables Secure cookies.
+4. Run `npm start` and open [DuckDB Studio locally](http://127.0.0.1:9000) (the `PORT` set in `.env.example`; without it the default is 8080). Sign in with the username and password configured above. Sessions last 12 hours, and HTTPS automatically enables Secure cookies.
 
 `npm run dev` builds assets before starting Node's watch mode. Run one writable Studio process per database file. Deploy with [Node, PM2, Docker Compose, or Nginx](docs/deployment.md). See [database safety and recovery](docs/database-safety.md) before working with a valuable database.
 

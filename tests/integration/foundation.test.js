@@ -136,7 +136,17 @@ test(
 
       const csv = join(directory, 'private.csv');
       await writeFile(csv, 'id\n42\n');
-      const { rows: fileRows } = await sql`SELECT id::INTEGER AS id FROM read_csv(${csv})`.execute(
+      for (const statement of [
+        sql`SELECT id FROM read_csv(${csv})`,
+        sql`SELECT content FROM read_text(${directory} || '/private' || '.csv')`,
+        sql`COPY (SELECT 1) TO '.env-copy'`,
+        sql`INSTALL httpfs`,
+      ]) {
+        await assert.rejects(statement.execute(runtime.database.kysely), /Permission/i);
+      }
+      const staged = join(config.IMPORT_DIRECTORY, 'allowed.csv');
+      await writeFile(staged, 'id\n42\n');
+      const { rows: fileRows } = await sql`SELECT id::INTEGER AS id FROM read_csv(${staged})`.execute(
         runtime.database.kysely,
       );
       assert.deepEqual(fileRows, [{ id: 42 }]);
@@ -148,7 +158,7 @@ test(
         current_setting('autoload_known_extensions') AS auto_load`.execute(runtime.database.kysely);
       assert.deepEqual(settings, [
         {
-          external_access: true,
+          external_access: false,
           community_extensions: true,
           unsigned_extensions: false,
           auto_install: true,

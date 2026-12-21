@@ -6,7 +6,7 @@ Use local storage and give one Studio process exclusive control of the writable 
 
 Studio holds a native DuckDB write lock on a sibling, empty `.studio-lock.duckdb` file for the writable file's canonical path. Keep the guard file in place while Studio is running. The operating system releases its lock when the process exits. The deployed database must also be protected from external writers. The Windows forced-termination test reproduced a native lock conflict failure when the managed file had an uncheckpointed WAL, so Studio holds the independent, unwritten guard across the entire lifecycle.
 
-Arbitrary SQL in the authenticated editor is an administrator capability. Studio uses DuckDB's native defaults for external file access and signed extensions, including automatic installation and loading of known extensions. SQL can access resources available to the operating-system account running Studio. Run the process with appropriate filesystem permissions and use separate staging directories that contain only transfer files.
+Arbitrary SQL in the authenticated editor is an administrator capability. By default (`DUCKDB_EXTERNAL_ACCESS=false`) SQL can reach only the database, the import and export directories, and the folders in `DUCKDB_ALLOWED_DIRECTORIES`; web URLs and loading further extensions are blocked. The Excel extension is loaded at startup, which downloads it on first use. With `DUCKDB_EXTERNAL_ACCESS=true`, DuckDB's native defaults apply and SQL can access resources available to the operating-system account running Studio. Run the process with appropriate filesystem permissions and use separate staging directories that contain only transfer files.
 
 ## WAL, transactions, and checkpoints
 

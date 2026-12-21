@@ -17,6 +17,16 @@ const path = (value) =>
     .min(1)
     .default(value)
     .transform((value) => resolve(value));
+const pathList = z
+  .string()
+  .default('')
+  .transform((value) =>
+    value
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean)
+      .map((item) => resolve(item)),
+  );
 const schema = z
   .object({
     APP_NAME: z.string().min(1).default('DuckDB Studio'),
@@ -33,6 +43,8 @@ const schema = z
     DUCKDB_READ_ONLY: flag(false),
     DUCKDB_CREATE_IF_MISSING: flag(false),
     DUCKDB_DEFAULT_SCHEMA: z.string().min(1).default('main'),
+    DUCKDB_EXTERNAL_ACCESS: flag(false),
+    DUCKDB_ALLOWED_DIRECTORIES: pathList,
     AUTO_CHECKPOINT_ENABLED: flag(true),
     CHECKPOINT_INTERVAL_SECONDS: integer(60),
     CHECKPOINT_AFTER_WRITE: flag(true),
@@ -51,6 +63,7 @@ const schema = z
     MAX_SESSION_RESULT_CACHE_MB: integer(100, 1, 4096),
     MAX_TOTAL_RESULT_CACHE_MB: integer(256, 1, 4096),
     QUERY_RESULT_RETENTION_MINUTES: integer(30, 1, 1440),
+    QUERY_SESSION_IDLE_MINUTES: integer(30, 1, 1440),
     DEFAULT_PAGE_SIZE: integer(100, 1, 1000),
     MAX_PAGE_SIZE: integer(1000, 1, 1000),
     QUERY_HISTORY_ENABLED: flag(true),

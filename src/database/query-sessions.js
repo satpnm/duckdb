@@ -326,18 +326,31 @@ export class QuerySessions {
           remaining = Math.max(0, remaining - Buffer.byteLength(JSON.stringify(body)));
           results.push({ index, sql: text, durationMs: performance.now() - start, ...body });
         } catch (error) {
-          if (session.transaction !== 'idle') this.#setTransaction(session, 'needsRollback');
+          const inTransaction = session.transaction !== 'idle';
+          result?.closeSync();
+          await this.#afterFailure(session);
           signal.throwIfAborted();
           results.push({ index, sql: text, durationMs: performance.now() - start, error: error.message });
-          if (stopOnError || session.transaction !== 'idle') break;
+          if (stopOnError || inTransaction) break;
         } finally {
           result?.closeSync();
           prepared?.destroySync();
         }
       }
       if (atomic && results.every((result) => !result.error)) {
-        (await connection.run('COMMIT')).closeSync();
-        this.#finishTransaction(session, true);
+        const start = performance.now();
+        try {
+          (await connection.run('COMMIT')).closeSync();
+          this.#finishTransaction(session, true);
+        } catch (error) {
+          await this.#afterFailure(session);
+          results.push({
+            index: parsed.count,
+            sql: 'COMMIT',
+            durationMs: performance.now() - start,
+            error: error.message,
+          });
+        }
       }
       return results;
     } finally {
@@ -356,17 +369,21 @@ export class QuerySessions {
       const parsed = await extractSql(connection, sql);
       if (parsed.count !== 1)
         throw new SessionError(400, 'Remote queries must contain exactly one SQL statement');
+      // Kysely rolls back after a failed commit. DuckDB has already done so, and
+      // reporting that second error would hide why the commit failed.
+      const keyword = sqlStatementSpans(sql)[0]?.keyword;
+      const commitFailed = session.commitFailed;
+      session.commitFailed = false;
+      if (commitFailed && (keyword === 'ROLLBACK' || keyword === 'ABORT')) {
+        await write(`${JSON.stringify({ type: 'columns', columns: [] })}\n`, signal);
+        return { affectedRows: null, transaction: session.transaction, catalogChanged: false };
+      }
       prepared = await parsed.prepare(0);
       signal.throwIfAborted();
       bindRemoteParameters(prepared, parameters);
       result = await prepared.stream();
       const type = prepared.statementType;
-      const catalogChanged = await this.#trackStatement(
-        session,
-        type,
-        sqlStatementSpans(sql)[0]?.keyword,
-        result,
-      );
+      const catalogChanged = await this.#trackStatement(session, type, keyword, result);
       const returnsRows = result.returnType === ResultReturnType.QUERY_RESULT;
       const columns = returnsRows ? resultColumns(result) : [];
       if (returnsRows) result.deduplicatedColumnNames().forEach((key, index) => (columns[index].key = key));
@@ -405,7 +422,12 @@ export class QuerySessions {
       result.closeSync();
       return { affectedRows, transaction: session.transaction, catalogChanged };
     } catch (error) {
-      if (session.transaction !== 'idle') this.#setTransaction(session, 'needsRollback');
+      const inTransaction = session.transaction !== 'idle';
+      result?.closeSync();
+      await this.#afterFailure(session);
+      const keyword = sqlStatementSpans(sql)[0]?.keyword;
+      session.commitFailed =
+        inTransaction && session.transaction === 'idle' && (keyword === 'COMMIT' || keyword === 'END');
       signal.throwIfAborted();
       if (error instanceof SessionError) throw error;
       throw new SessionError(400, error.message);
@@ -441,6 +463,20 @@ export class QuerySessions {
       if (CATALOG_CHANGE_TYPES.has(type)) session.catalogDirty = true;
     }
     return false;
+  }
+
+  // A failed COMMIT ends the native transaction, while other failures leave it
+  // open until ROLLBACK. Ask DuckDB which happened.
+  async #afterFailure(session) {
+    if (session.transaction === 'idle') return;
+    let open = true;
+    try {
+      open = (await transactionId(session.connection)) === (await transactionId(session.connection));
+    } catch {
+      // An aborted transaction rejects every statement until it is rolled back.
+    }
+    if (open) this.#setTransaction(session, 'needsRollback');
+    else this.#finishTransaction(session, false);
   }
 
   #setTransaction(session, state) {

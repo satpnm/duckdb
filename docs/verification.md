@@ -2,6 +2,7 @@
 
 ## Automated checks
 
+- After turning external database access off by default, adding `DUCKDB_ALLOWED_DIRECTORIES` and `QUERY_SESSION_IDLE_MINUTES`, and fixing session state after a failed commit, lint and all 27 automated tests passed on Linux with Node.js 24. Browser workflows, Windows paths, and Excel import with the extension have not been run for this change.
 - `npm ci`, `npm run lint`, and `npm run build` passed with the pinned dependencies. The asset build checks that the Monaco bundle uses the patched DOMPurify package.
 - `npm test` passed 19 unit, integration, and reliability tests. `npm run test:e2e` passed two Chrome workflows against disposable databases. `npm audit --omit=dev` reported zero known advisories at verification time.
 - After simplifying the login configuration to require `AUTH_PASSWORD`, lint and all 19 automated tests passed again, including authentication and missing-password validation.
