@@ -3604,7 +3604,6 @@ npm run test:unit
 npm run test:integration
 npm run test:reliability
 npm run test:performance
-npm run test:e2e
 npm run generate-password-hash
 ```
 

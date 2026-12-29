@@ -36,7 +36,7 @@ flowchart LR
 1. Verify the installed native driver and Kysely versions. Quack was tested with DuckDB v2.0.1 in disposable instances, but both connected and attached remote modes failed on bound Kysely insert parameters. The authenticated HTTP dialect will retain native parameter binding on the server.
 2. Add server transport, a standalone client utility, and deployment instructions. Keep the current UI and existing API compatible.
 3. Test with a separate Node.js process against a temporary Studio server: authentication, bound CRUD, exact BIGINT and decimal, nested values, streaming, concurrent leases, transaction visibility/rollback, query errors, cancellation, result bounds, connection teardown, and data persistence after restart. Test invalid credentials and session ownership.
-4. Run repository lint, automated tests and browser workflows. Record the evidence and limitations in the implementation plan and verification notes. Commit and push the completed implementation.
+4. Run repository lint and automated tests. Record the evidence and limitations in the implementation plan and verification notes. Commit and push the completed implementation.
 
 ## Usage target
 

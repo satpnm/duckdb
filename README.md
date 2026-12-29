@@ -26,12 +26,11 @@ The Studio service accepts remote Kysely connections on the same configured HTTP
 
 ```sh
 npm test
-npm run test:e2e
 npm run test:performance
 npm run lint
 npm audit --omit=dev
 ```
 
-The end-to-end tests use installed Chrome by default. Set `PLAYWRIGHT_BROWSER_CHANNEL=msedge` to use Edge. The tests and benchmark create disposable databases.
+The tests and benchmark create disposable databases.
 
 See the [API](docs/api.md), [architecture](docs/architecture.md), [implementation plan](docs/implementation-plan.md), [verification results](docs/verification.md), and [troubleshooting](docs/troubleshooting.md).

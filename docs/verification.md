@@ -1,7 +1,10 @@
 # Verification
 
+> Browser automation was removed together with the Playwright dependency and its Chrome workflows. Entries below that mention browser workflows or `test:e2e` document earlier verification runs and are retained as history; they are not part of the current test setup.
+
 ## Automated checks
 
+- After removing the Playwright dependency, browser tests, configuration, and end-to-end scripts, `npm test` passed all 27 unit, integration, and reliability tests and `npm run build` passed on Windows with Node.js 24.11.1. `npm run lint` still reports the same six pre-existing Prettier formatting warnings, none in files changed for this removal.
 - After moving all runtime folders under `./var` (`data`, `storage`, `imports`, `exports`, `files`, `backups`, `logs`), all automated tests passed on Windows. `npm run lint` still reports Prettier formatting warnings in six files from the earlier external-access change. Docker Compose and browser workflows were not run.
 - After removing the legacy SQLite metadata conversion, all automated tests passed on Windows; the query library test now seeds history and saved queries through DuckDB.
 
@@ -53,7 +56,7 @@
 | Complex record editing | The designer tests verify exact BIGINT and DECIMAL, nested values, the distinction between NULL and empty lists, fixed-length validation, stable key use, and transactional rollback. |
 | Large dataset handling | The native transfer and page benchmarks below exercise up to two million rows. The Chrome scale scenario verifies that only 100 data rows are rendered per page. |
 | Database reliability | [Database manager tests](../tests/reliability/database-manager.test.js) cover graceful and forced restarts, WAL replay, lock conflicts, transaction-scoped writes, checkpoint deferral, retry, and read-only reopen. [Operations](../tests/integration/operations.test.js) verifies import and rejected-record reports, selected exports, backups, and restore staging. |
-| UI quality | [Chrome workspace tests](../tests/e2e/workspace.spec.js) exercise login/logout, schema creation, Monaco, independent tabs, visual filters, nested inspection, fixed ARRAY editing, ALTER TABLE, import/export, a verified backup, dark theme, 32px controls, 2px corners, and keyboard resizing. A desktop screenshot was reviewed for layout and column alignment. |
+| UI quality | Browser automation is no longer configured. Earlier Chrome workflows exercised login/logout, schema creation, Monaco, independent tabs, visual filters, nested inspection, fixed ARRAY editing, ALTER TABLE, import/export, a verified backup, dark theme, 32px controls, 2px corners, and keyboard resizing. A desktop screenshot was reviewed for layout and column alignment at that time. |
 
 ## Measured large-data run
 

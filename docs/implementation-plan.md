@@ -5,12 +5,12 @@ Update the table as work proceeds. Use Pending, In progress, Completed, Blocked,
 | Phase | Status | Deliverables and exit checks |
 | --- | --- | --- |
 | 1. Foundation | Completed | JavaScript setup, validated environment, auth and SSE, native DuckDB with managed Kysely leases, bounded scheduling, isolated SQL sessions, coordinated checkpoints, and graceful shutdown. See the verification below. |
-| 2. UI foundation | Completed | Login, workspace shell, theme system, resizable explorer, schema workflows, tab management, and status bar. The Chrome workspace scenario verifies sign-in, keyboard resizing, independent tabs, and styling. |
-| 3. Browsing | Completed | Live catalog structure and DDL, server pages, raw and visual filters, sorting, and typed value inspection. The scale test renders 100 rows from a table containing two million rows. |
+| 2. UI foundation | Completed | Login, workspace shell, theme system, resizable explorer, schema workflows, tab management, and status bar. Browser automation was later removed; earlier browser verification is recorded in the verification notes. |
+| 3. Browsing | Completed | Live catalog structure and DDL, server pages, raw and visual filters, sorting, and typed value inspection. Server pagination bounds result pages, and the benchmark exercises large datasets. |
 | 4. Design and editing | Completed | Create and alter workflows, recursive types, nested value editors, and transactional record operations. Integration tests exercise exact numbers, fixed dimensions, nested NULLs, conflict checks, and rollback. |
-| 5. SQL development | Completed | Monaco, metadata completion, statement extraction, bounded results, transaction controls, native cancellation, execution plans, and persistent query library. The reliability and browser tests verify the core flows. |
+| 5. SQL development | Completed | Monaco, metadata completion, statement extraction, bounded results, transaction controls, native cancellation, execution plans, and persistent query library. Reliability and integration tests cover the server-side flows; browser automation is no longer configured. |
 | 6. Operations | Completed | File import, rejection reports, filtered and selected export, physical backup, checksum verification, restore staging, and administration tools. Integration tests cover session-scoped transfers and native external access. |
-| 7. Production hardening | Completed | Clean package install, asset build, security and dependency checks, automated and browser tests, large-data benchmarks, and deployment examples. Runtime and deployment validation limits are documented below. |
+| 7. Production hardening | Completed | Clean package install, asset build, security and dependency checks, automated tests, large-data benchmarks, and deployment examples. Runtime and deployment validation limits are documented below. |
 | 8. Remote database service | Completed | Authenticated remote Kysely client over the configured Studio port. See [remote Kysely implementation](remote-kysely-implementation.md) and [verification results](verification.md) for independent Node.js process tests, bounded streaming, transactions, schema-scoped migrations, standalone utility use, and restart recovery. |
 
 ## Phase 1 compatibility and reliability gate
